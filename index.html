@@ -86,19 +86,16 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
       <div class="user-role" id="roleUserSidebar">...</div>
     </div>
 
+    <!-- PERUBAHAN 1: Container Menu Dinamis -->
     <div class="sidebar-menu" id="sidebarMenu">
       <div class="menu-section-title">Menu Utama</div>
-      <a href="#" class="menu-link iframe-link active" data-title="Dashboard" data-url="dashboard-home.html" data-roles="super_admin,doctor,petugas">
-        <span class="menu-icon"><i class="bi bi-speedometer2"></i></span><span>Dashboard</span>
-      </a>
-
-      <div class="menu-section-title">Dokter & Medis</div>
-      <a href="jadwal_dokter_live.html" class="menu-link iframe-link" data-title="Jadwal Dokter" data-url="jadwal-dokter.html" data-roles="super_admin,doctor,petugas">
-        <span class="menu-icon"><i class="bi bi-calendar-check"></i></span><span>Jadwal Dokter</span>
-      </a>
-      <a href="#" class="menu-link iframe-link" data-title="Tambah Dokter" data-url="tambah-dokter.html" data-roles="super_admin">
-        <span class="menu-icon"><i class="bi bi-person-plus"></i></span><span>Tambah Dokter</span>
-      </a>
+      
+      <div id="dynamicMenuContainer">
+        <div class="text-center text-white-50 py-3" style="font-size: 11px;">
+          <div class="spinner-border spinner-border-sm text-white" role="status"></div>
+          Memuat menu...
+        </div>
+      </div>
 
       <div class="menu-section-title">Sistem</div>
       <a href="#" class="menu-link" onclick="logout()">
@@ -139,7 +136,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
 
     <section class="content">
       <div class="iframe-wrapper" id="iframeWrapper">
-        <iframe id="contentFrame" name="contentFrame" src="dashboard-home.html" title="Konten Sistem WMC"></iframe>
+        <iframe id="contentFrame" name="contentFrame" src="" title="Konten Sistem WMC"></iframe>
         <div class="loading-overlay" id="loadingOverlay">
           <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;"></div>
           <div class="loading-box">Memuat halaman...</div>
@@ -161,10 +158,8 @@ const namaUser = localStorage.getItem('nama_login') || 'Pengguna';
 const roleUser = localStorage.getItem('role_login') || 'user';
 const idUser = localStorage.getItem('id_login') || '-';
 
-// Ambil inisial nama untuk avatar (contoh: "Rinto Said" -> "RS")
 const inisialNama = namaUser.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 
-// Update UI dengan data user
 document.getElementById('namaUserSidebar').textContent = namaUser;
 document.getElementById('roleUserSidebar').textContent = roleUser.replace('_', ' ');
 document.getElementById('namaProfilTop').textContent = namaUser;
@@ -174,18 +169,80 @@ document.getElementById('avatarTop').textContent = inisialNama;
 document.getElementById('avatarDrop').textContent = inisialNama;
 
 // ==========================================
-// 2. FILTER MENU BERDASARKAN ROLE
+// 2. LOAD MENU DINAMIS DARI DATABASE (PERUBAHAN UTAMA)
 // ==========================================
-document.querySelectorAll('.iframe-link, .menu-link').forEach(link => {
-  const allowedRoles = link.getAttribute('data-roles');
-  if (allowedRoles) {
-    const rolesArray = allowedRoles.split(',').map(r => r.trim());
-    // Jika role user tidak ada di daftar yang diizinkan, sembunyikan menu
-    if (!rolesArray.includes(roleUser)) {
-      link.style.display = 'none';
+async function loadDynamicMenu() {
+  const container = document.getElementById('dynamicMenuContainer');
+  
+  try {
+    let menus = [];
+
+    // Jika super_admin, tampilkan SEMUA menu aktif (bypass akses per user)
+    if (roleUser === 'super_admin') {
+      const { data, error } = await supabaseClient
+        .from('app_menus')
+        .select('*')
+        .eq('is_active', true)
+        .order('urutan', { ascending: true });
+      
+      if (error) throw error;
+      menus = data || [];
+    } else {
+      // Untuk user biasa, ambil daftar menu_id yang diizinkan dari tabel user_menu_access
+      const { data: accesses, error: accessError } = await supabaseClient
+        .from('user_menu_access')
+        .select('menu_id')
+        .eq('user_id', idUser);
+
+      if (accessError) throw accessError;
+
+      const allowedMenuIds = (accesses || []).map(a => a.menu_id);
+
+      if (allowedMenuIds.length === 0) {
+        container.innerHTML = '<div class="text-white-50 text-center py-3" style="font-size: 11px;">Tidak ada menu yang diizinkan untuk Anda.</div>';
+        return;
+      }
+
+      // Ambil detail menu berdasarkan ID yang diizinkan
+      const { data, error } = await supabaseClient
+        .from('app_menus')
+        .select('*')
+        .in('id', allowedMenuIds)
+        .eq('is_active', true)
+        .order('urutan', { ascending: true });
+      
+      if (error) throw error;
+      menus = data || [];
     }
+
+    // Render menu ke HTML
+    if (menus.length === 0) {
+      container.innerHTML = '<div class="text-white-50 text-center py-3" style="font-size: 11px;">Belum ada menu yang tersedia.</div>';
+      return;
+    }
+
+    container.innerHTML = menus.map((m, i) => `
+      <a href="#" class="menu-link iframe-link ${i === 0 ? 'active' : ''}" 
+         data-title="${m.nama_menu}" data-url="${m.url}">
+        <span class="menu-icon"><i class="bi ${m.icon}"></i></span>
+        <span>${m.nama_menu}</span>
+      </a>
+    `).join('');
+
+    // Set menu pertama sebagai default iframe
+    const firstMenu = menus[0];
+    document.getElementById('pageTitle').textContent = firstMenu.nama_menu;
+    document.getElementById('breadcrumbTitle').textContent = firstMenu.nama_menu;
+    document.getElementById('contentFrame').src = firstMenu.url;
+
+    // Pasang event listener ke menu yang baru saja dibuat
+    attachMenuListeners();
+
+  } catch (err) {
+    console.error("Error load menu:", err);
+    container.innerHTML = '<div class="text-danger text-center py-3" style="font-size: 11px;">Gagal memuat menu. Cek koneksi.</div>';
   }
-});
+}
 
 // ==========================================
 // 3. NAVIGASI IFRAME & LOADING
@@ -195,37 +252,38 @@ const loadingOverlay = document.getElementById('loadingOverlay');
 const pageTitle = document.getElementById('pageTitle');
 const breadcrumbTitle = document.getElementById('breadcrumbTitle');
 
-// Tampilkan loading saat iframe mulai memuat
 contentFrame.addEventListener('load', () => {
   loadingOverlay.classList.remove('show');
 });
 
-document.querySelectorAll('.iframe-link').forEach(link => {
-  link.addEventListener('click', function(e) {
-    e.preventDefault();
-    
-    // Hapus kelas active dari semua link
-    document.querySelectorAll('.iframe-link').forEach(l => l.classList.remove('active'));
-    // Tambah kelas active ke link yang diklik
-    this.classList.add('active');
-    
-    const url = this.getAttribute('data-url');
-    const title = this.getAttribute('data-title');
-    
-    // Update judul
-    pageTitle.textContent = title;
-    breadcrumbTitle.textContent = title;
-    
-    // Tampilkan loading dan ganti src iframe
-    loadingOverlay.classList.add('show');
-    contentFrame.src = url;
-    
-    // Tutup sidebar di mobile setelah klik menu
-    if (window.innerWidth <= 900) {
-      toggleSidebar(false);
-    }
+function attachMenuListeners() {
+  document.querySelectorAll('.iframe-link').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      // Hapus kelas active dari semua link
+      document.querySelectorAll('.iframe-link').forEach(l => l.classList.remove('active'));
+      // Tambah kelas active ke link yang diklik
+      this.classList.add('active');
+      
+      const url = this.getAttribute('data-url');
+      const title = this.getAttribute('data-title');
+      
+      // Update judul topbar
+      pageTitle.textContent = title;
+      breadcrumbTitle.textContent = title;
+      
+      // Tampilkan loading dan ganti src iframe
+      loadingOverlay.classList.add('show');
+      contentFrame.src = url;
+      
+      // Tutup sidebar di mobile setelah klik menu
+      if (window.innerWidth <= 900) {
+        toggleSidebar(false);
+      }
+    });
   });
-});
+}
 
 // ==========================================
 // 4. MOBILE SIDEBAR TOGGLE
@@ -252,25 +310,19 @@ sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
 // ==========================================
 function logout() {
   if(confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
-    // Hapus semua data sesi
     localStorage.removeItem('sudah_login');
     localStorage.removeItem('nama_login');
     localStorage.removeItem('role_login');
     localStorage.removeItem('id_login');
-    
-    // Redirect ke halaman login
     window.location.href = 'login.html';
   }
 }
 
 // ==========================================
-// 6. CEK FILE DEFAULT (Opsional, untuk debugging)
+// 6. START APLIKASI
 // ==========================================
-// Jika dashboard-home.html belum dibuat, tampilkan pesan di iframe
-contentFrame.addEventListener('error', () => {
-  loadingOverlay.classList.remove('show');
-  document.querySelector('.iframe-wrapper').innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted"><h4>Halaman belum tersedia (404)</h4></div>';
-});
+// Jalankan fungsi load menu saat halaman siap
+loadDynamicMenu();
 </script>
 </body>
 </html>
