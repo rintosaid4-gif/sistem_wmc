@@ -7,14 +7,12 @@
 <link rel="icon" type="image/png" href="wmc.jpg">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <script>
   if(localStorage.getItem('sudah_login') !== 'ya' || localStorage.getItem('role_login') !== 'super_admin'){
     Swal.fire({ icon: 'error', title: 'Akses Ditolak', text: 'Halaman ini hanya untuk Super Admin.', confirmButtonColor: '#a80000' })
       .then(() => { window.location.href = 'index.html'; });
   }
 </script>
-
 <style>
   body { background-color: #f4f6f8; font-family: Arial, Helvetica, sans-serif; }
   .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
@@ -30,21 +28,18 @@
 </style>
 </head>
 <body>
-
 <div class="container py-4">
   <div class="card card-custom">
     <div class="card-header-custom d-flex justify-content-between align-items-center">
       <div>
         <h5 class="mb-1"><i class="bi bi-list-ul me-2"></i>Kelola Menu Aplikasi</h5>
-        <small class="opacity-75">Tambah, edit, atau nonaktifkan menu (Menggunakan Ikon Flutter)</small>
+        <small class="opacity-75">Tambah, edit, atau nonaktifkan menu (Sinkron Web + Flutter)</small>
       </div>
       <button class="btn btn-light btn-sm fw-bold" onclick="showForm()">
         <i class="bi bi-plus-circle me-1"></i> Tambah Menu
       </button>
     </div>
-
     <div class="card-body">
-      <!-- Form Tambah/Edit -->
       <div id="formContainer" class="form-container mb-4">
         <div class="card bg-light border">
           <div class="card-body">
@@ -56,8 +51,6 @@
                   <label class="form-label fw-bold">Nama Menu <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="nama_menu" placeholder="Contoh: Rekam Medis" required>
                 </div>
-                
-                <!-- PERUBAHAN: Dropdown Ikon Flutter -->
                 <div class="col-md-3">
                   <label class="form-label fw-bold">Pilih Ikon <span class="text-danger">*</span></label>
                   <select class="form-select" id="iconSelect" required onchange="updateIconPreview()">
@@ -73,20 +66,37 @@
                     <option value="assets/icon/pengumuman.png">Pengumuman</option>
                     <option value="assets/icon/cat_internal.png">Catatan Internal</option>
                     <option value="assets/icon/info_rm.png">Info RM</option>
+                    <option value="assets/icon/tes.png">Tes</option>
+                    <option value="assets/icon/ffffff.png">Folder</option>
                   </select>
-                  <small class="text-muted" style="font-size: 10px;">Pastikan file ada di folder assets/icon/</small>
+                  <small class="text-muted" style="font-size: 10px;">Web pakai assets/icon/, Flutter pakai lib/assets/icon/</small>
                 </div>
-
                 <div class="col-md-3">
                   <label class="form-label fw-bold">Preview</label>
                   <div class="icon-preview-box">
                     <img id="previewIcon" src="assets/icon/jadwal_dokter.png" alt="Preview Ikon">
                   </div>
                 </div>
-
                 <div class="col-md-6">
                   <label class="form-label fw-bold">URL File <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="url" placeholder="Contoh: rekam-medis.html" required>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label fw-bold">Lokasi</label>
+                  <select class="form-select" id="lokasi">
+                    <option value="beranda">Beranda - Menu Cepat</option>
+                    <option value="jelajahi">Jelajahi - Layanan</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label fw-bold">Role</label>
+                  <select class="form-select" id="role">
+                    <option value="all">all - Semua User</option>
+                    <option value="admin">admin</option>
+                    <option value="super_admin">super_admin</option>
+                    <option value="dokter">dokter</option>
+                    <option value="karyawan">karyawan</option>
+                  </select>
                 </div>
                 <div class="col-md-3">
                   <label class="form-label fw-bold">Urutan Tampil</label>
@@ -109,8 +119,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Tabel Daftar Menu -->
       <div class="table-responsive">
         <table class="table table-hover align-middle">
           <thead>
@@ -119,80 +127,69 @@
               <th width="80" class="text-center">Ikon</th>
               <th>Nama Menu</th>
               <th>URL File</th>
+              <th>Lokasi</th>
+              <th>Role</th>
               <th width="80" class="text-center">Urutan</th>
               <th width="100" class="text-center">Status</th>
               <th width="150" class="text-center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tableBody">
-            <tr><td colspan="7" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-danger" role="status"></div> Memuat data...</td></tr>
+            <tr><td colspan="9" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-danger" role="status"></div> Memuat data...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="koneksi.js"></script>
-
 <script>
 const formMenu = document.getElementById('formMenu');
 const tableBody = document.getElementById('tableBody');
 const previewIcon = document.getElementById('previewIcon');
 const iconSelect = document.getElementById('iconSelect');
 const btnSimpan = document.getElementById('btnSimpan');
-
-// Update preview saat dropdown berubah
-function updateIconPreview() {
-  previewIcon.src = iconSelect.value;
+function updateIconPreview() { previewIcon.src = iconSelect.value; }
+function iconUntukWeb(m) {
+  if (m.icon) return m.icon;
+  if (m.icon_asset) return m.icon_asset.replace('lib/', '');
+  return 'assets/icon/info_rm.png';
 }
-
-// Load data menu dari database
 async function loadMenus() {
-  const { data, error } = await supabaseClient
-    .from('app_menus')
-    .select('*')
-    .order('urutan', { ascending: true });
-
+  const { data, error } = await supabaseClient.from('app_menus').select('*').order('urutan', { ascending: true });
   if (error) {
-    tableBody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">Error: ${error.message}</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="9" class="text-center text-danger py-4">Error: ${error.message}</td></tr>`;
     return;
   }
-
   if (!data || data.length === 0) {
-    tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada menu. Klik "Tambah Menu" untuk memulai.</td></tr>';
+    tableBody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Belum ada menu. Klik "Tambah Menu" untuk memulai.</td></tr>';
     return;
   }
-
-  tableBody.innerHTML = data.map((m, i) => `
+  let html = '';
+  for (let i = 0; i < data.length; i++) {
+    const m = data[i];
+    const iconWeb = iconUntukWeb(m);
+    const aktif = (m.aktif === true || m.is_active === true);
+    html += `
     <tr>
       <td class="text-center">${i + 1}</td>
-      <td class="text-center">
-        <img src="${m.icon}" style="width: 36px; height: 36px; object-fit: contain;" 
-             onerror="this.src='assets/icon/info_rm.png'">
-      </td>
-      <td><strong>${m.nama_menu}</strong></td>
-      <td><code class="bg-light px-2 py-1 rounded">${m.url}</code></td>
+      <td class="text-center"><img src="${iconWeb}" style="width: 36px; height: 36px; object-fit: contain;" onerror="this.src='assets/icon/info_rm.png'"></td>
+      <td><strong>${m.nama_menu}</strong><br><small class="text-muted">${m.label || ''}</small></td>
+      <td><code class="bg-light px-2 py-1 rounded">${m.url || '-'}</code></td>
+      <td>${m.lokasi || '-'}</td>
+      <td>${m.role || 'all'}</td>
       <td class="text-center">${m.urutan}</td>
+      <td class="text-center"><span class="badge ${aktif ? 'badge-active' : 'badge-inactive'}">${aktif ? 'Aktif' : 'Nonaktif'}</span></td>
       <td class="text-center">
-        <span class="badge ${m.is_active ? 'badge-active' : 'badge-inactive'}">
-          ${m.is_active ? 'Aktif' : 'Nonaktif'}
-        </span>
+        <button class="btn btn-sm btn-outline-primary me-1" onclick="editMenu('${m.id}')" title="Edit"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteMenu('${m.id}', '${m.nama_menu}')" title="Hapus"><i class="bi bi-trash"></i></button>
       </td>
-      <td class="text-center">
-        <button class="btn btn-sm btn-outline-primary me-1" onclick="editMenu('${m.id}')" title="Edit">
-          <i class="bi bi-pencil"></i>
-        </button>
-        <button class="btn btn-sm btn-outline-danger" onclick="deleteMenu('${m.id}', '${m.nama_menu}')" title="Hapus">
-          <i class="bi bi-trash"></i>
-        </button>
-      </td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }
+  tableBody.innerHTML = html;
 }
-
 function showForm() {
   document.getElementById('formContainer').style.display = 'block';
   document.getElementById('formTitle').textContent = 'Tambah Menu Baru';
@@ -200,62 +197,51 @@ function showForm() {
   document.getElementById('menuId').value = '';
   document.getElementById('is_active').checked = true;
   document.getElementById('urutan').value = '0';
-  // Reset ke default
+  document.getElementById('lokasi').value = 'beranda';
+  document.getElementById('role').value = 'all';
   iconSelect.value = 'assets/icon/jadwal_dokter.png';
   updateIconPreview();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
-function hideForm() {
-  document.getElementById('formContainer').style.display = 'none';
-}
-
+function hideForm() { document.getElementById('formContainer').style.display = 'none'; }
 async function editMenu(id) {
-  const { data, error } = await supabaseClient
-    .from('app_menus')
-    .select('*')
-    .eq('id', id)
-    .single();
-
-  if (error || !data) {
-    Swal.fire('Error', 'Gagal memuat data menu', 'error');
-    return;
-  }
-
+  const { data, error } = await supabaseClient.from('app_menus').select('*').eq('id', id).single();
+  if (error || !data) { Swal.fire('Error', 'Gagal memuat data menu', 'error'); return; }
   document.getElementById('formContainer').style.display = 'block';
   document.getElementById('formTitle').textContent = 'Edit Menu';
   document.getElementById('menuId').value = data.id;
-  document.getElementById('nama_menu').value = data.nama_menu;
-  document.getElementById('url').value = data.url;
-  document.getElementById('urutan').value = data.urutan;
-  document.getElementById('is_active').checked = data.is_active;
-  
-  // Set dropdown ke icon yang tersimpan, atau fallback ke default
-  if (data.icon && data.icon.includes('assets/icon/')) {
-    iconSelect.value = data.icon;
-  } else {
-    iconSelect.value = 'assets/icon/info_rm.png'; // Fallback
-  }
+  document.getElementById('nama_menu').value = data.nama_menu || '';
+  document.getElementById('url').value = data.url || '';
+  document.getElementById('urutan').value = data.urutan ?? 0;
+  document.getElementById('is_active').checked = (data.aktif === true || data.is_active === true);
+  document.getElementById('lokasi').value = (data.lokasi || 'beranda').toLowerCase();
+  document.getElementById('role').value = data.role || 'all';
+  if (data.icon && data.icon.includes('assets/icon/')) { iconSelect.value = data.icon; }
+  else if (data.icon_asset) { iconSelect.value = data.icon_asset.replace('lib/', ''); }
+  else { iconSelect.value = 'assets/icon/info_rm.png'; }
   updateIconPreview();
-  
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 formMenu.addEventListener('submit', async function(e) {
   e.preventDefault();
-  
   const id = document.getElementById('menuId').value;
+  const namaMenu = document.getElementById('nama_menu').value.trim();
+  const iconWeb = iconSelect.value;
+  const aktifVal = document.getElementById('is_active').checked;
   const menuData = {
-    nama_menu: document.getElementById('nama_menu').value.trim(),
-    icon: iconSelect.value, // Simpan path file PNG, bukan class bootstrap
+    nama_menu: namaMenu,
+    label: namaMenu,
+    icon: iconWeb,
+    icon_asset: 'lib/' + iconWeb,
     url: document.getElementById('url').value.trim(),
     urutan: parseInt(document.getElementById('urutan').value) || 0,
-    is_active: document.getElementById('is_active').checked
+    is_active: aktifVal,
+    aktif: aktifVal,
+    lokasi: document.getElementById('lokasi').value,
+    role: document.getElementById('role').value
   };
-
   btnSimpan.disabled = true;
   btnSimpan.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
-
   try {
     if (id) {
       const { error } = await supabaseClient.from('app_menus').update(menuData).eq('id', id);
@@ -275,7 +261,6 @@ formMenu.addEventListener('submit', async function(e) {
     btnSimpan.innerHTML = '<i class="bi bi-save me-1"></i> Simpan';
   }
 });
-
 async function deleteMenu(id, nama) {
   const result = await Swal.fire({
     title: 'Hapus Menu?',
@@ -287,19 +272,12 @@ async function deleteMenu(id, nama) {
     confirmButtonText: 'Ya, Hapus',
     cancelButtonText: 'Batal'
   });
-
   if (!result.isConfirmed) return;
-
   const { error } = await supabaseClient.from('app_menus').delete().eq('id', id);
-  if (error) {
-    Swal.fire('Error', 'Gagal menghapus: ' + error.message, 'error');
-    return;
-  }
+  if (error) { Swal.fire('Error', 'Gagal menghapus: ' + error.message, 'error'); return; }
   Swal.fire('Terhapus!', 'Menu berhasil dihapus.', 'success');
   loadMenus();
 }
-
-// Load data saat halaman pertama kali dibuka
 loadMenus();
 </script>
 </body>
