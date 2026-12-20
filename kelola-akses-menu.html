@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelola Akses Menu | WMC iMedis</title>
+<link rel="icon" type="image/png" href="wmc.jpg">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  if(localStorage.getItem('sudah_login') !== 'ya' || localStorage.getItem('role_login') !== 'super_admin'){
+    Swal.fire({
+      icon: 'error',
+      title: 'Akses Ditolak',
+      text: 'Halaman ini hanya dapat diakses oleh Super Admin.',
+      confirmButtonColor: '#a80000'
+    }).then(() => {
+      window.location.href = 'index.html';
+    });
+  }
+</script>
+
+<style>
+  body { background-color: #f4f6f8; font-family: Arial, sans-serif; }
+  .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .card-header-custom { 
+    background: linear-gradient(90deg, #a80000, #700000); 
+    color: white; 
+    border-radius: 12px 12px 0 0 !important; 
+    padding: 18px; 
+  }
+  .btn-primary-custom { 
+    background: linear-gradient(90deg, #a80000, #700000); 
+    border: none; 
+    color: white;
+  }
+  .btn-primary-custom:hover { 
+    background: linear-gradient(90deg, #8f0000, #5a0000); 
+    color: white;
+  }
+  .user-card { 
+    cursor: pointer; 
+    border: 2px solid #e5e9ec; 
+    transition: all 0.2s; 
+    background: white;
+  }
+  .user-card:hover { 
+    border-color: #a80000; 
+    background: #fff5f5; 
+  }
+  .user-card.selected { 
+    border-color: #a80000; 
+    background: #ffe8e8; 
+    box-shadow: 0 2px 8px rgba(168,0,0,0.15);
+  }
+  .menu-checkbox { 
+    padding: 12px; 
+    border: 1px solid #e5e9ec; 
+    border-radius: 8px; 
+    margin-bottom: 8px; 
+    transition: all 0.2s; 
+    background: white;
+  }
+  .menu-checkbox:hover { 
+    background: #f8f9fa; 
+    border-color: #a80000;
+  }
+  .menu-checkbox.checked { 
+    background: #e8f5e9; 
+    border-color: #198754; 
+  }
+  .avatar-circle { 
+    width: 42px; 
+    height: 42px; 
+    border-radius: 50%; 
+    background: #a80000; 
+    color: white; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-weight: bold; 
+    font-size: 14px;
+  }
+  .role-badge { font-size: 10px; padding: 3px 8px; }
+  .bulk-mode { background: #fff3cd; border: 2px dashed #ffc107; padding: 15px; border-radius: 8px; }
+  .stat-box { 
+    background: linear-gradient(135deg, #a80000, #700000); 
+    color: white; 
+    padding: 15px; 
+    border-radius: 8px; 
+    text-align: center;
+  }
+  .stat-number { font-size: 28px; font-weight: bold; }
+  .stat-label { font-size: 11px; opacity: 0.9; }
+</style>
+</head>
+<body>
+
+<div class="container-fluid py-4 px-4">
+  <!-- Statistik -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="stat-box">
+        <div class="stat-number" id="statTotalUser">0</div>
+        <div class="stat-label">Total User Aktif</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-box">
+        <div class="stat-number" id="statTotalMenu">0</div>
+        <div class="stat-label">Total Menu Aktif</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-box">
+        <div class="stat-number" id="statTotalAkses">0</div>
+        <div class="stat-label">Total Akses Terdaftar</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-box" style="background: linear-gradient(135deg, #198754, #0d6832);">
+        <div class="stat-number" id="statUserTanpaAkses">0</div>
+        <div class="stat-label">User Tanpa Akses Menu</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-custom">
+    <div class="card-header-custom">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h5 class="mb-1"><i class="bi bi-shield-lock me-2"></i>Kelola Akses Menu per User</h5>
+          <small class="opacity-75">Pilih user, lalu centang menu yang boleh diakses</small>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-light btn-sm fw-bold" onclick="toggleBulkMode()" id="btnBulkMode">
+            <i class="bi bi-check2-square me-1"></i> Mode Massal
+          </button>
+          <button class="btn btn-light btn-sm fw-bold" onclick="showTemplateModal()">
+            <i class="bi bi-magic me-1"></i> Template Role
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <!-- Bulk Mode Panel -->
+      <div id="bulkModePanel" class="bulk-mode mb-3" style="display: none;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0 text-warning"><i class="bi bi-info-circle me-2"></i>Mode Massal Aktif</h6>
+          <button class="btn btn-sm btn-outline-secondary" onclick="toggleBulkMode()">
+            <i class="bi bi-x-lg"></i> Keluar Mode Massal
+          </button>
+        </div>
+        <p class="mb-2 small">Centang beberapa user di bawah, lalu pilih menu yang akan diberikan ke semua user yang dipilih.</p>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-success" onclick="bulkAssign()">
+            <i class="bi bi-check-all me-1"></i> Terapkan Menu ke User Terpilih
+          </button>
+          <button class="btn btn-sm btn-danger" onclick="bulkClear()">
+            <i class="bi bi-trash me-1"></i> Hapus Semua Akses User Terpilih
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <!-- KOLOM KIRI: Daftar User -->
+        <div class="col-md-5">
+          <div class="mb-3">
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+              <input type="text" class="form-control border-start-0" id="searchUser" placeholder="Cari user (nama/ID/email)...">
+            </div>
+          </div>
+          <div class="mb-3">
+            <select class="form-select form-select-sm" id="filterRole">
+              <option value="">Semua Role</option>
+              <option value="super_admin">Super Admin</option>
+              <option value="doctor">Dokter</option>
+              <option value="petugas">Petugas</option>
+            </select>
+          </div>
+          <div class="border rounded p-2 bg-white" style="max-height: 600px; overflow-y: auto;" id="userList">
+            <div class="text-center text-muted py-4">
+              <div class="spinner-border spinner-border-sm text-danger" role="status"></div>
+              Memuat user...
+            </div>
+          </div>
+          <div class="mt-2 small text-muted">
+            <span id="userCount">0</span> user ditampilkan
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: Daftar Menu -->
+        <div class="col-md-7">
+          <div id="menuPanel">
+            <div class="text-center text-muted py-5">
+              <i class="bi bi-arrow-left" style="font-size: 50px; opacity: 0.3;"></i>
+              <p class="mt-3">Pilih user di sebelah kiri untuk mengatur akses menu</p>
+              <small class="text-muted">Atau aktifkan "Mode Massal" untuk mengatur banyak user sekaligus</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Template Role -->
+<div class="modal fade" id="templateModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="bi bi-magic me-2"></i>Template Akses Berdasarkan Role</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted">Pilih role, lalu sistem akan memberikan akses menu default ke semua user dengan role tersebut yang belum memiliki akses.</p>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Pilih Role</label>
+          <select class="form-select" id="templateRole">
+            <option value="doctor">Dokter</option>
+            <option value="petugas">Petugas</option>
+          </select>
+        </div>
+        <div class="alert alert-info small">
+          <i class="bi bi-info-circle me-1"></i>
+          <strong>Template Dokter:</strong> Dashboard, Jadwal Dokter<br>
+          <strong>Template Petugas:</strong> Dashboard, Jadwal Dokter
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary-custom" onclick="applyTemplate()">
+          <i class="bi bi-check-circle me-1"></i> Terapkan Template
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="koneksi.js"></script>
+
+<script>
+let allUsers = [];
+let allMenus = [];
+let selectedUserId = null;
+let userAccessMap = {};
+let bulkMode = false;
+let selectedUsersForBulk = new Set();
+
+const userListEl = document.getElementById('userList');
+const menuPanelEl = document.getElementById('menuPanel');
+const searchUser = document.getElementById('searchUser');
+const filterRole = document.getElementById('filterRole');
+
+// Load semua data awal
+async function init() {
+  try {
+    // Load users
+    const { data: users, error: userError } = await supabaseClient
+      .from('profiles')
+      .select('id, nama_lengkap, id_internal, email, role, status')
+      .eq('status', 'active')
+      .order('nama_lengkap');
+
+    if (userError) throw userError;
+    allUsers = users || [];
+
+    // Load menus
+    const { data: menus, error: menuError } = await supabaseClient
+      .from('app_menus')
+      .select('*')
+      .eq('is_active', true)
+      .order('urutan');
+
+    if (menuError) throw menuError;
+    allMenus = menus || [];
+
+    // Load semua akses user
+    const { data: accesses, error: accessError } = await supabaseClient
+      .from('user_menu_access')
+      .select('user_id, menu_id');
+
+    if (accessError) throw accessError;
+
+    // Group by user_id
+    userAccessMap = {};
+    (accesses || []).forEach(a => {
+      if (!userAccessMap[a.user_id]) userAccessMap[a.user_id] = [];
+      userAccessMap[a.user_id].push(a.menu_id);
+    });
+
+    // Update statistik
+    document.getElementById('statTotalUser').textContent = allUsers.length;
+    document.getElementById('statTotalMenu').textContent = allMenus.length;
+    document.getElementById('statTotalAkses').textContent = (accesses || []).length;
+    
+    const userTanpaAkses = allUsers.filter(u => !userAccessMap[u.id] || userAccessMap[u.id].length === 0).length;
+    document.getElementById('statUserTanpaAkses').textContent = userTanpaAkses;
+
+    renderUsers();
+  } catch (err) {
+    console.error("Error init:", err);
+    Swal.fire('Error', 'Gagal memuat data: ' + err.message, 'error');
+  }
+}
+
+function renderUsers(filter = '', roleFilter = '') {
+  let filtered = allUsers.filter(u => {
+    const matchSearch = 
+      u.nama_lengkap.toLowerCase().includes(filter.toLowerCase()) ||
+      u.id_internal.toLowerCase().includes(filter.toLowerCase()) ||
+      u.email.toLowerCase().includes(filter.toLowerCase());
+    
+    const matchRole = !roleFilter || u.role === roleFilter;
+    
+    return matchSearch && matchRole;
+  });
+
+  document.getElementById('userCount').textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    userListEl.innerHTML = '<div class="text-center text-muted py-4">Tidak ada user ditemukan</div>';
+    return;
+  }
+
+  userListEl.innerHTML = filtered.map(u => {
+    const inisial = u.nama_lengkap.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    const accessCount = (userAccessMap[u.id] || []).length;
+    const isSelected = u.id === selectedUserId;
+    const isBulkSelected = selectedUsersForBulk.has(u.id);
+    
+    return `
+      <div class="user-card d-flex align-items-center gap-2 p-2 rounded mb-2 ${isSelected ? 'selected' : ''} ${isBulkSelected ? 'selected' : ''}" 
+           onclick="${bulkMode ? `toggleBulkUser('${u.id}')` : `selectUser('${u.id}')`}">
+        ${bulkMode ? `<input type="checkbox" class="form-check-input" ${isBulkSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleBulkUser('${u.id}')">` : ''}
+        <div class="avatar-circle">${inisial}</div>
+        <div class="flex-grow-1" style="min-width: 0;">
+          <div class="fw-bold text-truncate" style="font-size: 13px;">${u.nama_lengkap}</div>
+          <div class="text-muted" style="font-size: 11px;">
+            <span class="badge bg-secondary role-badge">${u.role.replace('_', ' ')}</span>
+            <span class="ms-1">${u.id_internal}</span>
+          </div>
+        </div>
+        <div class="text-end">
+          <div class="badge ${accessCount > 0 ? 'bg-success' : 'bg-warning text-dark'}">
+            ${accessCount > 0 ? accessCount + ' menu' : 'Belum ada akses'}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+searchUser.addEventListener('input', function() {
+  renderUsers(this.value, filterRole.value);
+});
+
+filterRole.addEventListener('change', function() {
+  renderUsers(searchUser.value, this.value);
+});
+
+function toggleBulkMode() {
+  bulkMode = !bulkMode;
+  selectedUsersForBulk.clear();
+  document.getElementById('bulkModePanel').style.display = bulkMode ? 'block' : 'none';
+  document.getElementById('btnBulkMode').innerHTML = bulkMode 
+    ? '<i class="bi bi-x-circle me-1"></i> Keluar Mode Massal' 
+    : '<i class="bi bi-check2-square me-1"></i> Mode Massal';
+  
+  if (!bulkMode) {
+    selectedUserId = null;
+    menuPanelEl.innerHTML = `
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-arrow-left" style="font-size: 50px; opacity: 0.3;"></i>
+        <p class="mt-3">Pilih user di sebelah kiri untuk mengatur akses menu</p>
+      </div>
+    `;
+  }
+  
+  renderUsers(searchUser.value, filterRole.value);
+}
+
+function toggleBulkUser(userId) {
+  if (selectedUsersForBulk.has(userId)) {
+    selectedUsersForBulk.delete(userId);
+  } else {
+    selectedUsersForBulk.add(userId);
+  }
+  renderUsers(searchUser.value, filterRole.value);
+}
+
+async function selectUser(userId) {
+  selectedUserId = userId;
+  renderUsers(searchUser.value, filterRole.value);
+  
+  const user = allUsers.find(u => u.id === userId);
+  const userMenus = userAccessMap[userId] || [];
+
+  menuPanelEl.innerHTML = `
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+      <div>
+        <h6 class="mb-1"><i class="bi bi-person-fill me-2"></i>${user.nama_lengkap}</h6>
+        <small class="text-muted">
+          <span class="badge bg-secondary">${user.role.replace('_', ' ')}</span>
+          <span class="ms-2">${user.email}</span>
+        </small>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline-success" onclick="checkAll(true)">
+          <i class="bi bi-check-all"></i> Semua
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="checkAll(false)">
+          <i class="bi bi-x-lg"></i> Kosongkan
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="clearUserAccess()">
+          <i class="bi bi-trash"></i> Reset
+        </button>
+        <button class="btn btn-sm btn-primary-custom" onclick="saveAccess()">
+          <i class="bi bi-save me-1"></i> Simpan
+        </button>
+      </div>
+    </div>
+    <div id="menuList">
+      ${allMenus.length === 0 ? '<div class="text-center text-muted py-4">Belum ada menu aktif. Tambahkan menu di "Kelola Menu".</div>' : ''}
+      ${allMenus.map(m => {
+        const isChecked = userMenus.includes(m.id);
+        return `
+          <div class="menu-checkbox d-flex align-items-center gap-2 ${isChecked ? 'checked' : ''}" data-menu-id="${m.id}">
+            <input type="checkbox" class="form-check-input menu-cb" id="cb_${m.id}" ${isChecked ? 'checked' : ''} 
+                   onchange="toggleCheck(this, '${m.id}')">
+            <label class="form-check-label d-flex align-items-center gap-2 flex-grow-1 mb-0" for="cb_${m.id}" style="cursor: pointer;">
+              <i class="bi ${m.icon}" style="font-size: 20px; color: #a80000;"></i>
+              <div>
+                <div class="fw-bold">${m.nama_menu}</div>
+                <code class="text-muted small">${m.url}</code>
+              </div>
+            </label>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function toggleCheck(cb, menuId) {
+  const parent = cb.closest('.menu-checkbox');
+  if (cb.checked) {
+    parent.classList.add('checked');
+  } else {
+    parent.classList.remove('checked');
+  }
+}
+
+function checkAll(state) {
+  document.querySelectorAll('.menu-cb').forEach(cb => {
+    cb.checked = state;
+    toggleCheck(cb, cb.id.replace('cb_', ''));
+  });
+}
+
+async function saveAccess() {
+  if (!selectedUserId) return;
+
+  const selectedMenus = [];
+  document.querySelectorAll('.menu-cb:checked').forEach(cb => {
+    selectedMenus.push(cb.id.replace('cb_', ''));
+  });
+
+  const btn = event.target.closest('button');
+  const originalHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
+
+  try {
+    // Hapus semua akses lama untuk user ini
+    const { error: delError } = await supabaseClient
+      .from('user_menu_access')
+      .delete()
+      .eq('user_id', selectedUserId);
+
+    if (delError) throw delError;
+
+    // Insert akses baru
+    if (selectedMenus.length > 0) {
+      const newAccess = selectedMenus.map(menuId => ({
+        user_id: selectedUserId,
+        menu_id: menuId
+      }));
+
+      const { error: insError } = await supabaseClient
+        .from('user_menu_access')
+        .insert(newAccess);
+
+      if (insError) throw insError;
+    }
+
+    // Update map lokal
+    userAccessMap[selectedUserId] = selectedMenus;
+
+    Swal.fire({
+      icon: 'success',
+      title: 'Berhasil!',
+      text: `Akses menu berhasil disimpan. (${selectedMenus.length} menu)`,
+      timer: 2000,
+      showConfirmButton: false
+    });
+
+    // Update statistik
+    const userTanpaAkses = allUsers.filter(u => !userAccessMap[u.id] || userAccessMap[u.id].length === 0).length;
+    document.getElementById('statUserTanpaAkses').textContent = userTanpaAkses;
+    
+    const totalAkses = Object.values(userAccessMap).reduce((sum, arr) => sum + arr.length, 0);
+    document.getElementById('statTotalAkses').textContent = totalAkses;
+
+    renderUsers(searchUser.value, filterRole.value);
+  } catch (err) {
+    Swal.fire('Error', 'Gagal menyimpan: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalHtml;
+  }
+}
+
+async function clearUserAccess() {
+  if (!selectedUserId) return;
+
+  const result = await Swal.fire({
+    title: 'Reset Akses?',
+    text: 'Semua akses menu untuk user ini akan dihapus.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#a80000',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Ya, Reset',
+    cancelButtonText: 'Batal'
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    const { error } = await supabaseClient
+      .from('user_menu_access')
+      .delete()
+      .eq('user_id', selectedUserId);
+
+    if (error) throw error;
+
+    userAccessMap[selectedUserId] = [];
+    
+    Swal.fire('Berhasil!', 'Akses user berhasil direset.', 'success');
+    
+    selectUser(selectedUserId);
+    renderUsers(searchUser.value, filterRole.value);
+  } catch (err) {
+    Swal.fire('Error', 'Gagal reset: ' + err.message, 'error');
+  }
+}
+
+async function bulkAssign() {
+  if (selectedUsersForBulk.size === 0) {
+    Swal.fire('Perhatian', 'Pilih minimal 1 user terlebih dahulu.', 'warning');
+    return;
+  }
+
+  // Tampilkan modal untuk pilih menu
+  const { value: menuIds } = await Swal.fire({
+    title: 'Pilih Menu untuk Diberikan',
+    html: allMenus.map(m => `
+      <div class="form-check text-start mb-2">
+        <input class="form-check-input" type="checkbox" value="${m.id}" id="bulk_menu_${m.id}">
+        <label class="form-check-label" for="bulk_menu_${m.id}">
+          <i class="bi ${m.icon} me-1"></i> ${m.nama_menu}
+        </label>
+      </div>
+    `).join(''),
+    showCancelButton: true,
+    confirmButtonText: 'Terapkan',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#a80000',
+    didOpen: () => {
+      document.getElementById('bulk_menu_all').addEventListener('change', function() {
+        document.querySelectorAll('[id^="bulk_menu_"]').forEach(cb => {
+          if (cb.id !== 'bulk_menu_all') cb.checked = this.checked;
+        });
+      });
+    }
+  });
+
+  if (!menuIds) return;
+
+  const selectedMenus = [];
+  document.querySelectorAll('[id^="bulk_menu_"]:checked').forEach(cb => {
+    if (cb.id !== 'bulk_menu_all') selectedMenus.push(cb.value);
+  });
+
+  if (selectedMenus.length === 0) {
+    Swal.fire('Perhatian', 'Pilih minimal 1 menu.', 'warning');
+    return;
+  }
+
+  const btn = event.target.closest('button');
+  const originalHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menerapkan...';
+
+  try {
+    for (const userId of selectedUsersForBulk) {
+      // Hapus akses lama
+      await supabaseClient.from('user_menu_access').delete().eq('user_id', userId);
+      
+      // Insert akses baru
+      if (selectedMenus.length > 0) {
+        const newAccess = selectedMenus.map(menuId => ({
+          user_id: userId,
+          menu_id: menuId
+        }));
+        await supabaseClient.from('user_menu_access').insert(newAccess);
+      }
+      
+      userAccessMap[userId] = selectedMenus;
+    }
+
+    Swal.fire('Berhasil!', `Akses berhasil diterapkan ke ${selectedUsersForBulk.size} user.`, 'success');
+    
+    selectedUsersForBulk.clear();
+    toggleBulkMode();
+    init(); // Reload statistik
+  } catch (err) {
+    Swal.fire('Error', 'Gagal menerapkan: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalHtml;
+  }
+}
+
+async function bulkClear() {
+  if (selectedUsersForBulk.size === 0) {
+    Swal.fire('Perhatian', 'Pilih minimal 1 user terlebih dahulu.', 'warning');
+    return;
+  }
+
+  const result = await Swal.fire({
+    title: 'Hapus Semua Akses?',
+    text: `Semua akses menu untuk ${selectedUsersForBulk.size} user yang dipilih akan dihapus.`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#a80000',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Ya, Hapus',
+    cancelButtonText: 'Batal'
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    for (const userId of selectedUsersForBulk) {
+      await supabaseClient.from('user_menu_access').delete().eq('user_id', userId);
+      userAccessMap[userId] = [];
+    }
+
+    Swal.fire('Berhasil!', 'Akses semua user terpilih berhasil dihapus.', 'success');
+    
+    selectedUsersForBulk.clear();
+    toggleBulkMode();
+    init();
+  } catch (err) {
+    Swal.fire('Error', 'Gagal menghapus: ' + err.message, 'error');
+  }
+}
+
+function showTemplateModal() {
+  const modal = new bootstrap.Modal(document.getElementById('templateModal'));
+  modal.show();
+}
+
+async function applyTemplate() {
+  const role = document.getElementById('templateRole').value;
+  
+  // Template menu berdasarkan role
+  const templateMenus = {
+    doctor: allMenus.filter(m => ['Dashboard', 'Jadwal Dokter'].includes(m.nama_menu)).map(m => m.id),
+    petugas: allMenus.filter(m => ['Dashboard', 'Jadwal Dokter'].includes(m.nama_menu)).map(m => m.id)
+  };
+
+  const menuIds = templateMenus[role] || [];
+
+  if (menuIds.length === 0) {
+    Swal.fire('Perhatian', 'Tidak ada menu yang cocok untuk template ini.', 'warning');
+    return;
+  }
+
+  const result = await Swal.fire({
+    title: 'Terapkan Template?',
+    html: `Akan memberikan <strong>${menuIds.length} menu</strong> ke semua user dengan role <strong>${role}</strong> yang belum memiliki akses.`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#a80000',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Ya, Terapkan',
+    cancelButtonText: 'Batal'
+  });
+
+  if (!result.isConfirmed) return;
+
+  const usersToApply = allUsers.filter(u => u.role === role && (!userAccessMap[u.id] || userAccessMap[u.id].length === 0));
+
+  if (usersToApply.length === 0) {
+    Swal.fire('Info', 'Tidak ada user dengan role tersebut yang belum memiliki akses.', 'info');
+    return;
+  }
+
+  try {
+    for (const user of usersToApply) {
+      const newAccess = menuIds.map(menuId => ({
+        user_id: user.id,
+        menu_id: menuId
+      }));
+      await supabaseClient.from('user_menu_access').insert(newAccess);
+      userAccessMap[user.id] = menuIds;
+    }
+
+    Swal.fire('Berhasil!', `Template diterapkan ke ${usersToApply.length} user.`, 'success');
+    
+    bootstrap.Modal.getInstance(document.getElementById('templateModal')).hide();
+    init();
+  } catch (err) {
+    Swal.fire('Error', 'Gagal menerapkan template: ' + err.message, 'error');
+  }
+}
+
+// Init saat halaman dibuka
+init();
+</script>
+</body>
+</html>
