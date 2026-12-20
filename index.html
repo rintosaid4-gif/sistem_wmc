@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | WMC iMedis</title>
+<link rel="icon" type="image/png" href="wmc.jpg">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+  if(localStorage.getItem('sudah_login') !== 'ya'){
+    window.location.href = 'login.html';
+  }
+</script>
+
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
+.app{width:100%;height:100vh;display:flex;overflow:hidden}
+.sidebar{width:223px;min-width:223px;height:100vh;background:linear-gradient(180deg,#c40000 0%,#8f0000 42%,#280000 100%);color:#fff;display:flex;flex-direction:column;box-shadow:3px 0 14px rgba(0,0,0,.30);z-index:1100;transition:transform .25s ease}
+.brand{min-height:68px;padding:11px 15px;display:flex;align-items:center;border-bottom:1px solid rgba(255,255,255,.15)}
+.brand-logo{width:46px;height:46px;min-width:46px;display:flex;align-items:center;justify-content:center;margin-right:10px}
+.brand-logo img{height:46px;max-width:60px;object-fit:contain;display:block}
+.brand-title{font-size:15px;font-weight:800}
+.brand-subtitle{font-size:9px;opacity:.82;margin-top:3px}
+.user-box{padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.12)}
+.user-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;opacity:.72;margin-top:3px}
+.sidebar-menu{flex:1;overflow-y:auto;padding:8px 7px 20px}
+.menu-section-title{padding:10px 10px 5px;font-size:9px;font-weight:800;text-transform:uppercase;opacity:.55;letter-spacing:.6px}
+.menu-link,.menu-parent{width:100%;min-height:38px;display:flex;align-items:center;gap:9px;padding:8px 10px;margin-bottom:2px;border-radius:7px;color:rgba(255,255,255,.92);text-decoration:none;font-size:12px;cursor:pointer;background:transparent;border:0}
+.menu-link:hover,.menu-parent:hover{color:#fff;background:rgba(255,255,255,.10)}
+.menu-link.active{background:rgba(255,255,255,.15);font-weight:700;border-left:3px solid rgba(255,255,255,.72);padding-left:7px}
+.menu-icon{width:19px;min-width:19px;text-align:center;font-size:15px}
+.menu-parent .arrow{margin-left:auto;font-size:11px;opacity:.75}
+.submenu{padding-left:15px}
+.submenu .menu-link{font-size:11px;min-height:34px;color:rgba(255,255,255,.82)}
+.sidebar-footer{padding:9px 10px;background:rgba(0,0,0,.18);border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.70);font-size:9px;text-align:center}
+.main{flex:1;min-width:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:62px;min-height:62px;background:linear-gradient(90deg,#a80000,#700000);color:#fff;display:flex;align-items:center;padding:0 18px;box-shadow:0 2px 9px rgba(0,0,0,.25);z-index:100}
+.mobile-toggle{display:none;width:40px;height:40px;border:0;border-radius:8px;background:rgba(255,255,255,.07);color:#fff;font-size:22px;margin-right:10px;align-items:center;justify-content:center;cursor:pointer}
+.topbar-title{flex:1;min-width:0}
+.topbar-title-main{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-breadcrumb{font-size:10px;opacity:.65;margin-top:2px}
+.profile-dropdown{position:relative;margin-left:12px}
+.profile-button{display:flex;align-items:center;gap:8px;padding:6px 10px!important;border:0!important;border-radius:30px!important;background:transparent!important;color:#fff!important;font-size:12px;font-weight:600}
+.profile-button::after{display:none!important}
+.profile-avatar{width:34px;height:34px;min-width:34px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:#fff;color:#990000;font-size:14px;font-weight:800}
+.profile-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600}
+.profile-menu{width:250px;padding:7px;margin-top:9px!important;background:#fff;border:1px solid #e5e9ec;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.16)!important}
+.profile-header{display:flex;align-items:center;gap:11px;padding:12px 10px}
+.profile-header-avatar{width:45px;height:45px;min-width:45px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#a80000;color:#fff;font-size:18px;font-weight:800}
+.profile-header-info{flex:1;min-width:0}
+.profile-header-name{color:#344f5c;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-header-role{margin-top:4px;color:#89969d;font-size:10px}
+.profile-menu .dropdown-item{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:5px;color:#344f5c;font-size:12px}
+.profile-menu .dropdown-item:hover{background:#f1f4f6;color:#a80000}
+.profile-menu .dropdown-item i{width:18px;font-size:15px;text-align:center;color:#607d8b}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:1050}
+.sidebar-overlay.show{display:block}
+.content{flex:1;min-height:0;overflow:hidden;position:relative}
+.iframe-wrapper{width:100%;height:100%;background:#fff;position:relative}
+#contentFrame{width:100%;height:100%;border:0;display:block;background:#fff}
+.loading-overlay{position:absolute;inset:0;background:rgba(255,255,255,.86);display:none;align-items:center;justify-content:center;z-index:20}
+.loading-overlay.show{display:flex}
+.loading-box{text-align:center;color:#555;font-size:12px}
+@media(max-width:900px){.sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);z-index:1100}.sidebar.mobile-open{transform:translateX(0)}.mobile-toggle{display:flex}.main{width:100%}}
+@media(max-width:560px){.topbar{padding:0 10px}.profile-name{display:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-logo"><img src="wmc.jpg" alt="WMC"></div>
+    <div class="brand-text"><div class="brand-title">iMedis</div><div class="brand-subtitle">WEDABAY MEDICAL CENTER</div></div>
+  </div>
+
+  <div class="user-box">
+    <div class="user-name" id="namaUserSidebar">Admin WMC</div>
+    <div class="user-role" id="roleUserSidebar">ADMIN</div>
+  </div>
+
+  <div class="sidebar-menu" id="sidebarMenu">
+    <div class="menu-section-title">Menu Utama</div>
+
+    <a href="#" class="menu-link iframe-link" data-title="Dashboard" data-url="dashboard-home.html" data-roles="super_admin,doctor,petugas">
+      <span class="menu-icon"><i class="bi bi-speedometer2"></i></span><span>Dashboard</span>
+    </a>
+
+    <div class="menu-section-title">Dokter</div>
+    <a href="#" class="menu-link iframe-link" data-title="Jadwal Dokter" data-url="jadwal-dokter.html" data-roles="super_admin,doctor,petugas">
+      <span class="menu-icon"><i class="bi bi-calendar-check"></i></span><span>Jadwal Dokter</span>
+    </a>
+    <a href="#" class="menu-link iframe-link" data-title="Tambah Dokter" data-url="tambah-dokter.html" data-roles="super_admin">
+      <span class="menu-icon"><i class="bi bi-person-plus"></i></span><span>Tambah Dokter</span>
+    </a>
+
+    <div class="menu-section-title">Sistem</div>
+    <a href="#" class="menu-link" onclick="logout()">
+      <span class="menu-icon"><i class="bi bi-box-arrow-right"></i></span><span>Logout</span>
+    </a>
+  </div>
+
+  <div class="sidebar-footer">WMC iMedis</div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <button type="button" class="mobile-toggle" id="mobileToggle"><i class="bi bi-list"></i></button>
+    <div class="topbar-title">
+      <div class="topbar-title-main" id="pageTitle">Dashboard</div>
+      <div class="topbar-breadcrumb" id="breadcrumbTitle">Dashboard</div>
+    </div>
+
+    <div class="dropdown profile-dropdown">
+      <button class="btn profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="profile-avatar" id="avatarTop">A</span>
+        <span class="profile-name" id="namaProfilTop">Admin WMC</span>
+        <i class="bi bi-chevron-down" style="font-size:10px"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end profile-menu shadow">
+        <li class="profile-header">
+          <div class="profile-header-avatar"><span id="avatarDrop">A</span></div>
+          <div class="profile-header-info">
+            <div class="profile-header-name" id="namaProfilDrop">Admin WMC</div>
+            <div class="profile-header-role" id="roleProfilDrop">ADMIN</div>
+          </div>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" onclick="logout()"><i class="bi bi-box-arrow-right"></i><span>Keluar dari Sistem</span></a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="content">
+    <div class="iframe-wrapper" id="iframeWrapper">
+      <iframe id="contentFrame" name="contentFrame" src="jadwal-dokter.html" title="Konten Sistem WMC"></iframe>
+      <div class="loading-overlay" id="loadingOverlay"><div class="loading-box"><div class="spinner-border text-danger" role="status"></div><div>Memuat halaman...</div></div></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="koneksi.js"></script>
+<script>
+const namaLogin = localStorage.getItem('nama_login') || 'Admin WMC';
+const roleLogin = (localStorage.getItem('role_login') || 'petugas').toLowerCase();
+
+const labelRole = {
+  'super_admin': 'SUPER ADMIN',
+  'admin': 'ADMIN',
+  'doctor': 'DOKTER',
+  'petugas': 'PETUGAS'
+};
+const roleTampil = labelRole[roleLogin] || roleLogin.toUpperCase();
+
+document.getElementById('namaUserSidebar').innerText = namaLogin;
+document.getElementById('namaProfilTop').innerText = namaLogin;
+document.getElementById('namaProfilDrop').innerText = namaLogin;
+document.getElementById('roleUserSidebar').innerText = roleTampil;
+document.getElementById('roleProfilDrop').innerText = roleTampil;
+document.getElementById('avatarTop').innerText = namaLogin.charAt(0).toUpperCase();
+document.getElementById('avatarDrop').innerText = namaLogin.charAt(0).toUpperCase();
+
+document.querySelectorAll('.iframe-link').forEach(link => {
+  const roles = (link.dataset.roles || '').split(',');
+  if(roles.length > 0 && !roles.includes(roleLogin)){
+    link.style.display = 'none';
+  }
+});
+
+function logout(){
+  if(confirm('Yakin mau keluar?')){
+    localStorage.removeItem('sudah_login');
+    localStorage.removeItem('nama_login');
+    localStorage.removeItem('role_login');
+    localStorage.removeItem('id_login');
+    window.location.href = 'login.html';
+  }
+}
+
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+const toggle = document.getElementById('mobileToggle');
+function closeSidebar(){ sidebar.classList.remove('mobile-open'); overlay.classList.remove('show'); }
+toggle.addEventListener('click', ()=>{ sidebar.classList.toggle('mobile-open'); overlay.classList.toggle('show'); });
+overlay.addEventListener('click', closeSidebar);
+
+const frame = document.getElementById('contentFrame');
+const loading = document.getElementById('loadingOverlay');
+document.addEventListener('click', (e)=>{
+  const link = e.target.closest('.iframe-link');
+  if(!link) return;
+  e.preventDefault();
+  document.querySelectorAll('.menu-link').forEach(l=>l.classList.remove('active'));
+  link.classList.add('active');
+  document.getElementById('pageTitle').innerText = link.dataset.title;
+  document.getElementById('breadcrumbTitle').innerText = link.dataset.title;
+  loading.classList.add('show');
+  frame.src = link.dataset.url;
+  if(window.innerWidth <= 900) closeSidebar();
+});
+frame.addEventListener('load', ()=>{ loading.classList.remove('show'); });
+</script>
+</body>
+</html>
