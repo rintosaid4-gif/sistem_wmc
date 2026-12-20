@@ -162,52 +162,96 @@ form.addEventListener('submit', async function(e) {
     jabatan: document.getElementById('jabatan').value.trim()
   };
 
+  // Validasi
   if (!metaData.id_internal || !metaData.nama_lengkap || !email || !password) {
-    Swal.fire('Error', 'Semua field bertanda bintang (*) wajib diisi!', 'warning');
+    Swal.fire('Error', 'Semua field wajib diisi!', 'warning');
     return;
   }
-
   if (password.length < 6) {
-    Swal.fire('Error', 'Password minimal harus 6 karakter!', 'warning');
+    Swal.fire('Error', 'Password minimal 6 karakter!', 'warning');
     return;
   }
 
-  // UI Loading
   btnSubmit.disabled = true;
   btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mendaftarkan...';
 
   try {
-    // 1. DAFTARKAN KE SUPABASE AUTH
-    // Data di dalam 'options.data' akan otomatis ditangkap oleh Trigger Database 
-    // untuk dimasukkan ke tabel 'profiles' tanpa perlu kode insert manual di sini!
+    // 1. DAFTAR KE SUPABASE AUTH
     const { data: authData, error: authError } = await supabaseClient.auth.signUp({
       email: email,
       password: password,
-      options: {
-        data: metaData
-      }
+      options: { data: metaData }
     });
 
     if (authError) {
-      if (authError.message.includes('User already registered')) {
+      if (authError.message.includes('already registered') || authError.message.includes('already been registered')) {
         throw new Error('Email ini sudah terdaftar di sistem.');
       }
       throw authError;
     }
 
-    // 2. Sukses
+    if (!authData.user) {
+      throw new Error('Akun tidak berhasil dibuat.');
+    }
+
+    console.log("✅ [1/3] Auth berhasil. User ID:", authData.user.id);
+
+    // 2. INSERT MANUAL KE TABEL PROFILES
+    const { data: insertedData, error: insertError } = await supabaseClient
+      .from('profiles')
+      .insert({
+        id: authData.user.id,
+        id_internal: metaData.id_internal,
+        nama_lengkap: metaData.nama_lengkap,
+        email: email,
+        role: metaData.role,
+        unit: metaData.unit,
+        jabatan: metaData.jabatan,
+        wa: metaData.wa,
+        status: 'pending',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })
+      .select()
+      .single();
+
+    if (insertError) {
+      console.error("❌ Error insert profiles:", insertError);
+      
+      let errorMsg = insertError.message;
+      if (insertError.code === '23505') {
+        errorMsg = 'ID Internal atau Email sudah digunakan oleh user lain.';
+      } else if (insertError.message.includes('null value')) {
+        errorMsg = 'Data tidak lengkap. Pastikan semua field wajib diisi.';
+      } else if (insertError.message.includes('row-level security') || insertError.code === '42501') {
+        errorMsg = 'Akses ditolak oleh keamanan database (RLS). Jalankan SQL policy INSERT di Langkah A.';
+      } else if (insertError.message.includes('foreign key')) {
+        errorMsg = 'Error foreign key. Pastikan kolom id terhubung dengan benar.';
+      }
+      
+      throw new Error(errorMsg);
+    }
+
+    console.log("✅ [2/3] Profil berhasil disimpan:", insertedData);
+
+    // 3. LOGOUT OTOMATIS (karena status masih pending)
+    await supabaseClient.auth.signOut();
+    console.log("✅ [3/3] Logout otomatis berhasil");
+
+    // 4. Sukses!
     Swal.fire({
       icon: 'success',
       title: 'Berhasil!',
-      text: `User "${metaData.nama_lengkap}" berhasil didaftarkan. Status: Pending (Menunggu aktivasi Admin).`,
+      html: `User "<b>${metaData.nama_lengkap}</b>" berhasil didaftarkan.<br><br>
+             <small class="text-muted">Status: <b>Pending</b> (Menunggu aktivasi Admin)</small>`,
       confirmButtonColor: '#a80000'
     }).then(() => {
       form.reset();
-      document.getElementById('password').value = '123456'; // Reset ke default
+      document.getElementById('password').value = '123456';
     });
 
   } catch (err) {
-    console.error("Error Registrasi:", err);
+    console.error("❌ Error Registrasi:", err);
     Swal.fire('Gagal!', err.message || 'Terjadi kesalahan saat menyimpan data.', 'error');
   } finally {
     btnSubmit.disabled = false;
