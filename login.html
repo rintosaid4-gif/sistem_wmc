@@ -142,14 +142,12 @@ body {
 <body>
 
   <!-- 1. INI ADALAH BACKGROUND ANIMASI (Memanggil file bagraun.html) -->
-  <!-- Pastikan file bagraun.html berada di folder yang sama dengan login.html -->
   <iframe src="bagraun.html" class="bg-animasi" title="Background Animasi WMC"></iframe>
 
   <!-- 2. KONTEN LOGIN DI ATAS BACKGROUND -->
   <div class="container">
     <div class="logo"><img src="logo_wmc11.png" alt="Logo WMC"></div>
     
-    <!-- Catatan: Pastikan nama file gambar di bawah ini sudah benar (terutama image_wmc.png2) -->
     <div class="illustration"><img src="assets/img/image_wmc1.png" alt="Ilustrasi kanan"></div>
     <div class="illustration-kiri"><img src="assets/img/image_wmc.png2" alt="Ilustrasi kiri"></div>
 
@@ -176,10 +174,10 @@ body {
       </form>
     </div>
 
-    <div class="footer">                     </div>
+    <div class="footer">© 2026 • WEDABAY MEDICAL CENTER (WMC) • Karya Rinto Said</div>
   </div>
 
-  <!-- 3. SCRIPT LOGIN -->
+  <!-- 3. SCRIPT LOGIN (VERSI SUPABASE AUTH AMAN) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="koneksi.js"></script>
   <script>
@@ -218,7 +216,7 @@ body {
       window.location.href = 'index.html';
     }
 
-    // 5. Proses Submit Login
+    // 5. Proses Submit Login (VERSI SUPABASE AUTH AMAN)
     loginForm.addEventListener('submit', async function(e){
       e.preventDefault();
       const user = usernameInput.value.trim();
@@ -235,57 +233,72 @@ body {
       loginButton.disabled = true;
       loginButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
 
-      // Fallback Super Admin (Untuk darurat)
+      // Fallback Super Admin (Untuk darurat, bypass auth)
       if(user === 'admin' && pass === '12345'){
         masukSukses('Administrator', 'super_admin', 'admin-001');
         return;
       }
 
       try {
-        if(!window.supabaseClient){
-          console.error("❌ FATAL: window.supabaseClient tidak ditemukan!");
-          showError('koneksi.js belum termuat. Cek Console (F12).');
+        let loginEmail = user;
+
+        // Jika user mengetik ID Internal (tidak ada tanda '@'), cari email-nya dulu di database
+        if (!user.includes('@')) {
+          console.log("🔎 Mencari email berdasarkan ID Internal...");
+          const { data: profileData, error: profileError } = await supabaseClient
+            .from('profiles')
+            .select('email')
+            .eq('id_internal', user)
+            .single();
+
+          if (profileError || !profileData) {
+            console.warn("⚠️ ID Internal tidak ditemukan.");
+            showError('ID Internal tidak ditemukan di database.');
+            return;
+          }
+          loginEmail = profileData.email;
+          console.log("✅ Email ditemukan:", loginEmail);
+        }
+
+        // Lakukan Login Aman via Supabase Auth
+        console.log("🔐 Memverifikasi kredensial via Supabase Auth...");
+        const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+          email: loginEmail,
+          password: pass
+        });
+
+        if (authError) {
+          console.warn("⚠️ Autentikasi gagal:", authError.message);
+          showError('ID / Email atau password salah.');
           return;
         }
 
-        let q = supabaseClient.from('profiles').select('*');
-        
-        if(user.includes('@')){
-          console.log("🔎 Mencari berdasarkan Email...");
-          q = q.eq('email', user);
-        } else {
-          console.log("🔎 Mencari berdasarkan ID Internal...");
-          q = q.eq('id_internal', user); 
-        }
+        // Jika auth berhasil, ambil data profil lengkap berdasarkan ID user yang login
+        const { data: profile, error: profileError2 } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', authData.user.id)
+          .single();
 
-        const { data, error } = await q.single();
-
-        if (error || !data) {
-          console.warn("⚠️ Data tidak ditemukan di database. Error:", error);
-          showError('ID / Email tidak ditemukan di database.');
+        if (profileError2 || !profile) {
+          showError('Data profil tidak lengkap. Hubungi admin.');
           return;
         }
 
-        console.log("✅ User ditemukan:", data.nama_lengkap);
-
-        if (data.status !== 'active') {
-          console.warn("⚠️ Status user bukan 'active'. Status saat ini:", data.status);
-          showError('Akun Anda berstatus: ' + data.status + '. Hubungi admin.');
+        // Cek status akun
+        if (profile.status !== 'active') {
+          // Logout otomatis jika status tidak active demi keamanan
+          await supabaseClient.auth.signOut();
+          showError('Akun Anda berstatus: ' + profile.status + '. Hubungi admin.');
           return;
         }
 
-        if (data.password !== pass) {
-          console.warn("⚠️ Password salah. Input: '" + pass + "', Database: '" + data.password + "'");
-          showError('Username atau password salah.');
-          return;
-        }
-
-        console.log("✅ Password cocok! Memproses masuk...");
-        masukSukses(data.nama_lengkap, data.role, data.id);
+        console.log("✅ Login berhasil! Memproses masuk...");
+        masukSukses(profile.nama_lengkap, profile.role, profile.id);
 
       } catch (err) {
         console.error("❌ Catch Error:", err);
-        showError('Gagal terhubung ke server. Cek koneksi internet. (' + err.message + ')');
+        showError('Gagal terhubung ke server. (' + err.message + ')');
       }
     });
   </script>
