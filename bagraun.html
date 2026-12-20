@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Home | WMC iMedis</title>
+<link rel="icon" type="image/png" href="wmc.jpg">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+  :root {
+    --wmc-red: #a80000;
+    --wmc-dark-red: #700000;
+    --wmc-light: #f8f9fa;
+  }
+  body {
+    background-color: #f4f6f8;
+    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+    color: #333;
+  }
+  
+  /* Welcome Banner */
+  .welcome-banner {
+    background: linear-gradient(135deg, var(--wmc-red) 0%, var(--wmc-dark-red) 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 24px rgba(168, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-banner::after {
+    content: '';
+    position: absolute;
+    right: -20px;
+    bottom: -40px;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+  }
+  .welcome-banner::before {
+    content: '';
+    position: absolute;
+    right: 40px;
+    top: -30px;
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+  }
+
+  /* Stat Cards */
+  .stat-card {
+    background: white;
+    border: none;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+  }
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+  .stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 15px;
+  }
+  .stat-icon.red { background: rgba(168, 0, 0, 0.1); color: var(--wmc-red); }
+  .stat-icon.blue { background: rgba(13, 110, 253, 0.1); color: #0d6efd; }
+  .stat-icon.green { background: rgba(25, 135, 84, 0.1); color: #198754; }
+  .stat-icon.orange { background: rgba(255, 193, 7, 0.1); color: #ffc107; }
+
+  .stat-value { font-size: 28px; font-weight: 700; color: #212529; margin-bottom: 5px; }
+  .stat-label { font-size: 13px; color: #6c757d; font-weight: 500; }
+
+  /* Content Cards */
+  .content-card {
+    background: white;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    height: 100%;
+  }
+  .card-header-custom {
+    background: transparent;
+    border-bottom: 1px solid #e9ecef;
+    padding: 18px 20px;
+    font-weight: 600;
+    color: var(--wmc-red);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Quick Actions */
+  .quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #495057;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+  .quick-action-btn:hover {
+    background: #fff5f5;
+    border-color: var(--wmc-red);
+    color: var(--wmc-red);
+  }
+  .quick-action-btn i { font-size: 20px; }
+
+  /* Time Badge */
+  .time-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container-fluid py-4 px-4">
+  
+  <!-- 1. Welcome Banner -->
+  <div class="welcome-banner">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <div class="time-badge mb-3">
+          <i class="bi bi-clock"></i> <span id="realtimeClock">--:--:--</span>
+        </div>
+        <h2 class="fw-bold mb-2">Selamat <span id="greeting">Pagi</span>, <span id="userNameDisplay">Admin</span>! 👋</h2>
+        <p class="mb-0 opacity-75">Selamat datang di Sistem Informasi Wedabay Medical Center (WMC).<br>Semoga hari Anda produktif dan penuh berkah.</p>
+      </div>
+      <div class="col-md-4 text-end d-none d-md-block">
+        <i class="bi bi-hospital" style="font-size: 80px; opacity: 0.2;"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Statistik Ringkas -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-value">124</div>
+        <div class="stat-label">Pasien Hari Ini</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-person-badge-fill"></i></div>
+        <div class="stat-value">18</div>
+        <div class="stat-label">Dokter Praktik</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-door-open-fill"></i></div>
+        <div class="stat-value">42</div>
+        <div class="stat-label">Kamar Tersedia</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="bi bi-capsule"></i></div>
+        <div class="stat-value">8</div>
+        <div class="stat-label">Antrean Farmasi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Konten Utama -->
+  <div class="row g-4">
+    <!-- Kolom Kiri: Grafik / Pengumuman -->
+    <div class="col-lg-8">
+      <div class="content-card">
+        <div class="card-header-custom">
+          <i class="bi bi-graph-up-arrow"></i> Tren Kunjungan Pasien (7 Hari Terakhir)
+        </div>
+        <div class="card-body">
+          <canvas id="visitsChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kolom Kanan: Aksi Cepat & Info -->
+    <div class="col-lg-4">
+      <div class="content-card mb-4">
+        <div class="card-header-custom">
+          <i class="bi bi-lightning-charge-fill"></i> Aksi Cepat
+        </div>
+        <div class="card-body">
+          <a href="#" class="quick-action-btn" onclick="alert('Fitur ini akan segera hadir!')">
+            <i class="bi bi-calendar-plus text-danger"></i>
+            <div>
+              <div class="fw-bold">Buat Janji Temu</div>
+              <small class="text-muted">Jadwalkan pasien baru</small>
+            </div>
+          </a>
+          <a href="#" class="quick-action-btn" onclick="alert('Fitur ini akan segera hadir!')">
+            <i class="bi bi-file-earmark-medical text-primary"></i>
+            <div>
+              <div class="fw-bold">Rekam Medis</div>
+              <small class="text-muted">Input data kunjungan</small>
+            </div>
+          </a>
+          <a href="#" class="quick-action-btn" onclick="alert('Fitur ini akan segera hadir!')">
+            <i class="bi bi-receipt text-success"></i>
+            <div>
+              <div class="fw-bold">Tagihan & Pembayaran</div>
+              <small class="text-muted">Cek status pembayaran</small>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="card-header-custom">
+          <i class="bi bi-info-circle-fill"></i> Pengumuman
+        </div>
+        <div class="card-body">
+          <div class="d-flex gap-3 mb-3">
+            <div class="bg-danger bg-opacity-10 text-danger rounded p-2 d-flex align-items-center justify-content-center" style="min-width: 40px; height: 40px;">
+              <i class="bi bi-megaphone"></i>
+            </div>
+            <div>
+              <div class="fw-bold" style="font-size: 14px;">Rapat Koordinasi Bulanan</div>
+              <small class="text-muted">Akan dilaksanakan hari Jumat, 20 Des 2026 pukul 09.00 WIB di Ruang Rapat Utama.</small>
+            </div>
+          </div>
+          <hr class="my-2">
+          <div class="d-flex gap-3">
+            <div class="bg-primary bg-opacity-10 text-primary rounded p-2 d-flex align-items-center justify-content-center" style="min-width: 40px; height: 40px;">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div>
+              <div class="fw-bold" style="font-size: 14px;">Update Sistem iMedis</div>
+              <small class="text-muted">Sistem akan mengalami pemeliharaan pada Minggu malam pukul 23.00 - 01.00 WIB.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center mt-4 mb-2 text-muted" style="font-size: 12px;">
+    &copy; 2026 Wedabay Medical Center (WMC). All rights reserved.
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // 1. Tampilkan Nama User dari LocalStorage
+  const namaUser = localStorage.getItem('nama_login') || 'Pengguna';
+  document.getElementById('userNameDisplay').textContent = namaUser;
+
+  // 2. Ucapan Selamat Pagi/Siang/Sore/Malam
+  const hour = new Date().getHours();
+  let greeting = 'Pagi';
+  if (hour >= 11 && hour < 15) greeting = 'Siang';
+  else if (hour >= 15 && hour < 18) greeting = 'Sore';
+  else if (hour >= 18 || hour < 5) greeting = 'Malam';
+  document.getElementById('greeting').textContent = greeting;
+
+  // 3. Realtime Clock
+  function updateClock() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const dateString = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('realtimeClock').textContent = `${dateString} | ${timeString}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // 4. Chart.js (Grafik Kunjungan)
+  const ctx = document.getElementById('visitsChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+      datasets: [{
+        label: 'Jumlah Pasien',
+        data: [85, 92, 78, 110, 124, 65, 40],
+        borderColor: '#a80000',
+        backgroundColor: 'rgba(168, 0, 0, 0.05)',
+        borderWidth: 3,
+        tension: 0.4,
+        fill: true,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#a80000',
+        pointBorderWidth: 2,
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: '#f0f0f0' }
+        },
+        x: {
+          grid: { display: false }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
