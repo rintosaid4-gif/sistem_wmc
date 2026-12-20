@@ -139,124 +139,152 @@
   </div>
 </div>
 
-<!-- Script Koneksi & Logika (VERSI TRIGGER OTOMATIS) -->
+<!-- Script Koneksi & Logika (VERSI ANTI-SILENT ERROR) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="koneksi.js"></script>
 
 <script>
-const form = document.getElementById('formRegistrasi');
-const btnSubmit = document.getElementById('btnSubmit');
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('formRegistrasi');
+  const btnSubmit = document.getElementById('btnSubmit');
 
-form.addEventListener('submit', async function(e) {
-  e.preventDefault();
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault(); // Mencegah reload halaman
 
-  const email = document.getElementById('email').value.trim().toLowerCase();
-  const password = document.getElementById('password').value.trim();
-  
-  const metaData = {
-    id_internal: document.getElementById('id_internal').value.trim(),
-    nama_lengkap: document.getElementById('nama_lengkap').value.trim(),
-    wa: document.getElementById('wa').value.trim(),
-    role: document.getElementById('role').value,
-    unit: document.getElementById('unit').value,
-    jabatan: document.getElementById('jabatan').value.trim()
-  };
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const password = document.getElementById('password').value.trim();
+    
+    const metaData = {
+      id_internal: document.getElementById('id_internal').value.trim() || '',
+      nama_lengkap: document.getElementById('nama_lengkap').value.trim() || '',
+      wa: document.getElementById('wa').value.trim() || '',
+      role: document.getElementById('role').value || 'petugas',
+      unit: document.getElementById('unit').value || 'Lainnya',
+      jabatan: document.getElementById('jabatan').value.trim() || 'Lainnya'
+    };
 
-  // Validasi
-  if (!metaData.id_internal || !metaData.nama_lengkap || !email || !password) {
-    Swal.fire('Error', 'Semua field wajib diisi!', 'warning');
-    return;
-  }
-  if (password.length < 6) {
-    Swal.fire('Error', 'Password minimal 6 karakter!', 'warning');
-    return;
-  }
+    // 1. Validasi Frontend
+    if (!metaData.id_internal || !metaData.nama_lengkap || !email || !password) {
+      Swal.fire({ icon: 'warning', title: 'Data Belum Lengkap', text: 'Semua field bertanda (*) wajib diisi!' });
+      return;
+    }
+    if (password.length < 6) {
+      Swal.fire({ icon: 'warning', title: 'Password Lemah', text: 'Password minimal harus 6 karakter!' });
+      return;
+    }
 
-  btnSubmit.disabled = true;
-  btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mendaftarkan...';
+    // 2. UI Loading
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';
 
-  try {
-    // 1. DAFTAR KE SUPABASE AUTH
-    const { data: authData, error: authError } = await supabaseClient.auth.signUp({
-      email: email,
-      password: password,
-      options: { data: metaData }
-    });
-
-    if (authError) {
-      if (authError.message.includes('already registered') || authError.message.includes('already been registered')) {
-        throw new Error('Email ini sudah terdaftar di sistem.');
+    try {
+      // Cek apakah koneksi.js sudah dimuat dengan benar
+      if (typeof supabaseClient === 'undefined') {
+        throw new Error('Koneksi ke database belum siap. Silakan refresh halaman (F5).');
       }
-      throw authError;
-    }
 
-    if (!authData.user) {
-      throw new Error('Akun tidak berhasil dibuat.');
-    }
-
-    console.log("✅ [1/3] Auth berhasil. User ID:", authData.user.id);
-
-    // 2. INSERT MANUAL KE TABEL PROFILES
-    const { data: insertedData, error: insertError } = await supabaseClient
-      .from('profiles')
-      .insert({
-        id: authData.user.id,
-        id_internal: metaData.id_internal,
-        nama_lengkap: metaData.nama_lengkap,
+      console.log("🔄 [1/3] Mendaftarkan ke Supabase Auth...");
+      
+      // 3. Daftar ke Auth
+      const { data: authData, error: authError } = await supabaseClient.auth.signUp({
         email: email,
-        role: metaData.role,
-        unit: metaData.unit,
-        jabatan: metaData.jabatan,
-        wa: metaData.wa,
-        status: 'pending',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      })
-      .select()
-      .single();
+        password: password,
+        options: { data: metaData }
+      });
 
-    if (insertError) {
-      console.error("❌ Error insert profiles:", insertError);
-      
-      let errorMsg = insertError.message;
-      if (insertError.code === '23505') {
-        errorMsg = 'ID Internal atau Email sudah digunakan oleh user lain.';
-      } else if (insertError.message.includes('null value')) {
-        errorMsg = 'Data tidak lengkap. Pastikan semua field wajib diisi.';
-      } else if (insertError.message.includes('row-level security') || insertError.code === '42501') {
-        errorMsg = 'Akses ditolak oleh keamanan database (RLS). Jalankan SQL policy INSERT di Langkah A.';
-      } else if (insertError.message.includes('foreign key')) {
-        errorMsg = 'Error foreign key. Pastikan kolom id terhubung dengan benar.';
+      if (authError) {
+        let msg = authError.message;
+        if (msg.toLowerCase().includes('already registered') || msg.toLowerCase().includes('already been registered')) {
+          throw new Error('Email "' + email + '" sudah terdaftar di sistem.');
+        }
+        throw new Error('Gagal membuat akun Auth: ' + msg);
       }
-      
-      throw new Error(errorMsg);
-    }
 
-    console.log("✅ [2/3] Profil berhasil disimpan:", insertedData);
+      if (!authData || !authData.user) {
+        throw new Error('Akun tidak berhasil dibuat. Respons server kosong.');
+      }
 
-    // 3. LOGOUT OTOMATIS (karena status masih pending)
-    await supabaseClient.auth.signOut();
-    console.log("✅ [3/3] Logout otomatis berhasil");
+      console.log("✅ [2/3] Auth berhasil. User ID:", authData.user.id);
 
-    // 4. Sukses!
-    Swal.fire({
-      icon: 'success',
-      title: 'Berhasil!',
-      html: `User "<b>${metaData.nama_lengkap}</b>" berhasil didaftarkan.<br><br>
-             <small class="text-muted">Status: <b>Pending</b> (Menunggu aktivasi Admin)</small>`,
-      confirmButtonColor: '#a80000'
-    }).then(() => {
+      // 4. Insert ke Tabel Profiles
+      console.log("🔄 [3/3] Menyimpan data ke tabel profiles...");
+      const { data: insertedData, error: insertError } = await supabaseClient
+        .from('profiles')
+        .insert({
+          id: authData.user.id,
+          id_internal: metaData.id_internal,
+          nama_lengkap: metaData.nama_lengkap,
+          email: email,
+          role: metaData.role,
+          unit: metaData.unit,
+          jabatan: metaData.jabatan,
+          wa: metaData.wa,
+          status: 'pending',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (insertError) {
+        console.error("❌ Insert Error Detail:", insertError);
+        let errorMsg = insertError.message;
+        
+        if (insertError.code === '23505') errorMsg = 'ID Internal atau Email sudah digunakan oleh user lain.';
+        else if (insertError.message.includes('null value')) errorMsg = 'Ada data wajib yang kosong. Periksa kembali form Anda.';
+        else if (insertError.code === '42501' || insertError.message.includes('row-level security')) errorMsg = 'Akses ditolak oleh keamanan database (RLS).';
+        
+        // Cleanup: Logout jika insert gagal agar email tidak "nyangkut"
+        await supabaseClient.auth.signOut();
+        throw new Error(errorMsg);
+      }
+
+      console.log("✅ Profil berhasil disimpan:", insertedData);
+
+      // 5. Logout Otomatis (Karena status pending)
+      await supabaseClient.auth.signOut();
+
+      // 6. POPUP SUKSES (Dijamin Muncul)
+      await Swal.fire({
+        icon: 'success',
+        title: 'Registrasi Berhasil! 🎉',
+        html: `
+          <div style="text-align: left; font-size: 14px;">
+            <p>Data <b>${metaData.nama_lengkap}</b> telah berhasil disimpan ke database.</p>
+            <ul style="color: #555; padding-left: 20px;">
+              <li><b>Email:</b> ${email}</li>
+              <li><b>ID Internal:</b> ${metaData.id_internal}</li>
+              <li><b>Status:</b> <span style="color: #d97706; font-weight: bold;">Pending</span> (Menunggu aktivasi Admin)</li>
+            </ul>
+            <p class="mt-2 mb-0" style="font-size: 12px; color: #888;">Silakan aktifkan user ini di menu <b>Kelola User</b>.</p>
+          </div>
+        `,
+        confirmButtonColor: '#a80000',
+        confirmButtonText: 'Mengerti'
+      });
+
+      // Reset form setelah popup ditutup
       form.reset();
       document.getElementById('password').value = '123456';
-    });
 
-  } catch (err) {
-    console.error("❌ Error Registrasi:", err);
-    Swal.fire('Gagal!', err.message || 'Terjadi kesalahan saat menyimpan data.', 'error');
-  } finally {
-    btnSubmit.disabled = false;
-    btnSubmit.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Data User';
-  }
+    } catch (err) {
+      console.error("❌ ERROR REGISTRASI LENGKAP:", err);
+      
+      // ANTI-SILENT: Pastikan pesan error selalu berupa string yang bisa dibaca
+      const safeErrorMsg = err.message || (typeof err === 'object' ? JSON.stringify(err) : 'Terjadi kesalahan sistem yang tidak dikenal.');
+      
+      Swal.fire({
+        icon: 'error',
+        title: 'Registrasi Gagal',
+        text: safeErrorMsg,
+        confirmButtonColor: '#a80000'
+      });
+    } finally {
+      // Kembalikan tombol ke keadaan semula
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = '<i class="bi bi-save me-1"></i> Simpan Data User';
+    }
+  });
 });
 </script>
 </body>
