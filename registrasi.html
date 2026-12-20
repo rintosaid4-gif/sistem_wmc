@@ -24,76 +24,18 @@
 </script>
 
 <style>
-  body {
-    background-color: #f4f6f8;
-    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
-  }
-  .page-wrapper {
-    padding: 30px 0;
-  }
-  .card-registrasi {
-    border: none;
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    overflow: hidden;
-  }
-  .card-header-custom {
-    background: linear-gradient(135deg, #a80000, #700000);
-    color: white;
-    padding: 25px 30px;
-  }
-  .section-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: #a80000;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: 2px solid #f0f0f0;
-    padding-bottom: 8px;
-    margin-bottom: 20px;
-    margin-top: 10px;
-  }
-  .form-label {
-    font-weight: 600;
-    font-size: 13px;
-    color: #495057;
-    margin-bottom: 6px;
-  }
-  .form-control, .form-select {
-    border-radius: 8px;
-    border: 1px solid #ced4da;
-    font-size: 14px;
-    padding: 10px 14px;
-  }
-  .form-control:focus, .form-select:focus {
-    border-color: #a80000;
-    box-shadow: 0 0 0 0.2rem rgba(168, 0, 0, 0.15);
-  }
-  .btn-simpan {
-    background: linear-gradient(90deg, #a80000, #700000);
-    border: none;
-    border-radius: 8px;
-    padding: 12px 30px;
-    font-weight: 600;
-    font-size: 15px;
-    transition: all 0.3s;
-    color: white;
-  }
-  .btn-simpan:hover {
-    background: linear-gradient(90deg, #8f0000, #5a0000);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(168, 0, 0, 0.3);
-    color: white;
-  }
+  body { background-color: #f4f6f8; font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+  .page-wrapper { padding: 30px 0; }
+  .card-registrasi { border: none; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); overflow: hidden; }
+  .card-header-custom { background: linear-gradient(135deg, #a80000, #700000); color: white; padding: 25px 30px; }
+  .section-title { font-size: 14px; font-weight: 700; color: #a80000; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px; margin-bottom: 20px; margin-top: 10px; }
+  .form-label { font-weight: 600; font-size: 13px; color: #495057; margin-bottom: 6px; }
+  .form-control, .form-select { border-radius: 8px; border: 1px solid #ced4da; font-size: 14px; padding: 10px 14px; }
+  .form-control:focus, .form-select:focus { border-color: #a80000; box-shadow: 0 0 0 0.2rem rgba(168, 0, 0, 0.15); }
+  .btn-simpan { background: linear-gradient(90deg, #a80000, #700000); border: none; border-radius: 8px; padding: 12px 30px; font-weight: 600; font-size: 15px; transition: all 0.3s; color: white; }
+  .btn-simpan:hover { background: linear-gradient(90deg, #8f0000, #5a0000); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(168, 0, 0, 0.3); color: white; }
   .required { color: #dc3545; }
-  .info-box {
-    background-color: #fff3cd;
-    border-left: 4px solid #ffc107;
-    padding: 12px 15px;
-    border-radius: 6px;
-    font-size: 13px;
-    color: #856404;
-  }
+  .info-box { background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 12px 15px; border-radius: 6px; font-size: 13px; color: #856404; }
 </style>
 </head>
 <body>
@@ -110,7 +52,6 @@
           
           <div class="card-body p-4 p-md-5">
             <form id="formRegistrasi">
-              
               <div class="row g-4">
                 <!-- KOLOM KIRI: Data Akun & Login -->
                 <div class="col-lg-5">
@@ -137,17 +78,9 @@
                     </select>
                   </div>
 
-                  <div class="mb-3">
-                    <label class="form-label">Status Awal <span class="required">*</span></label>
-                    <select class="form-select" id="status" required>
-                      <option value="active">Active (Bisa langsung login)</option>
-                      <option value="pending">Pending (Menunggu aktivasi)</option>
-                    </select>
-                  </div>
-
                   <div class="info-box mt-4">
                     <i class="bi bi-info-circle-fill me-1"></i>
-                    Password akan dienkripsi otomatis oleh sistem. Admin tidak dapat melihat password asli user.
+                    Akun baru akan berstatus <b>'Pending'</b> secara otomatis. Admin harus mengaktifkannya di menu Kelola User sebelum bisa login.
                   </div>
                 </div>
 
@@ -206,7 +139,7 @@
   </div>
 </div>
 
-<!-- Script Koneksi & Logika (VERSI SUPABASE AUTH AMAN) -->
+<!-- Script Koneksi & Logika (VERSI TRIGGER OTOMATIS) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="koneksi.js"></script>
 
@@ -220,17 +153,16 @@ form.addEventListener('submit', async function(e) {
   const email = document.getElementById('email').value.trim().toLowerCase();
   const password = document.getElementById('password').value.trim();
   
-  const profileData = {
+  const metaData = {
     id_internal: document.getElementById('id_internal').value.trim(),
     nama_lengkap: document.getElementById('nama_lengkap').value.trim(),
     wa: document.getElementById('wa').value.trim(),
     role: document.getElementById('role').value,
     unit: document.getElementById('unit').value,
-    jabatan: document.getElementById('jabatan').value.trim(),
-    status: document.getElementById('status').value
+    jabatan: document.getElementById('jabatan').value.trim()
   };
 
-  if (!profileData.id_internal || !profileData.nama_lengkap || !email || !password) {
+  if (!metaData.id_internal || !metaData.nama_lengkap || !email || !password) {
     Swal.fire('Error', 'Semua field bertanda bintang (*) wajib diisi!', 'warning');
     return;
   }
@@ -245,15 +177,14 @@ form.addEventListener('submit', async function(e) {
   btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mendaftarkan...';
 
   try {
-    // 1. DAFTARKAN KE SUPABASE AUTH (Password di-hash otomatis di sini)
+    // 1. DAFTARKAN KE SUPABASE AUTH
+    // Data di dalam 'options.data' akan otomatis ditangkap oleh Trigger Database 
+    // untuk dimasukkan ke tabel 'profiles' tanpa perlu kode insert manual di sini!
     const { data: authData, error: authError } = await supabaseClient.auth.signUp({
       email: email,
       password: password,
       options: {
-        data: {
-          nama_lengkap: profileData.nama_lengkap,
-          role: profileData.role
-        }
+        data: metaData
       }
     });
 
@@ -264,33 +195,15 @@ form.addEventListener('submit', async function(e) {
       throw authError;
     }
 
-    // 2. SIMPAN DATA PROFIL DI TABEL 'profiles'
-    // PENTING: Gunakan 'id' dari authData.user agar terhubung dengan aman
-    const { error: profileError } = await supabaseClient.from('profiles').insert({
-      id: authData.user.id, // Menghubungkan dengan Auth User ID
-      id_internal: profileData.id_internal,
-      nama_lengkap: profileData.nama_lengkap,
-      email: email,
-      role: profileData.role,
-      unit: profileData.unit,
-      jabatan: profileData.jabatan,
-      wa: profileData.wa,
-      status: profileData.status,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    });
-
-    if (profileError) throw profileError;
-
-    // 3. Sukses
+    // 2. Sukses
     Swal.fire({
       icon: 'success',
       title: 'Berhasil!',
-      text: `User "${profileData.nama_lengkap}" berhasil didaftarkan dengan aman.`,
+      text: `User "${metaData.nama_lengkap}" berhasil didaftarkan. Status: Pending (Menunggu aktivasi Admin).`,
       confirmButtonColor: '#a80000'
     }).then(() => {
       form.reset();
-      document.getElementById('password').value = '123456'; // Reset ke default aman
+      document.getElementById('password').value = '123456'; // Reset ke default
     });
 
   } catch (err) {
