@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f7fcfe">
-<meta name="description" content="Sistem Informasi Desa Digital">
+<meta name="description" content="Sistem Informasi Wedabay Medical Center">
 <link rel="icon" type="image/png" href="assets/img/LOGOwmc.png">
 <title>Login | Wedabay Medical Center</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
 <script>
+  // Jika sudah login, langsung lempar ke dashboard
   if(localStorage.getItem('sudah_login') === 'ya'){
     window.location.href = 'index.html';
   }
@@ -66,7 +67,7 @@ body{font-family:Arial,sans-serif;background-image:url('https://hdwebdesign.org/
     <form id="loginForm" autocomplete="on">
       <div class="input-box">
         <span class="input-icon"><i class="fa-solid fa-user"></i></span>
-        <input type="text" name="username" id="username" placeholder="ID / Username" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
+        <input type="text" name="username" id="username" placeholder="ID Internal / Email" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
       </div>
       <div class="input-box">
         <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
@@ -83,6 +84,7 @@ body{font-family:Arial,sans-serif;background-image:url('https://hdwebdesign.org/
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="koneksi.js"></script>
 <script>
+// 1. Toggle Password Visibility
 const passwordInput = document.getElementById('password');
 const togglePassword = document.getElementById('togglePassword');
 togglePassword.addEventListener('click', function(){
@@ -91,12 +93,14 @@ togglePassword.addEventListener('click', function(){
   this.innerHTML = hide ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
 });
 
+// 2. Variabel Form
 const loginForm = document.getElementById('loginForm');
 const loginButton = document.getElementById('loginButton');
 const loginAlert = document.getElementById('loginAlert');
 const errorText = document.getElementById('errorText');
 const usernameInput = document.getElementById('username');
 
+// 3. Fungsi Tampil Error
 function showError(msg){
   errorText.innerText = msg;
   loginAlert.classList.add('show');
@@ -105,7 +109,9 @@ function showError(msg){
   setTimeout(()=>{ loginAlert.classList.remove('show'); }, 5000);
 }
 
+// 4. Fungsi Login Sukses
 function masukSukses(nama, role, id){
+  console.log("✅ Login berhasil! Mengalihkan ke index.html...");
   localStorage.setItem('sudah_login', 'ya');
   localStorage.setItem('nama_login', nama);
   if(role) localStorage.setItem('role_login', role);
@@ -113,62 +119,75 @@ function masukSukses(nama, role, id){
   window.location.href = 'index.html';
 }
 
+// 5. Proses Submit Login (DIPERBAIKI TOTAL)
 loginForm.addEventListener('submit', async function(e){
   e.preventDefault();
   const user = usernameInput.value.trim();
   const pass = passwordInput.value.trim();
 
+  console.log("🔍 Mencoba login dengan User:", user);
+
   if(!user || !pass){
-    showError('Username / No. ID dan password wajib diisi.');
+    showError('ID Internal / Email dan password wajib diisi.');
     return;
   }
 
+  // UI Loading
   loginButton.disabled = true;
-  loginButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses login...';
+  loginButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
 
-  if( (user === 'admin' && pass === '12345') || (user === '445646' && pass === '12345') ){
-    masukSukses(user, 'super_admin', '');
+  // Fallback Super Admin (Untuk darurat)
+  if(user === 'admin' && pass === '12345'){
+    masukSukses('Administrator', 'super_admin', 'admin-001');
     return;
   }
 
   try {
     if(!window.supabaseClient){
-      showError('koneksi.js belum termuat. Cek file koneksi.js.');
+      console.error("❌ FATAL: window.supabaseClient tidak ditemukan!");
+      showError('koneksi.js belum termuat. Cek Console (F12).');
       return;
     }
 
     let q = supabaseClient.from('profiles').select('*');
+    
     if(user.includes('@')){
+      console.log("🔎 Mencari berdasarkan Email...");
       q = q.eq('email', user);
     } else {
-      q = q.eq('id_internal', user);
+      console.log("🔎 Mencari berdasarkan ID Internal...");
+      q = q.eq('id_internal', user); 
     }
 
-    const hasil = await Promise.race([
-      q.single(),
-      new Promise((_, tolak) => setTimeout(() => tolak(new Error('timeout 8 detik')), 8000))
-    ]);
+    const { data, error } = await q.single();
 
-    const data = hasil.data;
-    const error = hasil.error;
-
-    if(error || !data){
-      showError('ID / Email tidak ditemukan. Cek RLS profiles.');
+    if (error || !data) {
+      console.warn("⚠️ Data tidak ditemukan di database. Error:", error);
+      showError('ID / Email tidak ditemukan di database.');
       return;
     }
-    if(data.status !== 'active'){
-      showError('Akun belum active, status: ' + data.status);
+
+    console.log("✅ User ditemukan:", data.nama_lengkap);
+
+    if (data.status !== 'active') {
+      console.warn("⚠️ Status user bukan 'active'. Status saat ini:", data.status);
+      showError('Akun Anda berstatus: ' + data.status + '. Hubungi admin.');
       return;
     }
-    if(pass !== user){
+
+    // PERBAIKAN UTAMA: Cek password dari database, BUKAN membandingkan dengan username
+    if (data.password !== pass) {
+      console.warn("⚠️ Password salah. Input: '" + pass + "', Database: '" + data.password + "'");
       showError('Username atau password salah.');
       return;
     }
 
+    console.log("✅ Password cocok! Memproses masuk...");
     masukSukses(data.nama_lengkap, data.role, data.id);
+
   } catch (err) {
-    showError('Gagal sambung ke Supabase. Cek internet / RLS. (' + err.message + ')');
-    return;
+    console.error("❌ Catch Error:", err);
+    showError('Gagal terhubung ke server. Cek koneksi internet. (' + err.message + ')');
   }
 });
 </script>
