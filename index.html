@@ -147,68 +147,118 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
 </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Pastikan path ini benar. Jika koneksi.js ada di folder lain, sesuaikan (misal: js/koneksi.js) -->
 <script src="koneksi.js"></script>
+
 <script>
-const namaLogin = localStorage.getItem('nama_login') || 'Admin WMC';
-const roleLogin = (localStorage.getItem('role_login') || 'petugas').toLowerCase();
-
-const labelRole = {
-  'super_admin': 'SUPER ADMIN',
-  'admin': 'ADMIN',
-  'doctor': 'DOKTER',
-  'petugas': 'PETUGAS'
-};
-const roleTampil = labelRole[roleLogin] || roleLogin.toUpperCase();
-
-document.getElementById('namaUserSidebar').innerText = namaLogin;
-document.getElementById('namaProfilTop').innerText = namaLogin;
-document.getElementById('namaProfilDrop').innerText = namaLogin;
-document.getElementById('roleUserSidebar').innerText = roleTampil;
-document.getElementById('roleProfilDrop').innerText = roleTampil;
-document.getElementById('avatarTop').innerText = namaLogin.charAt(0).toUpperCase();
-document.getElementById('avatarDrop').innerText = namaLogin.charAt(0).toUpperCase();
-
-document.querySelectorAll('.iframe-link').forEach(link => {
-  const roles = (link.dataset.roles || '').split(',');
-  if(roles.length > 0 && !roles.includes(roleLogin)){
-    link.style.display = 'none';
-  }
+// 1. Toggle Password Visibility
+const passwordInput = document.getElementById('password');
+const togglePassword = document.getElementById('togglePassword');
+togglePassword.addEventListener('click', function(){
+  const hide = passwordInput.type === 'password';
+  passwordInput.type = hide ? 'text' : 'password';
+  this.innerHTML = hide ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
 });
 
-function logout(){
-  if(confirm('Yakin mau keluar?')){
-    localStorage.removeItem('sudah_login');
-    localStorage.removeItem('nama_login');
-    localStorage.removeItem('role_login');
-    localStorage.removeItem('id_login');
-    window.location.href = 'login.html';
-  }
+// 2. Variabel Form
+const loginForm = document.getElementById('loginForm');
+const loginButton = document.getElementById('loginButton');
+const loginAlert = document.getElementById('loginAlert');
+const errorText = document.getElementById('errorText');
+const usernameInput = document.getElementById('username');
+
+// 3. Fungsi Tampil Error
+function showError(msg){
+  errorText.innerText = msg;
+  loginAlert.classList.add('show');
+  loginButton.disabled = false;
+  loginButton.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Login';
+  setTimeout(()=>{ loginAlert.classList.remove('show'); }, 5000);
 }
 
-const sidebar = document.getElementById('sidebar');
-const overlay = document.getElementById('sidebarOverlay');
-const toggle = document.getElementById('mobileToggle');
-function closeSidebar(){ sidebar.classList.remove('mobile-open'); overlay.classList.remove('show'); }
-toggle.addEventListener('click', ()=>{ sidebar.classList.toggle('mobile-open'); overlay.classList.toggle('show'); });
-overlay.addEventListener('click', closeSidebar);
+// 4. Fungsi Login Sukses
+function masukSukses(nama, role, id){
+  localStorage.setItem('sudah_login', 'ya');
+  localStorage.setItem('nama_login', nama);
+  if(role) localStorage.setItem('role_login', role);
+  if(id) localStorage.setItem('id_login', id);
+  console.log("✅ Login berhasil, mengalihkan ke index.html...");
+  window.location.href = 'index.html';
+}
 
-const frame = document.getElementById('contentFrame');
-const loading = document.getElementById('loadingOverlay');
-document.addEventListener('click', (e)=>{
-  const link = e.target.closest('.iframe-link');
-  if(!link) return;
+// 5. Proses Submit Login
+loginForm.addEventListener('submit', async function(e){
   e.preventDefault();
-  document.querySelectorAll('.menu-link').forEach(l=>l.classList.remove('active'));
-  link.classList.add('active');
-  document.getElementById('pageTitle').innerText = link.dataset.title;
-  document.getElementById('breadcrumbTitle').innerText = link.dataset.title;
-  loading.classList.add('show');
-  frame.src = link.dataset.url;
-  if(window.innerWidth <= 900) closeSidebar();
+  const user = usernameInput.value.trim();
+  const pass = passwordInput.value.trim();
+
+  if(!user || !pass){
+    showError('Username / No. ID dan password wajib diisi.');
+    return;
+  }
+
+  // UI Loading
+  loginButton.disabled = true;
+  loginButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+
+  // Fallback Super Admin (Untuk darurat)
+  if( (user === 'admin' && pass === '12345') || (user === '445646' && pass === '12345') ){
+    masukSukses(user, 'super_admin', '001');
+    return;
+  }
+
+  try {
+    // Cek apakah koneksi.js berhasil dimuat
+    if(!window.supabaseClient){
+      console.error("Objek window:", window);
+      showError('koneksi.js belum termuat atau gagal. Cek Console (F12) untuk detail.');
+      return;
+    }
+
+    // Query ke tabel profiles
+    let q = supabaseClient.from('profiles').select('*');
+    
+    // Tentukan kolom pencarian (pastikan kolom 'email' dan 'id_internal' ada di database Anda)
+    if(user.includes('@')){
+      q = q.eq('email', user);
+    } else {
+      q = q.eq('id_internal', user); 
+    }
+
+    const { data, error } = await q.single();
+
+    if (error) {
+      console.error("Supabase Query Error:", error);
+      showError('Data tidak ditemukan atau diblokir RLS. Cek Console (F12).');
+      return;
+    }
+    
+    if (!data) {
+      showError('ID / Email tidak ditemukan di database.');
+      return;
+    }
+
+    if (data.status !== 'active') {
+      showError('Akun tidak aktif. Status: ' + data.status);
+      return;
+    }
+
+    // PERBAIKAN PENTING: Cek password dari database, bukan membandingkan dengan username
+    // GANTI 'password' JIKA NAMA KOLOM DI DATABASE ANDA BERBEDA (misal: data.pass atau data.kata_sandi)
+    if (data.password !== pass) {
+      showError('Username atau password salah.');
+      return;
+    }
+
+    // Jika semua lolos, masuk ke dashboard
+    masukSukses(data.nama_lengkap, data.role, data.id);
+
+  } catch (err) {
+    console.error("Catch Error:", err);
+    showError('Gagal terhubung ke server. Cek koneksi internet. (' + err.message + ')');
+  }
 });
-frame.addEventListener('load', ()=>{ loading.classList.remove('show'); });
 </script>
 </body>
 </html>
