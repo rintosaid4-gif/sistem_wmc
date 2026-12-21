@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengaturan Akun | WMC iMedis</title>
+<link rel="icon" type="image/png" href="wmc.jpg">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  // Cek login
+  if(localStorage.getItem('sudah_login') !== 'ya'){
+    window.location.href = 'login.html';
+  }
+</script>
+
+<style>
+  :root {
+    --wmc-red: #a80000;
+    --wmc-dark-red: #700000;
+  }
+  body {
+    background-color: #f4f6f8;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #333;
+  }
+
+  /* Profile Header */
+  .profile-header {
+    background: linear-gradient(135deg, var(--wmc-red) 0%, var(--wmc-dark-red) 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 24px rgba(168, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-header::after {
+    content: '';
+    position: absolute;
+    right: -20px;
+    bottom: -40px;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+  }
+
+  /* Avatar */
+  .avatar-wrapper {
+    position: relative;
+    display: inline-block;
+  }
+  .avatar-large {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 4px solid white;
+    object-fit: cover;
+    background: white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  .avatar-initial {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 4px solid white;
+    background: white;
+    color: var(--wmc-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 800;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  .avatar-edit-btn {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: white;
+    color: var(--wmc-red);
+    border: 2px solid var(--wmc-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .avatar-edit-btn:hover {
+    background: var(--wmc-red);
+    color: white;
+  }
+
+  /* Cards */
+  .setting-card {
+    background: white;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card-header-custom {
+    background: transparent;
+    border-bottom: 1px solid #e9ecef;
+    padding: 18px 24px;
+    font-weight: 600;
+    color: var(--wmc-red);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-body-custom {
+    padding: 24px;
+  }
+
+  /* Form */
+  .form-label {
+    font-weight: 600;
+    font-size: 13px;
+    color: #495057;
+    margin-bottom: 6px;
+  }
+  .form-control {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .form-control:focus {
+    border-color: var(--wmc-red);
+    box-shadow: 0 0 0 0.2rem rgba(168, 0, 0, 0.15);
+  }
+  .input-group-text {
+    border-radius: 8px 0 0 8px;
+    background: #f8f9fa;
+    border: 1px solid #ced4da;
+    color: #6c757d;
+  }
+  .input-group .form-control {
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* Buttons */
+  .btn-wmc {
+    background: linear-gradient(90deg, var(--wmc-red), var(--wmc-dark-red));
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 8px;
+    transition: all 0.3s;
+  }
+  .btn-wmc:hover {
+    background: linear-gradient(90deg, #8f0000, #5a0000);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(168, 0, 0, 0.3);
+  }
+  .btn-wmc:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Info Box */
+  .info-box {
+    background-color: #e7f3ff;
+    border-left: 4px solid #0d6efd;
+    padding: 12px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #084298;
+    margin-bottom: 20px;
+  }
+  .warning-box {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #664d03;
+    margin-bottom: 20px;
+  }
+
+  /* Photo Preview */
+  .photo-preview-container {
+    text-align: center;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .photo-preview {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    background: white;
+  }
+  .photo-placeholder {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: white;
+    color: var(--wmc-red);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+    font-weight: 800;
+    border: 4px solid white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  }
+
+  /* Password Strength */
+  .password-strength {
+    height: 6px;
+    border-radius: 3px;
+    background: #e9ecef;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .password-strength-bar {
+    height: 100%;
+    transition: all 0.3s;
+    border-radius: 3px;
+  }
+  .strength-text {
+    font-size: 11px;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* Loading */
+  .skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: 4px;
+  }
+  @keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .profile-header { padding: 20px; }
+    .avatar-large, .avatar-initial { width: 80px; height: 80px; font-size: 28px; }
+    .photo-preview, .photo-placeholder { width: 120px; height: 120px; font-size: 42px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container-fluid py-4 px-4">
+  
+  <!-- Profile Header -->
+  <div class="profile-header">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        <div class="avatar-wrapper">
+          <img id="headerAvatar" class="avatar-large" src="" alt="Avatar" style="display: none;">
+          <div id="headerInitial" class="avatar-initial">A</div>
+          <div class="avatar-edit-btn" onclick="document.getElementById('fotoInput').click()" title="Ganti Foto">
+            <i class="bi bi-camera-fill"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <h4 class="fw-bold mb-1" id="headerNama">Memuat...</h4>
+        <div class="opacity-75">
+          <span class="badge bg-light text-dark me-2" id="headerRole">user</span>
+          <span id="headerUnit">-</span> • <span id="headerJabatan">-</span>
+        </div>
+        <div class="opacity-75 mt-1" style="font-size: 13px;">
+          <i class="bi bi-envelope"></i> <span id="headerEmail">-</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    
+    <!-- KOLOM KIRI: Ubah Password -->
+    <div class="col-lg-6">
+      <div class="setting-card">
+        <div class="card-header-custom">
+          <i class="bi bi-shield-lock-fill"></i> Ubah Password
+        </div>
+        <div class="card-body-custom">
+          <div class="info-box">
+            <i class="bi bi-info-circle me-1"></i>
+            Password Anda dienkripsi dengan aman. Gunakan password yang kuat (minimal 6 karakter).
+          </div>
+
+          <form id="formPassword">
+            <div class="mb-3">
+              <label class="form-label">Password Lama <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                <input type="password" class="form-control" id="oldPassword" required autocomplete="current-password">
+                <button type="button" class="btn btn-outline-secondary" onclick="togglePass('oldPassword', this)" style="border-radius: 0 8px 8px 0;">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Password Baru <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+                <input type="password" class="form-control" id="newPassword" required minlength="6" autocomplete="new-password" oninput="checkPasswordStrength(this.value)">
+                <button type="button" class="btn btn-outline-secondary" onclick="togglePass('newPassword', this)" style="border-radius: 0 8px 8px 0;">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="password-strength">
+                <div class="password-strength-bar" id="strengthBar" style="width: 0%;"></div>
+              </div>
+              <div class="strength-text" id="strengthText">Masukkan password baru</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Konfirmasi Password Baru <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-check-circle-fill"></i></span>
+                <input type="password" class="form-control" id="confirmPassword" required autocomplete="new-password">
+                <button type="button" class="btn btn-outline-secondary" onclick="togglePass('confirmPassword', this)" style="border-radius: 0 8px 8px 0;">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="warning-box">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i>
+              Setelah password diubah, Anda akan otomatis logout dan harus login kembali dengan password baru.
+            </div>
+
+            <button type="submit" class="btn btn-wmc" id="btnPassword">
+              <i class="bi bi-save me-1"></i> Simpan Password Baru
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- KOLOM KANAN: Ganti Foto Profil -->
+    <div class="col-lg-6">
+      <div class="setting-card">
+        <div class="card-header-custom">
+          <i class="bi bi-person-circle"></i> Ganti Foto Profil
+        </div>
+        <div class="card-body-custom">
+          <div class="info-box">
+            <i class="bi bi-info-circle me-1"></i>
+            Upload foto profil Anda. Format: JPG, PNG. Maksimal 2MB.
+          </div>
+
+          <div class="photo-preview-container">
+            <img id="photoPreview" class="photo-preview" src="" style="display: none;">
+            <div id="photoPlaceholder" class="photo-placeholder">A</div>
+            <div class="mt-3 text-muted" style="font-size: 13px;">
+              <span id="photoStatus">Foto saat ini</span>
+            </div>
+          </div>
+
+          <form id="formFoto">
+            <div class="mb-3">
+              <label class="form-label">Pilih Foto Baru</label>
+              <input type="file" class="form-control" id="fotoInput" accept="image/*" onchange="previewFoto(this)">
+              <small class="text-muted">Klik atau drag foto ke sini</small>
+            </div>
+
+            <div id="fotoActions" style="display: none;">
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-wmc" id="btnFoto">
+                  <i class="bi bi-upload me-1"></i> Upload Foto
+                </button>
+                <button type="button" class="btn btn-outline-secondary" onclick="resetFoto()">
+                  <i class="bi bi-x-lg me-1"></i> Batal
+                </button>
+              </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-grid">
+              <button type="button" class="btn btn-outline-danger" id="btnHapusFoto" onclick="hapusFoto()" style="display: none;">
+                <i class="bi bi-trash me-1"></i> Hapus Foto Profil
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Info Akun -->
+  <div class="setting-card mt-4">
+    <div class="card-header-custom">
+      <i class="bi bi-info-circle-fill"></i> Informasi Akun
+    </div>
+    <div class="card-body-custom">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="text-muted small">ID Internal</div>
+          <div class="fw-bold" id="infoId">-</div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted small">Tanggal Bergabung</div>
+          <div class="fw-bold" id="infoTanggal">-</div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted small">No. WhatsApp</div>
+          <div class="fw-bold" id="infoWa">-</div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted small">Status Akun</div>
+          <div class="fw-bold"><span class="badge bg-success">Active</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-4 mb-2 text-muted" style="font-size: 12px;">
+    &copy; 2026 Wedabay Medical Center (WMC). All rights reserved.
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="koneksi.js"></script>
+
+<script>
+  // ===== VARIABEL GLOBAL =====
+  let currentUser = null;
+  let currentProfile = null;
+  let selectedFotoFile = null;
+
+  // ===== INISIALISASI =====
+  async function init() {
+    const userId = localStorage.getItem('id_login');
+    if (!userId) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    try {
+      // Ambil data user dari Supabase
+      const { data: profile, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (error || !profile) {
+        Swal.fire('Error', 'Data profil tidak ditemukan.', 'error');
+        return;
+      }
+
+      currentProfile = profile;
+      currentUser = supabaseClient.auth.currentUser;
+
+      // Update header
+      document.getElementById('headerNama').textContent = profile.nama_lengkap;
+      document.getElementById('headerRole').textContent = (profile.role || 'user').replace('_', ' ');
+      document.getElementById('headerUnit').textContent = profile.unit || '-';
+      document.getElementById('headerJabatan').textContent = profile.jabatan || '-';
+      document.getElementById('headerEmail').textContent = profile.email || '-';
+
+      // Update info akun
+      document.getElementById('infoId').textContent = profile.id_internal || '-';
+      document.getElementById('infoWa').textContent = profile.wa || '-';
+      
+      if (profile.created_at) {
+        const tgl = new Date(profile.created_at).toLocaleDateString('id-ID', {
+          day: 'numeric', month: 'long', year: 'numeric'
+        });
+        document.getElementById('infoTanggal').textContent = tgl;
+      }
+
+      // Update avatar
+      updateAvatar(profile);
+
+    } catch (err) {
+      console.error("Error init:", err);
+      Swal.fire('Error', 'Gagal memuat data: ' + err.message, 'error');
+    }
+  }
+
+  // ===== UPDATE AVATAR =====
+  function updateAvatar(profile) {
+    const fotoUrl = profile.foto_url;
+    const inisial = (profile.nama_lengkap || 'A').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+    const headerAvatar = document.getElementById('headerAvatar');
+    const headerInitial = document.getElementById('headerInitial');
+    const photoPreview = document.getElementById('photoPreview');
+    const photoPlaceholder = document.getElementById('photoPlaceholder');
+    const btnHapusFoto = document.getElementById('btnHapusFoto');
+    const photoStatus = document.getElementById('photoStatus');
+
+    if (fotoUrl && fotoUrl.startsWith('http')) {
+      headerAvatar.src = fotoUrl;
+      headerAvatar.style.display = 'block';
+      headerInitial.style.display = 'none';
+      
+      photoPreview.src = fotoUrl;
+      photoPreview.style.display = 'block';
+      photoPlaceholder.style.display = 'none';
+      
+      btnHapusFoto.style.display = 'block';
+      photoStatus.textContent = 'Foto profil aktif';
+    } else {
+      headerAvatar.style.display = 'none';
+      headerInitial.style.display = 'flex';
+      headerInitial.textContent = inisial;
+      
+      photoPreview.style.display = 'none';
+      photoPlaceholder.style.display = 'inline-flex';
+      photoPlaceholder.textContent = inisial;
+      
+      btnHapusFoto.style.display = 'none';
+      photoStatus.textContent = 'Belum ada foto profil';
+    }
+  }
+
+  // ===== TOGGLE PASSWORD VISIBILITY =====
+  function togglePass(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.className = 'bi bi-eye-slash';
+    } else {
+      input.type = 'password';
+      icon.className = 'bi bi-eye';
+    }
+  }
+
+  // ===== PASSWORD STRENGTH CHECKER =====
+  function checkPasswordStrength(password) {
+    const bar = document.getElementById('strengthBar');
+    const text = document.getElementById('strengthText');
+    
+    let strength = 0;
+    if (password.length >= 6) strength++;
+    if (password.length >= 10) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+    const levels = [
+      { width: '0%', color: '#e9ecef', text: 'Masukkan password baru', textColor: '#6c757d' },
+      { width: '20%', color: '#dc3545', text: 'Sangat Lemah', textColor: '#dc3545' },
+      { width: '40%', color: '#fd7e14', text: 'Lemah', textColor: '#fd7e14' },
+      { width: '60%', color: '#ffc107', text: 'Sedang', textColor: '#ffc107' },
+      { width: '80%', color: '#20c997', text: 'Kuat', textColor: '#20c997' },
+      { width: '100%', color: '#198754', text: 'Sangat Kuat', textColor: '#198754' }
+    ];
+
+    const level = password.length === 0 ? levels[0] : levels[strength];
+    bar.style.width = level.width;
+    bar.style.background = level.color;
+    text.textContent = level.text;
+    text.style.color = level.textColor;
+  }
+
+  // ===== UBAH PASSWORD =====
+  document.getElementById('formPassword').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const oldPass = document.getElementById('oldPassword').value;
+    const newPass = document.getElementById('newPassword').value;
+    const confirmPass = document.getElementById('confirmPassword').value;
+
+    // Validasi
+    if (!oldPass || !newPass || !confirmPass) {
+      Swal.fire('Error', 'Semua field wajib diisi!', 'warning');
+      return;
+    }
+
+    if (newPass.length < 6) {
+      Swal.fire('Error', 'Password baru minimal 6 karakter!', 'warning');
+      return;
+    }
+
+    if (newPass !== confirmPass) {
+      Swal.fire('Error', 'Konfirmasi password tidak cocok!', 'warning');
+      return;
+    }
+
+    if (oldPass === newPass) {
+      Swal.fire('Error', 'Password baru harus berbeda dari password lama!', 'warning');
+      return;
+    }
+
+    const btn = document.getElementById('btnPassword');
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';
+
+    try {
+      // 1. Verifikasi password lama dengan cara login ulang
+      const email = currentProfile.email;
+      const { error: verifyError } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: oldPass
+      });
+
+      if (verifyError) {
+        throw new Error('Password lama salah. Silakan coba lagi.');
+      }
+
+      // 2. Update password
+      const { error: updateError } = await supabaseClient.auth.updateUser({
+        password: newPass
+      });
+
+      if (updateError) {
+        throw new Error('Gagal mengubah password: ' + updateError.message);
+      }
+
+      // 3. Logout dan tampilkan pesan sukses
+      await supabaseClient.auth.signOut();
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Password Berhasil Diubah!',
+        text: 'Silakan login kembali dengan password baru Anda.',
+        confirmButtonColor: '#a80000',
+        allowOutsideClick: false
+      }).then(() => {
+        // Hapus semua data session
+        localStorage.removeItem('sudah_login');
+        localStorage.removeItem('nama_login');
+        localStorage.removeItem('role_login');
+        localStorage.removeItem('id_login');
+        window.location.href = 'login.html';
+      });
+
+    } catch (err) {
+      console.error("Error ubah password:", err);
+      Swal.fire('Gagal!', err.message || 'Terjadi kesalahan.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  });
+
+  // ===== PREVIEW FOTO =====
+  function previewFoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    // Validasi ukuran
+    if (file.size > 2 * 1024 * 1024) {
+      Swal.fire('Error', 'Ukuran file maksimal 2MB!', 'warning');
+      input.value = '';
+      return;
+    }
+
+    // Validasi tipe
+    if (!file.type.startsWith('image/')) {
+      Swal.fire('Error', 'File harus berupa gambar!', 'warning');
+      input.value = '';
+      return;
+    }
+
+    selectedFotoFile = file;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const preview = document.getElementById('photoPreview');
+      const placeholder = document.getElementById('photoPlaceholder');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      placeholder.style.display = 'none';
+      document.getElementById('fotoActions').style.display = 'block';
+      document.getElementById('photoStatus').textContent = 'Preview foto baru';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ===== UPLOAD FOTO =====
+  document.getElementById('formFoto').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    if (!selectedFotoFile) {
+      Swal.fire('Error', 'Pilih foto terlebih dahulu!', 'warning');
+      return;
+    }
+
+    const btn = document.getElementById('btnFoto');
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mengupload...';
+
+    try {
+      // 1. Generate nama file unik
+      const fileExt = selectedFotoFile.name.split('.').pop();
+      const fileName = `${currentProfile.id}_${Date.now()}.${fileExt}`;
+      const filePath = `avatars/${fileName}`;
+
+      // 2. Upload ke Supabase Storage
+      const { error: uploadError } = await supabaseClient.storage
+        .from('profiles')
+        .upload(filePath, selectedFotoFile, {
+          cacheControl: '3600',
+          upsert: true
+        });
+
+      if (uploadError) throw uploadError;
+
+      // 3. Dapatkan URL publik
+      const { data: urlData } = supabaseClient.storage
+        .from('profiles')
+        .getPublicUrl(filePath);
+
+      const fotoUrl = urlData.publicUrl;
+
+      // 4. Update database
+      const { error: updateError } = await supabaseClient
+        .from('profiles')
+        .update({ 
+          foto_url: fotoUrl,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', currentProfile.id);
+
+      if (updateError) throw updateError;
+
+      // 5. Update UI
+      currentProfile.foto_url = fotoUrl;
+      updateAvatar(currentProfile);
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Foto Berhasil Diupload!',
+        timer: 2000,
+        showConfirmButton: false
+      });
+
+      // Reset form
+      resetFoto();
+
+    } catch (err) {
+      console.error("Error upload foto:", err);
+      Swal.fire('Gagal!', 'Gagal upload foto: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  });
+
+  // ===== RESET FOTO =====
+  function resetFoto() {
+    selectedFotoFile = null;
+    document.getElementById('fotoInput').value = '';
+    document.getElementById('fotoActions').style.display = 'none';
+    updateAvatar(currentProfile);
+  }
+
+  // ===== HAPUS FOTO =====
+  async function hapusFoto() {
+    const result = await Swal.fire({
+      title: 'Hapus Foto Profil?',
+      text: 'Foto profil Anda akan dihapus dan diganti dengan inisial nama.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#a80000',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal'
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      // Update database
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ 
+          foto_url: null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', currentProfile.id);
+
+      if (error) throw error;
+
+      // Update UI
+      currentProfile.foto_url = null;
+      updateAvatar(currentProfile);
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Foto Berhasil Dihapus!',
+        timer: 1500,
+        showConfirmButton: false
+      });
+
+    } catch (err) {
+      Swal.fire('Error', 'Gagal menghapus foto: ' + err.message, 'error');
+    }
+  }
+
+  // ===== INIT =====
+  init();
+</script>
+</body>
+</html>
