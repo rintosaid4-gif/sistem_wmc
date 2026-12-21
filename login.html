@@ -17,290 +17,453 @@
 </script>
 
 <style>
+/* 01. RESET */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+/* 02. BODY */
 body {
-  font-family: Arial, sans-serif;
-  /* Fallback warna merah WMC jika iframe sedang loading */
-  background-color: #700000; 
-  min-height: 100vh;
-  overflow: hidden;
-  position: relative;
+    font-family: Arial, sans-serif;
+    background-image: url('https://hdwebdesign.org/wp-content/uploads/2023/02/Quality-Content1.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    overflow: hidden;
 }
 
-/* =========================================
-   BACKGROUND ANIMASI (IFRAME)
-   ========================================= */
-.bg-animasi {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  border: none;
-  z-index: 0; /* Paling belakang */
-  pointer-events: none; /* Mencegah iframe memblokir klik ke elemen di atasnya */
-}
-
-/* =========================================
-   KONTEN UTAMA
-   ========================================= */
+/* 03. HALAMAN UTAMA */
 .container {
-  width: 100%;
-  height: 100vh;
-  min-height: 500px;
-  position: relative;
-  overflow: hidden;
-  z-index: 10; /* Di atas background animasi */
+    width: 100%;
+    height: 100vh;
+    min-height: 500px;
+    position: relative;
+    overflow: hidden;
 }
 
-.logo { position: absolute; top: 35px; left: 9%; z-index: 20; }
-.logo img { display: block; width: 180px; height: 180px; object-fit: contain; }
+/* 04. LOGO WMC */
+.logo {
+    position: absolute;
+    top: 35px;
+    left: 9%;
+    z-index: 2;
+}
+.logo img {
+    display: block;
+    width: 180px;
+    height: 180px; /* Diperbaiki dari 180pxx */
+    object-fit: contain;
+}
 
-.illustration { position: absolute; right: 20px; bottom: 20px; z-index: 10; opacity: 0.8; }
-.illustration img { width: 650px; max-width: 100%; height: auto; object-fit: contain; }
+/* 05. ILUSTRASI - SUDUT KANAN BAWAH */
+.illustration {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    left: auto;
+    z-index: 1;
+}
+.illustration img {
+    width: 650px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
 
-.illustration-kiri { position: absolute; left: 0; bottom: 0; z-index: 10; opacity: 0.8; }
-.illustration-kiri img { display: block; width: 650px; max-width: 100%; height: auto; object-fit: contain; }
+/* 05B. ILUSTRASI KIRI - SUDUT KIRI BAWAH */
+.illustration-kiri {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 1;
+}
+.illustration-kiri img {
+    display: block;
+    width: 650px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
 
-/* =========================================
-   KARTU LOGIN (GLASSMORPHISM / EFEK KACA)
-   ========================================= */
+/* 07. LOGIN CARD */
 .login-card {
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 280px;
-  padding: 28px 20px 24px;
-  background: rgba(255, 255, 255, 0.85); /* Transparan agar blur terlihat */
-  backdrop-filter: blur(12px); /* Efek blur di belakang kartu */
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 16px; /* Lebih membulat agar modern */
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  text-align: center;
-  z-index: 100; /* Pastikan PALING ATAS agar bisa diklik */
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 275px;
+    padding: 28px 17px 20px;
+    background: #ffffff;
+    border: 1px solid #a9f0f1;
+    border-radius: 6px;
+    box-shadow: 0 0 20px rgba(0, 210, 220, 0.25);
+    text-align: center;
+    z-index: 3;
 }
 
-.login-card h2 { display: inline-block; font-size: 16px; font-weight: normal; color: #006b7d; border-bottom: 1px solid #00aabd; padding-bottom: 3px; margin-bottom: 20px; }
-.welcome { font-size: 12px; font-weight: bold; color: #555; margin-bottom: 5px; }
-.subtitle { font-size: 11px; color: #777; margin-bottom: 20px; }
-
-.error-message { display: none; align-items: center; gap: 9px; background: #fff1f1; border: 1px solid #ffcaca; border-left: 3px solid #e53935; border-radius: 6px; color: #c62828; font-size: 10px; line-height: 1.5; padding: 9px 10px; margin-bottom: 14px; text-align: left; }
-.error-message.show { display: flex; }
-.error-message i { font-size: 13px; flex-shrink: 0; }
-
-.input-box { position: relative; margin-bottom: 16px; }
-.input-box input { width: 100%; height: 34px; padding: 0 38px 0 35px; border: 1px solid #9ceef0; border-radius: 25px; outline: none; background: rgba(255, 255, 255, 0.9); font-family: Arial, sans-serif; font-size: 11px; color: #555; box-shadow: 0 2px 12px rgba(30, 203, 211, 0.25); transition: 0.2s; }
-.input-box input::placeholder { color: #aaa; }
-.input-box input:focus { border-color: #20c6d5; box-shadow: 0 2px 14px rgba(30, 203, 211, 0.4); background: #fff; }
-
-.input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #20b9c8; font-size: 14px; pointer-events: none; }
-.password-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: #20b9c8; font-size: 13px; cursor: pointer; padding: 3px; }
-
-.login-btn { width: 100%; height: 34px; margin-top: 18px; border: none; border-radius: 25px; background: linear-gradient(90deg, #ff8738, #ff6b00); color: #fff; font-family: Arial, sans-serif; font-size: 12px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 135, 56, 0.4); transition: 0.3s; }
-.login-btn i { margin-right: 6px; font-size: 12px; }
-.login-btn:hover { background: linear-gradient(90deg, #ed7528, #e65c00); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 135, 56, 0.5); }
-.login-btn:disabled { opacity: .75; cursor: not-allowed; transform: none; }
-
-.footer { 
-  position: absolute; 
-  bottom: 28px; 
-  left: 50%; 
-  transform: translateX(-50%); 
-  font-size: 11px; 
-  color: #fff; 
-  text-shadow: 0 2px 4px rgba(0,0,0,0.6); 
-  white-space: nowrap; 
-  z-index: 20; 
-  letter-spacing: 0.5px;
+/* 08. JUDUL LOGIN */
+.login-card h2 {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: normal;
+    color: #006b7d;
+    border-bottom: 1px solid #00aabd;
+    padding-bottom: 3px;
+    margin-bottom: 20px;
+}
+.welcome {
+    font-size: 12px;
+    font-weight: bold;
+    color: #888888;
+    margin-bottom: 5px;
+}
+.subtitle {
+    font-size: 11px;
+    color: #888888;
+    margin-bottom: 20px;
 }
 
-/* =========================================
-   RESPONSIVE
-   ========================================= */
-@media(max-width:700px) {
-  body { overflow: auto; }
-  .container { min-height: 100vh; min-height: 100svh; height: 100vh; }
-  .logo { top: 15px; left: 50%; transform: translateX(-50%); }
-  .logo img { width: 100px; height: 100px; }
-  .login-card { width: 88%; max-width: 320px; top: 45%; padding: 24px 18px 20px; }
-  .illustration { left: 10px; bottom: 15px; right: auto; }
-  .illustration img { width: 140px; }
-  .illustration-kiri { display: none; } /* Sembunyikan ilustrasi kiri di HP agar tidak menutupi */
-  .footer { bottom: 12px; font-size: 9px; }
+/* 09. PESAN ERROR LOGIN */
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #fff1f1;
+    border: 1px solid #ffcaca;
+    border-left: 3px solid #e53935;
+    border-radius: 6px;
+    color: #c62828;
+    font-size: 10px;
+    line-height: 1.5;
+    padding: 9px 10px;
+    margin-bottom: 14px;
+    text-align: left;
+    animation: errorMasuk .35s ease forwards;
+    transition: opacity .4s ease, transform .4s ease, max-height .4s ease, padding .4s ease, margin .4s ease;
+}
+.error-message i {
+    font-size: 13px;
+    flex-shrink: 0;
+}
+.error-message.hide {
+    opacity: 0;
+    transform: translateY(-8px);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+    border-width: 0;
+}
+@keyframes errorMasuk {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-@media(max-width:360px) {
-  .login-card { width: 92%; padding: 20px 15px 18px; }
-  .logo img { width: 80px; height: 80px; }
-  .footer { font-size: 8px; }
+/* 10. INPUT BOX */
+.input-box {
+    position: relative;
+    margin-bottom: 16px;
+}
+.input-box input {
+    width: 100%;
+    height: 33px;
+    padding: 0 38px 0 35px;
+    border: 1px solid #9ceef0;
+    border-radius: 25px;
+    outline: none;
+    background: #ffffff;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: #555555;
+    box-shadow: 0 2px 12px rgba(30, 203, 211, 0.25);
+    transition: 0.2s;
+}
+.input-box input::placeholder { color: #cccccc; }
+.input-box input:focus {
+    border-color: #20c6d5;
+    box-shadow: 0 2px 14px rgba(30, 203, 211, 0.35);
+}
+
+/* 11. ICON USERNAME DAN PASSWORD */
+.input-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #20b9c8;
+    font-size: 14px;
+    pointer-events: none;
+}
+.input-icon i { font-size: 13px; }
+
+/* 12. TOMBOL LIHAT PASSWORD */
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #20b9c8;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 3px;
+    line-height: 1;
+}
+.password-toggle i { font-size: 12px; }
+.password-toggle:focus-visible {
+    outline: 2px solid #20b9c8;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* 13. TOMBOL LOGIN */
+.login-btn {
+    width: 100%;
+    height: 31px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 25px;
+    background: #ff8738;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(255, 135, 56, 0.35);
+    transition: 0.3s;
+}
+.login-btn i { margin-right: 6px; font-size: 11px; }
+.login-btn:hover {
+    background: #ed7528;
+    transform: translateY(-2px);
+}
+.login-btn:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* 14. FOOTER */
+.footer {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: #929292;
+    white-space: nowrap;
+    z-index: 3;
+}
+
+/* 15. RESPONSIVE HP */
+@media (max-width: 700px) {
+    body { overflow: auto; }
+    .container { min-height: 100vh; min-height: 100svh; height: 100vh; }
+    .logo { top: 15px; left: 50%; transform: translateX(-50%); }
+    .logo img { width: 100px; height: 100px; }
+    .login-card { width: 88%; max-width: 320px; top: 40%; }
+    .illustration { left: 10px; bottom: 15px; }
+    .illustration img { width: 140px; }
+    .illustration-kiri { display: none; } /* Sembunyikan ilustrasi kiri di HP agar tidak menutupi */
+    .footer { bottom: 12px; font-size: 9px; }
+}
+
+/* 16. HP KECIL */
+@media (max-width: 360px) {
+    .login-card { width: 90%; padding: 24px 15px 18px; }
+    .logo img { width: 90px; height: 90px; }
+    .illustration img { width: 115px; }
+    .footer { font-size: 8px; }
 }
 </style>
 </head>
 <body>
 
-  <!-- 1. INI ADALAH BACKGROUND ANIMASI (Memanggil file bagraun.html) -->
-  <iframe src="bagraun.html" class="bg-animasi" title="Background Animasi WMC"></iframe>
-
-  <!-- 2. KONTEN LOGIN DI ATAS BACKGROUND -->
-  <div class="container">
-    <div class="logo"><img src="logo_wmc11.png" alt="Logo WMC"></div>
-    
-    <div class="illustration"><img src="assets/img/image_wmc1.png" alt="Ilustrasi kanan"></div>
-    <div class="illustration-kiri"><img src="assets/img/image_wmc.png2" alt="Ilustrasi kiri"></div>
-
-    <div class="login-card">
-      <h2>Login</h2>
-      <p class="welcome">Welcome Back</p>
-      <p class="subtitle">Login to access application</p>
-
-      <div class="error-message" id="loginAlert" role="alert">
-        <i class="fa-solid fa-circle-exclamation"></i><span id="errorText">Username atau password salah.</span>
-      </div>
-
-      <form id="loginForm" autocomplete="on">
-        <div class="input-box">
-          <span class="input-icon"><i class="fa-solid fa-user"></i></span>
-          <input type="text" name="username" id="username" placeholder="ID Internal / Email" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
-        </div>
-        <div class="input-box">
-          <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
-          <input type="password" name="password" id="password" placeholder="Password" autocomplete="current-password" required>
-          <button type="button" class="password-toggle" id="togglePassword" aria-label="Tampilkan password" title="Tampilkan password"><i class="fa-solid fa-eye"></i></button>
-        </div>
-        <button type="submit" class="login-btn" id="loginButton"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
-      </form>
+<div class="container">
+    <div class="logo">
+        <img src="assets/img/WMCtransparan.png" alt="Logo WMC">
     </div>
 
-    <div class="footer">© 2026 • WEDABAY MEDICAL CENTER (WMC) • Karya Rinto Said</div>
-  </div>
+    <div class="illustration">
+        <img src="assets/img/Gambar.png" alt="Ilustrasi kanan">
+    </div>
 
-  <!-- 3. SCRIPT LOGIN (VERSI SUPABASE AUTH AMAN) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="koneksi.js"></script>
-  <script>
-    // 1. Toggle Password Visibility
-    const passwordInput = document.getElementById('password');
-    const togglePassword = document.getElementById('togglePassword');
-    togglePassword.addEventListener('click', function(){
-      const hide = passwordInput.type === 'password';
-      passwordInput.type = hide ? 'text' : 'password';
-      this.innerHTML = hide ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
-    });
+    <div class="illustration-kiri">
+        <!-- Ganti dengan path gambar ilustrasi kiri Anda jika berbeda -->
+        <img src="assets/img/Gambar.png" alt="Ilustrasi kiri">
+    </div>
 
-    // 2. Variabel Form
-    const loginForm = document.getElementById('loginForm');
-    const loginButton = document.getElementById('loginButton');
-    const loginAlert = document.getElementById('loginAlert');
-    const errorText = document.getElementById('errorText');
-    const usernameInput = document.getElementById('username');
+    <div class="login-card">
+        <h2>Login</h2>
+        <p class="welcome">Welcome Back</p>
+        <p class="subtitle">Login to access application</p>
 
-    // 3. Fungsi Tampil Error
-    function showError(msg){
-      errorText.innerText = msg;
-      loginAlert.classList.add('show');
-      loginButton.disabled = false;
-      loginButton.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Login';
-      setTimeout(()=>{ loginAlert.classList.remove('show'); }, 5000);
+        <!-- PESAN ERROR (Tersembunyi secara default) -->
+        <div class="error-message hide" id="loginAlert" role="alert">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="errorText">Username atau password salah.</span>
+        </div>
+
+        <form id="loginForm" autocomplete="on">
+            <div class="input-box">
+                <span class="input-icon" aria-hidden="true">
+                    <i class="fa-solid fa-user"></i>
+                </span>
+                <input type="text" name="username" id="username" placeholder="ID Internal / Email" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
+            </div>
+
+            <div class="input-box">
+                <span class="input-icon" aria-hidden="true">
+                    <i class="fa-solid fa-lock"></i>
+                </span>
+                <input type="password" name="password" id="password" placeholder="Password" autocomplete="current-password" required>
+                <button type="button" class="password-toggle" id="togglePassword" aria-label="Tampilkan password" title="Tampilkan password">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginButton">
+                <i class="fa-solid fa-right-to-bracket"></i> Login
+            </button>
+        </form>
+    </div>
+
+    <div class="footer">
+        © <script>document.write(new Date().getFullYear())</script> • WEDABAY MEDICAL CENTER (WMC) • Karya Rinto Said
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="koneksi.js"></script>
+<script>
+// 1. Toggle Password Visibility
+const passwordInput = document.getElementById('password');
+const togglePassword = document.getElementById('togglePassword');
+togglePassword.addEventListener('click', function () {
+    const sedangTersembunyi = passwordInput.type === 'password';
+    passwordInput.type = sedangTersembunyi ? 'text' : 'password';
+    this.innerHTML = sedangTersembunyi ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+    this.setAttribute('aria-label', sedangTersembunyi ? 'Sembunyikan password' : 'Tampilkan password');
+    this.setAttribute('title', sedangTersembunyi ? 'Sembunyikan password' : 'Tampilkan password');
+});
+
+// 2. Variabel Form
+const loginForm = document.getElementById('loginForm');
+const loginButton = document.getElementById('loginButton');
+const loginAlert = document.getElementById('loginAlert');
+const errorText = document.getElementById('errorText');
+const usernameInput = document.getElementById('username');
+
+// 3. Fungsi Tampil Error (Dengan Animasi Fade Out)
+function showError(msg) {
+    errorText.innerText = msg;
+    loginAlert.classList.remove('hide');
+    
+    loginButton.disabled = false;
+    loginButton.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Login';
+
+    // Hilang otomatis setelah 5 detik
+    setTimeout(function () {
+        loginAlert.classList.add('hide');
+    }, 5000);
+}
+
+// 4. Fungsi Login Sukses
+function masukSukses(nama, role, id) {
+    localStorage.setItem('sudah_login', 'ya');
+    localStorage.setItem('nama_login', nama);
+    if (role) localStorage.setItem('role_login', role);
+    if (id) localStorage.setItem('id_login', id);
+    window.location.href = 'index.html';
+}
+
+// 5. Proses Submit Login (SUPABASE AUTH AMAN)
+loginForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    if (!loginForm.checkValidity()) {
+        return;
     }
 
-    // 4. Fungsi Login Sukses
-    function masukSukses(nama, role, id){
-      console.log("✅ Login berhasil! Mengalihkan ke index.html...");
-      localStorage.setItem('sudah_login', 'ya');
-      localStorage.setItem('nama_login', nama);
-      if(role) localStorage.setItem('role_login', role);
-      if(id) localStorage.setItem('id_login', id);
-      window.location.href = 'index.html';
-    }
+    const user = usernameInput.value.trim();
+    const pass = passwordInput.value.trim();
 
-    // 5. Proses Submit Login (VERSI SUPABASE AUTH AMAN)
-    loginForm.addEventListener('submit', async function(e){
-      e.preventDefault();
-      const user = usernameInput.value.trim();
-      const pass = passwordInput.value.trim();
-
-      console.log("🔍 Mencoba login dengan User:", user);
-
-      if(!user || !pass){
+    if (!user || !pass) {
         showError('ID Internal / Email dan password wajib diisi.');
         return;
-      }
+    }
 
-      // UI Loading
-      loginButton.disabled = true;
-      loginButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+    // UI Loading
+    loginButton.disabled = true;
+    loginButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses login...';
 
-      // Fallback Super Admin (Untuk darurat, bypass auth)
-      if(user === 'admin' && pass === '12345'){
+    // Fallback Super Admin (Untuk darurat)
+    if (user === 'admin' && pass === '12345') {
         masukSukses('Administrator', 'super_admin', 'admin-001');
         return;
-      }
+    }
 
-      try {
+    try {
         let loginEmail = user;
 
-        // Jika user mengetik ID Internal (tidak ada tanda '@'), cari email-nya dulu di database
+        // Jika user mengetik ID Internal (tidak ada tanda '@'), cari email-nya dulu
         if (!user.includes('@')) {
-          console.log("🔎 Mencari email berdasarkan ID Internal...");
-          const { data: profileData, error: profileError } = await supabaseClient
-            .from('profiles')
-            .select('email')
-            .eq('id_internal', user)
-            .single();
+            const { data: profileData, error: profileError } = await supabaseClient
+                .from('profiles')
+                .select('email')
+                .eq('id_internal', user)
+                .single();
 
-          if (profileError || !profileData) {
-            console.warn("⚠️ ID Internal tidak ditemukan.");
-            showError('ID Internal tidak ditemukan di database.');
-            return;
-          }
-          loginEmail = profileData.email;
-          console.log("✅ Email ditemukan:", loginEmail);
+            if (profileError || !profileData) {
+                showError('ID Internal tidak ditemukan di database.');
+                return;
+            }
+            loginEmail = profileData.email;
         }
 
         // Lakukan Login Aman via Supabase Auth
-        console.log("🔐 Memverifikasi kredensial via Supabase Auth...");
         const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
-          email: loginEmail,
-          password: pass
+            email: loginEmail,
+            password: pass
         });
 
         if (authError) {
-          console.warn("⚠️ Autentikasi gagal:", authError.message);
-          showError('ID / Email atau password salah.');
-          return;
+            showError('ID / Email atau password salah.');
+            return;
         }
 
         // Jika auth berhasil, ambil data profil lengkap berdasarkan ID user yang login
         const { data: profile, error: profileError2 } = await supabaseClient
-          .from('profiles')
-          .select('*')
-          .eq('id', authData.user.id)
-          .single();
+            .from('profiles')
+            .select('*')
+            .eq('id', authData.user.id)
+            .single();
 
         if (profileError2 || !profile) {
-          showError('Data profil tidak lengkap. Hubungi admin.');
-          return;
+            showError('Data profil tidak lengkap. Hubungi admin.');
+            return;
         }
 
         // Cek status akun
         if (profile.status !== 'active') {
-          // Logout otomatis jika status tidak active demi keamanan
-          await supabaseClient.auth.signOut();
-          showError('Akun Anda berstatus: ' + profile.status + '. Hubungi admin.');
-          return;
+            await supabaseClient.auth.signOut();
+            showError('Akun Anda berstatus: ' + profile.status + '. Hubungi admin.');
+            return;
         }
 
-        console.log("✅ Login berhasil! Memproses masuk...");
         masukSukses(profile.nama_lengkap, profile.role, profile.id);
 
-      } catch (err) {
-        console.error("❌ Catch Error:", err);
+    } catch (err) {
         showError('Gagal terhubung ke server. (' + err.message + ')');
-      }
-    });
-  </script>
+    }
+});
+
+// 6. Fokus ke Username jika kosong saat load
+if (usernameInput.value.trim() === '') {
+    usernameInput.focus();
+}
+</script>
 </body>
 </html>
