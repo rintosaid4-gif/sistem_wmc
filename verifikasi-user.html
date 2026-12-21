@@ -22,50 +22,202 @@
 </script>
 
 <style>
-  body { background-color: #f4f6f8; font-family: 'Segoe UI', Arial, sans-serif; }
-  .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-  .card-header-custom { 
-    background: linear-gradient(135deg, #a80000, #700000); 
-    color: white; 
-    border-radius: 12px 12px 0 0 !important; 
-    padding: 20px 25px; 
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #eef1f4;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    color: #333;
   }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 22px;
+    background: #fff;
+    border-bottom: 1px solid #e2e6ea;
+    font-size: 17px;
+    font-weight: 600;
+    color: #2b2b2b;
+  }
+
+  .panel {
+    background: #fff;
+    margin: 18px;
+    border: 1px solid #dfe3e8;
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e6eaee;
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .panel-body { padding: 18px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-family: inherit;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+
+  .btn-save {
+    background: #4a9e4a;
+    border-color: #448f44;
+    color: #fff;
+  }
+  .btn-save:hover { background: #438c43; color: #fff; }
+
+  .btn-cancel {
+    background: #fff;
+    border-color: #cfd6dd;
+    color: #333;
+  }
+  .btn-cancel:hover { background: #f4f6f8; color: #333; }
+
   .search-box { position: relative; }
-  .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #6c757d; }
-  .search-box input { padding-left: 40px; border-radius: 8px; border: 1px solid #ced4da; }
-  .search-box input:focus { border-color: #a80000; box-shadow: 0 0 0 0.2rem rgba(168, 0, 0, 0.15); }
-  
-  .table thead th { background-color: #f8f9fa; color: #495057; font-weight: 600; font-size: 13px; border-bottom: 2px solid #e9ecef; }
-  .table tbody td { vertical-align: middle; font-size: 13px; color: #343a40; }
-  
-  .badge-status { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
-  .badge-active { background-color: #d1e7dd; color: #0f5132; }
-  .badge-pending { background-color: #fff3cd; color: #664d03; }
-  
-  .btn-action { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; margin: 0 2px; }
-  
-  .empty-state { text-align: center; padding: 40px 20px; color: #6c757d; }
-  .empty-state i { font-size: 48px; margin-bottom: 15px; opacity: 0.5; }
+  .search-box i {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7b8792;
+  }
+  .search-box input { padding-left: 32px; }
+
+  .form-control, .form-select, input[type="text"] {
+    min-height: 34px;
+    padding: 7px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #cfd6dd;
+    border-radius: 2px;
+    box-shadow: none;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #7fb0e0;
+    box-shadow: none;
+  }
+
+  .table-responsive {
+    border: 1px solid #e2e6ea;
+  }
+  .table {
+    margin-bottom: 0;
+    --bs-table-hover-bg: #f7f9fb;
+  }
+  .table thead th {
+    background: #f5f6f7;
+    color: #444;
+    font-weight: 600;
+    font-size: 13px;
+    border-bottom: 1px solid #dfe3e8;
+    white-space: nowrap;
+    padding: 11px 9px;
+  }
+  .table tbody td {
+    vertical-align: middle;
+    font-size: 13px;
+    color: #343a40;
+    padding: 10px 9px;
+    border-color: #e8ebef;
+  }
+
+  .badge-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-active { background: #dff0df; color: #357a35; }
+  .badge-pending { background: #fff2d8; color: #8a6415; }
+
+  .btn-action {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    margin: 0 2px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 35px 20px;
+    color: #7d8790;
+  }
+  .empty-state i { font-size: 38px; margin-bottom: 10px; opacity: .5; }
+
+  .panel-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid #e6eaee;
+  }
+
+  .note {
+    margin: 0 18px 18px;
+    font-size: 12px;
+    color: #8a949e;
+  }
+
+  @media (max-width: 768px) {
+    .panel { margin: 10px; }
+    .panel-head { align-items: flex-start; flex-direction: column; }
+    .panel-body { padding: 12px; }
+    .panel-foot { align-items: flex-start; flex-direction: column; }
+  }
 </style>
 </head>
 <body>
 
-<div class="container-fluid py-4 px-4">
-  <div class="card card-custom">
-    <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <div>
-        <h5 class="mb-1"><i class="bi bi-shield-check me-2"></i>Verifikasi & Kelola User</h5>
-        <small class="opacity-75">Aktifkan akun baru atau kelola status pengguna sistem</small>
-      </div>
-      <div class="d-flex gap-2">
-        <span class="badge bg-light text-dark px-3 py-2" id="totalPending">0 Pending</span>
-        <span class="badge bg-light text-dark px-3 py-2" id="totalActive">0 Active</span>
-      </div>
-    </div>
+<div class="page-header">
+  <span class="icon">🛡️</span>
+  <span>Verifikasi & Kelola User</span>
+</div>
 
-    <div class="card-body p-4">
+<div class="panel">
+  <div class="panel-head">
+    <h2>Data Pengguna Sistem</h2>
+    <div class="d-flex flex-wrap gap-2">
+      <span class="badge text-bg-warning px-3 py-2" id="totalPending">0 Pending</span>
+      <span class="badge text-bg-success px-3 py-2" id="totalActive">0 Active</span>
+    </div>
+  </div>
+
+  <div class="panel-body">
       <!-- Search & Filter -->
-      <div class="row g-3 mb-4">
+      <div class="row g-3 mb-3">
         <div class="col-md-6">
           <div class="search-box">
             <i class="bi bi-search"></i>
@@ -117,10 +269,17 @@
         </table>
       </div>
       
-      <div class="text-muted small mt-3" id="dataCount">Menampilkan 0 data</div>
-    </div>
+  </div>
+
+  <div class="panel-foot">
+    <div class="text-muted small" id="dataCount">Menampilkan 0 data</div>
+    <button type="button" class="btn btn-cancel" onclick="loadData()">
+      <i class="bi bi-arrow-clockwise"></i> Muat Ulang
+    </button>
   </div>
 </div>
+
+<p class="note">Gunakan tombol aksi untuk mengaktifkan, menonaktifkan, atau menghapus akun pengguna.</p>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
