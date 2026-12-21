@@ -24,120 +24,250 @@
 </script>
 
 <style>
-  body { background-color: #f4f6f8; font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
-  .page-wrapper { padding: 30px 0; }
-  .card-registrasi { border: none; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); overflow: hidden; }
-  .card-header-custom { background: linear-gradient(135deg, #a80000, #700000); color: white; padding: 25px 30px; }
-  .section-title { font-size: 14px; font-weight: 700; color: #a80000; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px; margin-bottom: 20px; margin-top: 10px; }
-  .form-label { font-weight: 600; font-size: 13px; color: #495057; margin-bottom: 6px; }
-  .form-control, .form-select { border-radius: 8px; border: 1px solid #ced4da; font-size: 14px; padding: 10px 14px; }
-  .form-control:focus, .form-select:focus { border-color: #a80000; box-shadow: 0 0 0 0.2rem rgba(168, 0, 0, 0.15); }
-  .btn-simpan { background: linear-gradient(90deg, #a80000, #700000); border: none; border-radius: 8px; padding: 12px 30px; font-weight: 600; font-size: 15px; transition: all 0.3s; color: white; }
-  .btn-simpan:hover { background: linear-gradient(90deg, #8f0000, #5a0000); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(168, 0, 0, 0.3); color: white; }
-  .required { color: #dc3545; }
-  .info-box { background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 12px 15px; border-radius: 6px; font-size: 13px; color: #856404; }
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #eef1f4;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    color: #333;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 22px;
+    background: #fff;
+    border-bottom: 1px solid #e2e6ea;
+    font-size: 17px;
+    font-weight: 600;
+    color: #2b2b2b;
+  }
+
+  .panel {
+    background: #fff;
+    margin: 18px;
+    border: 1px solid #dfe3e8;
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e6eaee;
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .panel-body { padding: 18px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 1px solid #e6eaee;
+    padding-bottom: 9px;
+    margin: 2px 0 16px;
+  }
+
+  .form-label {
+    display: block;
+    font-weight: 400;
+    font-size: 13px;
+    color: #333;
+    margin-bottom: 6px;
+  }
+
+  .required { color: #d9534f; }
+
+  .form-control, .form-select {
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #333;
+    background: #fff;
+    border: 1px solid #cfd6dd;
+    border-radius: 2px;
+    box-shadow: none;
+  }
+
+  .form-control:focus, .form-select:focus {
+    border-color: #7fb0e0;
+    box-shadow: none;
+  }
+
+  .form-text { font-size: 11px !important; }
+
+  .info-box {
+    background: #f7f8f9;
+    border: 1px solid #e2e6ea;
+    border-left: 3px solid #d6a84b;
+    padding: 11px 13px;
+    border-radius: 2px;
+    font-size: 12px;
+    color: #66552f;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-family: inherit;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+
+  .btn-simpan {
+    background: #4a9e4a;
+    border-color: #448f44;
+    color: #fff;
+  }
+  .btn-simpan:hover {
+    background: #438c43;
+    border-color: #438c43;
+    color: #fff;
+  }
+  .btn-simpan:disabled { opacity: .65; cursor: not-allowed; }
+
+  .btn-cancel {
+    background: #fff;
+    border: 1px solid #cfd6dd;
+    color: #333;
+  }
+  .btn-cancel:hover { background: #f4f6f8; color: #333; }
+
+  .panel-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 18px;
+    border-top: 1px solid #e6eaee;
+  }
+
+  @media (max-width: 768px) {
+    .panel { margin: 10px; }
+    .panel-body { padding: 14px; }
+    .panel-foot { flex-wrap: wrap; }
+  }
 </style>
 </head>
 <body>
 
-<div class="container-fluid page-wrapper">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-12 col-xl-10">
-        <div class="card card-registrasi">
-          <div class="card-header-custom">
-            <h4 class="mb-1"><i class="bi bi-person-plus-fill me-2"></i>Registrasi User Baru</h4>
-            <small class="opacity-75">Lengkapi data di bawah ini untuk menambahkan akun ke sistem dengan aman</small>
+<div class="page-header">
+  <span class="icon">👤</span>
+  <span>Registrasi User Baru</span>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>Data Akun & Profil Pengguna</h2>
+    <span class="text-muted small">Field bertanda <span class="required">*</span> wajib diisi</span>
+  </div>
+
+  <div class="panel-body">
+    <form id="formRegistrasi">
+      <div class="row g-4">
+        <!-- KOLOM KIRI: Data Akun & Login -->
+        <div class="col-lg-5">
+          <div class="section-title"><i class="bi bi-shield-lock me-1"></i> Data Akun & Login</div>
+
+          <div class="mb-3">
+            <label class="form-label">Email <span class="required">*</span></label>
+            <input type="email" class="form-control" id="email" placeholder="user@wmc.com" required>
           </div>
-          
-          <div class="card-body p-4 p-md-5">
-            <form id="formRegistrasi">
-              <div class="row g-4">
-                <!-- KOLOM KIRI: Data Akun & Login -->
-                <div class="col-lg-5">
-                  <div class="section-title"><i class="bi bi-shield-lock me-1"></i> Data Akun & Login</div>
-                  
-                  <div class="mb-3">
-                    <label class="form-label">Email <span class="required">*</span></label>
-                    <input type="email" class="form-control" id="email" placeholder="user@wmc.com" required>
-                  </div>
 
-                  <div class="mb-3">
-                    <label class="form-label">Password Default <span class="required">*</span></label>
-                    <input type="text" class="form-control" id="password" value="123456" required minlength="6">
-                    <div class="form-text text-muted" style="font-size: 11px;">Minimal 6 karakter. User dapat mengubah ini nanti.</div>
-                  </div>
+          <div class="mb-3">
+            <label class="form-label">Password Default <span class="required">*</span></label>
+            <input type="text" class="form-control" id="password" value="123456" required minlength="6">
+            <div class="form-text text-muted">Minimal 6 karakter. User dapat mengubah ini nanti.</div>
+          </div>
 
-                  <div class="mb-3">
-                    <label class="form-label">Role / Peran <span class="required">*</span></label>
-                    <select class="form-select" id="role" required>
-                      <option value="" disabled selected>Pilih Role...</option>
-                      <option value="super_admin">Super Admin</option>
-                      <option value="doctor">Dokter</option>
-                      <option value="petugas">Petugas / Staf</option>
-                    </select>
-                  </div>
+          <div class="mb-3">
+            <label class="form-label">Role / Peran <span class="required">*</span></label>
+            <select class="form-select" id="role" required>
+              <option value="" disabled selected>Pilih Role...</option>
+              <option value="super_admin">Super Admin</option>
+              <option value="doctor">Dokter</option>
+              <option value="petugas">Petugas / Staf</option>
+            </select>
+          </div>
 
-                  <div class="info-box mt-4">
-                    <i class="bi bi-info-circle-fill me-1"></i>
-                    Akun baru akan berstatus <b>'Pending'</b> secara otomatis. Admin harus mengaktifkannya di menu Kelola User sebelum bisa login.
-                  </div>
-                </div>
+          <div class="info-box mt-4">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            Akun baru akan berstatus <b>Pending</b> secara otomatis. Admin harus mengaktifkannya di menu Kelola User sebelum bisa login.
+          </div>
+        </div>
 
-                <!-- KOLOM KANAN: Data Profil & Pekerjaan -->
-                <div class="col-lg-7">
-                  <div class="section-title"><i class="bi bi-person-badge me-1"></i> Data Profil & Pekerjaan</div>
-                  
-                  <div class="row g-3">
-                    <div class="col-md-6">
-                      <label class="form-label">ID Internal / NIP <span class="required">*</span></label>
-                      <input type="text" class="form-control" id="id_internal" placeholder="Contoh: 739bu729" required>
-                    </div>
-                    <div class="col-md-6">
-                      <label class="form-label">Nama Lengkap <span class="required">*</span></label>
-                      <input type="text" class="form-control" id="nama_lengkap" placeholder="Nama sesuai identitas" required>
-                    </div>
+        <!-- KOLOM KANAN: Data Profil & Pekerjaan -->
+        <div class="col-lg-7">
+          <div class="section-title"><i class="bi bi-person-badge me-1"></i> Data Profil & Pekerjaan</div>
 
-                    <div class="col-md-6">
-                      <label class="form-label">Unit / Instalasi <span class="required">*</span></label>
-                      <select class="form-select" id="unit" required>
-                        <option value="" disabled selected>Pilih Unit...</option>
-                        <option value="Manajemen">Manajemen</option>
-                        <option value="UGD">UGD</option>
-                        <option value="Rekam Medis">Rekam Medis</option>
-                        <option value="Farmasi">Farmasi</option>
-                        <option value="Laboratorium">Laboratorium</option>
-                        <option value="Lainnya">Lainnya</option>
-                      </select>
-                    </div>
-                    <div class="col-md-6">
-                      <label class="form-label">Jabatan <span class="required">*</span></label>
-                      <input type="text" class="form-control" id="jabatan" placeholder="Contoh: Bidan, Perawat" required>
-                    </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">ID Internal / NIP <span class="required">*</span></label>
+              <input type="text" class="form-control" id="id_internal" placeholder="Contoh: 739bu729" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Nama Lengkap <span class="required">*</span></label>
+              <input type="text" class="form-control" id="nama_lengkap" placeholder="Nama sesuai identitas" required>
+            </div>
 
-                    <div class="col-12">
-                      <label class="form-label">No. WhatsApp</label>
-                      <input type="text" class="form-control" id="wa" placeholder="0812xxxxxxxx">
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div class="col-md-6">
+              <label class="form-label">Unit / Instalasi <span class="required">*</span></label>
+              <select class="form-select" id="unit" required>
+                <option value="" disabled selected>Pilih Unit...</option>
+                <option value="Manajemen">Manajemen</option>
+                <option value="UGD">UGD</option>
+                <option value="Rekam Medis">Rekam Medis</option>
+                <option value="Farmasi">Farmasi</option>
+                <option value="Laboratorium">Laboratorium</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Jabatan <span class="required">*</span></label>
+              <input type="text" class="form-control" id="jabatan" placeholder="Contoh: Bidan, Perawat" required>
+            </div>
 
-              <hr class="my-4">
-              
-              <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="btn btn-outline-secondary px-4" onclick="window.history.back()">Batal</button>
-                <button type="submit" class="btn btn-simpan" id="btnSubmit">
-                  <i class="bi bi-save me-1"></i> Simpan Data User
-                </button>
-              </div>
-            </form>
+            <div class="col-12">
+              <label class="form-label">No. WhatsApp</label>
+              <input type="text" class="form-control" id="wa" placeholder="0812xxxxxxxx">
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </form>
+  </div>
+
+  <div class="panel-foot">
+    <button type="button" class="btn btn-cancel" onclick="window.history.back()">Batal</button>
+    <button type="submit" form="formRegistrasi" class="btn btn-simpan" id="btnSubmit">
+      <i class="bi bi-save me-1"></i> Simpan Data User
+    </button>
   </div>
 </div>
+
+<p class="note">Akun yang berhasil dibuat akan berstatus Pending dan menunggu aktivasi oleh Super Admin.</p>
 
 <!-- Script Koneksi & Logika (VERSI ANTI-SILENT ERROR) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
