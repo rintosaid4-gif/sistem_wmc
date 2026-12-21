@@ -16,7 +16,7 @@
       icon: 'error',
       title: 'Akses Ditolak',
       text: 'Halaman ini hanya dapat diakses oleh Super Admin.',
-      confirmButtonColor: '#a80000'
+      confirmButtonColor: '#4a9e4a'
     }).then(() => {
       window.location.href = 'index.html';
     });
@@ -24,28 +24,100 @@
 </script>
 
 <style>
-  body { background-color: #f4f6f8; font-family: Arial, Helvetica, sans-serif; }
-  .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-  .card-header-custom { 
-    background: linear-gradient(90deg, #a80000, #700000); 
-    color: white; 
-    border-radius: 12px 12px 0 0 !important; 
-    padding: 18px; 
+  :root {
+    --wmc-green: #4a9e4a;
+    --wmc-border: #d9dee3;
+    --wmc-muted: #6c757d;
   }
-  .btn-primary-custom { 
-    background: linear-gradient(90deg, #a80000, #700000); 
-    border: none; 
-    color: white;
+  * { box-sizing: border-box; }
+  body {
+    background: #eef1f4;
+    color: #343a40;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 13px;
   }
-  .btn-primary-custom:hover { 
-    background: linear-gradient(90deg, #8f0000, #5a0000); 
-    color: white;
+  .container { max-width: 1240px; }
+  .card-custom {
+    background: #fff;
+    border: 1px solid var(--wmc-border);
+    border-radius: 3px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
   }
-  .table thead { background: #f8f9fa; }
-  .badge-active { background: #198754; color: white; }
-  .badge-inactive { background: #6c757d; color: white; }
-  .preview-icon { font-size: 24px; color: #a80000; }
+  .card-header-custom {
+    background: #fff;
+    color: #343a40;
+    border-bottom: 1px solid var(--wmc-border);
+    border-radius: 3px 3px 0 0 !important;
+    padding: 14px 16px;
+  }
+  .card-header-custom h5 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 3px;
+  }
+  .card-header-custom small { color: #6c757d !important; opacity: 1 !important; }
+  .card-body { padding: 16px; }
+  .btn-primary-custom {
+    background: var(--wmc-green);
+    border: 1px solid var(--wmc-green);
+    color: #fff;
+    border-radius: 3px;
+  }
+  .btn-primary-custom:hover, .btn-primary-custom:focus {
+    background: #3e883e;
+    border-color: #3e883e;
+    color: #fff;
+  }
+  .btn-light, .btn-secondary, .btn-outline-primary, .btn-outline-danger {
+    border-radius: 3px;
+  }
+  .btn-light { border: 1px solid #d9dee3; color: #343a40; }
+  .form-control, .form-select {
+    min-height: 34px;
+    border: 1px solid #cfd5da;
+    border-radius: 3px;
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #8bbd8b;
+    box-shadow: 0 0 0 2px rgba(74,158,74,.12);
+  }
+  .form-label { font-size: 13px; margin-bottom: 5px; color: #495057; }
+  .form-check-input:checked { background-color: var(--wmc-green); border-color: var(--wmc-green); }
+  .form-check-label { font-size: 13px; }
   .form-container { display: none; }
+  .form-container > .card { border-radius: 3px !important; background: #f8f9fa !important; }
+  .form-container .card-body { padding: 15px; }
+  #formTitle { color: #343a40 !important; font-size: 14px; }
+  .preview-icon { font-size: 22px; color: var(--wmc-green); }
+  .preview-box {
+    border: 1px solid #cfd5da;
+    border-radius: 3px;
+    background: #fff;
+    min-height: 34px;
+  }
+  .table { font-size: 13px; margin-bottom: 0; }
+  .table thead th {
+    background: #f1f3f5;
+    color: #495057;
+    font-weight: 600;
+    border-bottom: 1px solid #d9dee3;
+    white-space: nowrap;
+    padding: 10px 8px;
+  }
+  .table tbody td { padding: 9px 8px; border-color: #e5e8eb; }
+  .table-hover tbody tr:hover { background: #f8fafb; }
+  .badge-active { background: #e5f3e5; color: #287a28; border: 1px solid #c9e5c9; font-weight: 600; }
+  .badge-inactive { background: #edf0f2; color: #626b73; border: 1px solid #d9dee3; font-weight: 600; }
+  code { color: #495057; font-size: 12px; }
+  .text-danger { color: #b54747 !important; }
+  @media (max-width: 576px) {
+    .container { padding-left: 10px; padding-right: 10px; }
+    .card-header-custom { align-items: flex-start !important; gap: 10px; }
+    .card-header-custom .btn { white-space: nowrap; }
+    .card-body { padding: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -54,10 +126,10 @@
   <div class="card card-custom">
     <div class="card-header-custom d-flex justify-content-between align-items-center">
       <div>
-        <h5 class="mb-1"><i class="bi bi-list-ul me-2"></i>Kelola Menu Aplikasi</h5>
-        <small class="opacity-75">Tambah, edit, atau nonaktifkan menu yang tersedia di sistem</small>
+        <h5><i class="bi bi-list-ul me-2"></i>Kelola Menu Aplikasi</h5>
+        <small>Tambah, edit, atau nonaktifkan menu yang tersedia di sistem</small>
       </div>
-      <button class="btn btn-light btn-sm fw-bold" onclick="showForm()">
+      <button class="btn btn-light btn-sm fw-semibold" onclick="showForm()">
         <i class="bi bi-plus-circle me-1"></i> Tambah Menu
       </button>
     </div>
@@ -65,40 +137,40 @@
     <div class="card-body">
       <!-- Form Tambah/Edit -->
       <div id="formContainer" class="form-container mb-4">
-        <div class="card bg-light border">
+        <div class="card border">
           <div class="card-body">
-            <h6 id="formTitle" class="mb-3 fw-bold text-danger">Tambah Menu Baru</h6>
+            <h6 id="formTitle" class="mb-3 fw-bold">Tambah Menu Baru</h6>
             <form id="formMenu">
               <input type="hidden" id="menuId">
               <div class="row g-3">
                 <div class="col-md-6">
-                  <label class="form-label fw-bold">Nama Menu <span class="text-danger">*</span></label>
+                  <label class="form-label fw-semibold">Nama Menu <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="nama_menu" placeholder="Contoh: Rekam Medis" required>
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label fw-bold">Icon (Bootstrap Icons)</label>
+                  <label class="form-label fw-semibold">Icon (Bootstrap Icons)</label>
                   <input type="text" class="form-control" id="icon" placeholder="bi-circle" value="bi-circle">
-                  <small class="text-muted">Cari icon di: <a href="https://icons.getbootstrap.com/" target="_blank">bootstrap icons</a></small>
+                  <small class="text-muted">Cari icon di: <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap Icons</a></small>
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label fw-bold">Preview</label>
-                  <div class="border rounded p-2 text-center bg-white h-100 d-flex align-items-center justify-content-center">
+                  <label class="form-label fw-semibold">Preview</label>
+                  <div class="preview-box p-2 text-center h-100 d-flex align-items-center justify-content-center">
                     <i id="previewIcon" class="bi bi-circle preview-icon"></i>
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label fw-bold">URL File <span class="text-danger">*</span></label>
+                  <label class="form-label fw-semibold">URL File <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="url" placeholder="Contoh: rekam-medis.html" required>
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label fw-bold">Urutan Tampil</label>
+                  <label class="form-label fw-semibold">Urutan Tampil</label>
                   <input type="number" class="form-control" id="urutan" value="0" min="0">
                   <small class="text-muted">Semakin kecil, semakin atas</small>
                 </div>
                 <div class="col-md-3 d-flex align-items-end pb-2">
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="is_active" checked>
-                    <label class="form-check-label fw-bold" for="is_active">Menu Aktif</label>
+                    <label class="form-check-label fw-semibold" for="is_active">Menu Aktif</label>
                   </div>
                 </div>
               </div>
@@ -106,7 +178,7 @@
                 <button type="submit" class="btn btn-primary-custom px-4" id="btnSimpan">
                   <i class="bi bi-save me-1"></i> Simpan
                 </button>
-                <button type="button" class="btn btn-secondary" onclick="hideForm()">Batal</button>
+                <button type="button" class="btn btn-secondary btn-sm px-3" onclick="hideForm()">Batal</button>
               </div>
             </form>
           </div>
@@ -128,7 +200,7 @@
             </tr>
           </thead>
           <tbody id="tableBody">
-            <tr><td colspan="7" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-danger" role="status"></div> Memuat data...</td></tr>
+            <tr><td colspan="7" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-success" role="status"></div> Memuat data...</td></tr>
           </tbody>
         </table>
       </div>
@@ -173,7 +245,7 @@ async function loadMenus() {
   tableBody.innerHTML = data.map((m, i) => `
     <tr>
       <td class="text-center">${i + 1}</td>
-      <td class="text-center"><i class="bi ${m.icon}" style="font-size: 22px; color: #a80000;"></i></td>
+      <td class="text-center"><i class="bi ${m.icon}" style="font-size: 22px; color: #4a9e4a;"></i></td>
       <td><strong>${m.nama_menu}</strong></td>
       <td><code class="bg-light px-2 py-1 rounded">${m.url}</code></td>
       <td class="text-center">${m.urutan}</td>
@@ -230,13 +302,13 @@ async function editMenu(id) {
   document.getElementById('urutan').value = data.urutan;
   document.getElementById('is_active').checked = data.is_active;
   previewIcon.className = 'bi ' + data.icon + ' preview-icon';
-  
+
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 formMenu.addEventListener('submit', async function(e) {
   e.preventDefault();
-  
+
   const id = document.getElementById('menuId').value;
   const menuData = {
     nama_menu: document.getElementById('nama_menu').value.trim(),
@@ -251,12 +323,10 @@ formMenu.addEventListener('submit', async function(e) {
 
   try {
     if (id) {
-      // Update data yang ada
       const { error } = await supabaseClient.from('app_menus').update(menuData).eq('id', id);
       if (error) throw error;
       Swal.fire('Berhasil!', 'Menu berhasil diperbarui.', 'success');
     } else {
-      // Tambah data baru
       const { error } = await supabaseClient.from('app_menus').insert([menuData]);
       if (error) throw error;
       Swal.fire('Berhasil!', 'Menu baru berhasil ditambahkan.', 'success');
@@ -277,7 +347,7 @@ async function deleteMenu(id, nama) {
     text: `Menu "${nama}" akan dihapus permanen. Akses user ke menu ini juga akan terhapus.`,
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#a80000',
+    confirmButtonColor: '#4a9e4a',
     cancelButtonColor: '#6c757d',
     confirmButtonText: 'Ya, Hapus',
     cancelButtonText: 'Batal'
