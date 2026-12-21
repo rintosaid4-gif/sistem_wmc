@@ -10,7 +10,6 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-  // Cek login
   if(localStorage.getItem('sudah_login') !== 'ya'){
     window.location.href = 'login.html';
   }
@@ -27,7 +26,6 @@
     color: #333;
   }
 
-  /* Profile Header */
   .profile-header {
     background: linear-gradient(135deg, var(--wmc-red) 0%, var(--wmc-dark-red) 100%);
     color: white;
@@ -49,7 +47,6 @@
     border-radius: 50%;
   }
 
-  /* Avatar */
   .avatar-wrapper {
     position: relative;
     display: inline-block;
@@ -98,7 +95,6 @@
     color: white;
   }
 
-  /* Cards */
   .setting-card {
     background: white;
     border: none;
@@ -121,7 +117,6 @@
     padding: 24px;
   }
 
-  /* Form */
   .form-label {
     font-weight: 600;
     font-size: 13px;
@@ -148,7 +143,6 @@
     border-radius: 0 8px 8px 0;
   }
 
-  /* Buttons */
   .btn-wmc {
     background: linear-gradient(90deg, var(--wmc-red), var(--wmc-dark-red));
     border: none;
@@ -170,7 +164,6 @@
     transform: none;
   }
 
-  /* Info Box */
   .info-box {
     background-color: #e7f3ff;
     border-left: 4px solid #0d6efd;
@@ -189,14 +182,34 @@
     color: #664d03;
     margin-bottom: 20px;
   }
+  .success-box {
+    background-color: #d1e7dd;
+    border-left: 4px solid #198754;
+    padding: 12px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0f5132;
+    margin-bottom: 20px;
+  }
 
-  /* Photo Preview */
+  /* Photo Preview - UPDATED */
   .photo-preview-container {
     text-align: center;
-    padding: 20px;
+    padding: 24px;
     background: #f8f9fa;
     border-radius: 12px;
     margin-bottom: 20px;
+    position: relative;
+    border: 2px dashed #dee2e6;
+    transition: all 0.3s;
+  }
+  .photo-preview-container:hover {
+    border-color: var(--wmc-red);
+    background: #fff5f5;
+  }
+  .photo-preview-container.uploading {
+    border-color: #ffc107;
+    background: #fff9e6;
   }
   .photo-preview {
     width: 150px;
@@ -221,8 +234,31 @@
     border: 4px solid white;
     box-shadow: 0 4px 16px rgba(0,0,0,0.1);
   }
+  .photo-status {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #6c757d;
+  }
+  .photo-status.success { color: #198754; font-weight: 600; }
+  .photo-status.uploading { color: #d97706; font-weight: 600; }
 
-  /* Password Strength */
+  /* Upload Overlay */
+  .upload-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    border-radius: 12px;
+    z-index: 10;
+  }
+  .upload-overlay.show {
+    display: flex;
+  }
+
   .password-strength {
     height: 6px;
     border-radius: 3px;
@@ -241,19 +277,6 @@
     font-weight: 600;
   }
 
-  /* Loading */
-  .skeleton {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% 100%;
-    animation: loading 1.5s infinite;
-    border-radius: 4px;
-  }
-  @keyframes loading {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-
-  /* Responsive */
   @media (max-width: 768px) {
     .profile-header { padding: 20px; }
     .avatar-large, .avatar-initial { width: 80px; height: 80px; font-size: 28px; }
@@ -355,52 +378,43 @@
       </div>
     </div>
 
-    <!-- KOLOM KANAN: Ganti Foto Profil -->
+    <!-- KOLOM KANAN: Ganti Foto Profil (AUTO-SAVE) -->
     <div class="col-lg-6">
       <div class="setting-card">
         <div class="card-header-custom">
           <i class="bi bi-person-circle"></i> Ganti Foto Profil
         </div>
         <div class="card-body-custom">
-          <div class="info-box">
-            <i class="bi bi-info-circle me-1"></i>
-            Upload foto profil Anda. Format: JPG, PNG. Maksimal 2MB.
+          <div class="success-box">
+            <i class="bi bi-lightning-charge-fill me-1"></i>
+            <strong>Auto-Save Aktif:</strong> Foto akan langsung tersimpan begitu Anda memilih gambar.
           </div>
 
-          <div class="photo-preview-container">
+          <div class="photo-preview-container" id="photoContainer">
+            <!-- Overlay saat upload -->
+            <div class="upload-overlay" id="uploadOverlay">
+              <div class="spinner-border text-danger" role="status" style="width: 3rem; height: 3rem;"></div>
+              <div style="font-weight: 600; color: #a80000;">Mengupload foto...</div>
+            </div>
+
             <img id="photoPreview" class="photo-preview" src="" style="display: none;">
             <div id="photoPlaceholder" class="photo-placeholder">A</div>
-            <div class="mt-3 text-muted" style="font-size: 13px;">
-              <span id="photoStatus">Foto saat ini</span>
+            <div class="photo-status" id="photoStatus">
+              <i class="bi bi-info-circle"></i> Klik area ini atau tombol di bawah untuk memilih foto
             </div>
           </div>
 
-          <form id="formFoto">
-            <div class="mb-3">
-              <label class="form-label">Pilih Foto Baru</label>
-              <input type="file" class="form-control" id="fotoInput" accept="image/*" onchange="previewFoto(this)">
-              <small class="text-muted">Klik atau drag foto ke sini</small>
-            </div>
-
-            <div id="fotoActions" style="display: none;">
-              <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-wmc" id="btnFoto">
-                  <i class="bi bi-upload me-1"></i> Upload Foto
-                </button>
-                <button type="button" class="btn btn-outline-secondary" onclick="resetFoto()">
-                  <i class="bi bi-x-lg me-1"></i> Batal
-                </button>
-              </div>
-            </div>
-
-            <hr class="my-4">
-
-            <div class="d-grid">
-              <button type="button" class="btn btn-outline-danger" id="btnHapusFoto" onclick="hapusFoto()" style="display: none;">
-                <i class="bi bi-trash me-1"></i> Hapus Foto Profil
-              </button>
-            </div>
-          </form>
+          <div class="d-grid gap-2">
+            <button type="button" class="btn btn-wmc" onclick="document.getElementById('fotoInput').click()" id="btnPilihFoto">
+              <i class="bi bi-camera-fill me-1"></i> Pilih Foto Baru
+            </button>
+            
+            <input type="file" id="fotoInput" accept="image/*" style="display: none;" onchange="autoUploadFoto(this)">
+            
+            <button type="button" class="btn btn-outline-danger" id="btnHapusFoto" onclick="hapusFoto()" style="display: none;">
+              <i class="bi bi-trash me-1"></i> Hapus Foto Profil
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -445,10 +459,8 @@
 <script src="koneksi.js"></script>
 
 <script>
-  // ===== VARIABEL GLOBAL =====
   let currentUser = null;
   let currentProfile = null;
-  let selectedFotoFile = null;
 
   // ===== INISIALISASI =====
   async function init() {
@@ -459,7 +471,6 @@
     }
 
     try {
-      // Ambil data user dari Supabase
       const { data: profile, error } = await supabaseClient
         .from('profiles')
         .select('*')
@@ -492,7 +503,6 @@
         document.getElementById('infoTanggal').textContent = tgl;
       }
 
-      // Update avatar
       updateAvatar(profile);
 
     } catch (err) {
@@ -523,7 +533,8 @@
       photoPlaceholder.style.display = 'none';
       
       btnHapusFoto.style.display = 'block';
-      photoStatus.textContent = 'Foto profil aktif';
+      photoStatus.className = 'photo-status success';
+      photoStatus.innerHTML = '<i class="bi bi-check-circle-fill"></i> Foto profil aktif';
     } else {
       headerAvatar.style.display = 'none';
       headerInitial.style.display = 'flex';
@@ -534,7 +545,163 @@
       photoPlaceholder.textContent = inisial;
       
       btnHapusFoto.style.display = 'none';
-      photoStatus.textContent = 'Belum ada foto profil';
+      photoStatus.className = 'photo-status';
+      photoStatus.innerHTML = '<i class="bi bi-info-circle"></i> Klik area ini atau tombol di bawah untuk memilih foto';
+    }
+  }
+
+  // ===== AUTO UPLOAD FOTO (DIPANGGIL SAAT FILE DIPILIH) =====
+  async function autoUploadFoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    // Validasi ukuran
+    if (file.size > 2 * 1024 * 1024) {
+      Swal.fire('Error', 'Ukuran file maksimal 2MB!', 'warning');
+      input.value = '';
+      return;
+    }
+
+    // Validasi tipe
+    if (!file.type.startsWith('image/')) {
+      Swal.fire('Error', 'File harus berupa gambar!', 'warning');
+      input.value = '';
+      return;
+    }
+
+    // Tampilkan preview lokal dulu
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const preview = document.getElementById('photoPreview');
+      const placeholder = document.getElementById('photoPlaceholder');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      placeholder.style.display = 'none';
+
+      // Langsung upload ke Supabase (AUTO-SAVE!)
+      await uploadFotoKeSupabase(file);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ===== UPLOAD KE SUPABASE STORAGE =====
+  async function uploadFotoKeSupabase(file) {
+    const overlay = document.getElementById('uploadOverlay');
+    const container = document.getElementById('photoContainer');
+    const photoStatus = document.getElementById('photoStatus');
+    const btnPilihFoto = document.getElementById('btnPilihFoto');
+
+    // Tampilkan loading
+    overlay.classList.add('show');
+    container.classList.add('uploading');
+    photoStatus.className = 'photo-status uploading';
+    photoStatus.innerHTML = '<i class="bi bi-arrow-repeat"></i> Mengupload foto...';
+    btnPilihFoto.disabled = true;
+
+    try {
+      // 1. Generate nama file unik
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${currentProfile.id}_${Date.now()}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      // 2. Upload ke bucket 'avatars'
+      const { error: uploadError } = await supabaseClient.storage
+        .from('avatars')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: true
+        });
+
+      if (uploadError) throw uploadError;
+
+      // 3. Dapatkan URL publik
+      const { data: urlData } = supabaseClient.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      const fotoUrl = urlData.publicUrl;
+
+      // 4. Update database
+      const { error: updateError } = await supabaseClient
+        .from('profiles')
+        .update({ 
+          foto_url: fotoUrl,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', currentProfile.id);
+
+      if (updateError) throw updateError;
+
+      // 5. Update UI
+      currentProfile.foto_url = fotoUrl;
+      updateAvatar(currentProfile);
+
+      // 6. Tampilkan pesan sukses (toast kecil)
+      Swal.fire({
+        icon: 'success',
+        title: 'Foto Tersimpan!',
+        text: 'Foto profil berhasil diperbarui.',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true
+      });
+
+    } catch (err) {
+      console.error("Error upload foto:", err);
+      Swal.fire('Gagal!', 'Gagal upload foto: ' + err.message, 'error');
+      // Kembalikan ke foto lama jika gagal
+      updateAvatar(currentProfile);
+    } finally {
+      overlay.classList.remove('show');
+      container.classList.remove('uploading');
+      btnPilihFoto.disabled = false;
+      // Reset input agar bisa pilih file yang sama lagi
+      document.getElementById('fotoInput').value = '';
+    }
+  }
+
+  // ===== HAPUS FOTO =====
+  async function hapusFoto() {
+    const result = await Swal.fire({
+      title: 'Hapus Foto Profil?',
+      text: 'Foto profil Anda akan dihapus dan diganti dengan inisial nama.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#a80000',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal'
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ 
+          foto_url: null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', currentProfile.id);
+
+      if (error) throw error;
+
+      currentProfile.foto_url = null;
+      updateAvatar(currentProfile);
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Foto Dihapus!',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 1500
+      });
+
+    } catch (err) {
+      Swal.fire('Error', 'Gagal menghapus foto: ' + err.message, 'error');
     }
   }
 
@@ -587,7 +754,6 @@
     const newPass = document.getElementById('newPassword').value;
     const confirmPass = document.getElementById('confirmPassword').value;
 
-    // Validasi
     if (!oldPass || !newPass || !confirmPass) {
       Swal.fire('Error', 'Semua field wajib diisi!', 'warning');
       return;
@@ -614,7 +780,6 @@
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';
 
     try {
-      // 1. Verifikasi password lama dengan cara login ulang
       const email = currentProfile.email;
       const { error: verifyError } = await supabaseClient.auth.signInWithPassword({
         email: email,
@@ -625,7 +790,6 @@
         throw new Error('Password lama salah. Silakan coba lagi.');
       }
 
-      // 2. Update password
       const { error: updateError } = await supabaseClient.auth.updateUser({
         password: newPass
       });
@@ -634,7 +798,6 @@
         throw new Error('Gagal mengubah password: ' + updateError.message);
       }
 
-      // 3. Logout dan tampilkan pesan sukses
       await supabaseClient.auth.signOut();
 
       Swal.fire({
@@ -644,7 +807,6 @@
         confirmButtonColor: '#a80000',
         allowOutsideClick: false
       }).then(() => {
-        // Hapus semua data session
         localStorage.removeItem('sudah_login');
         localStorage.removeItem('nama_login');
         localStorage.removeItem('role_login');
@@ -661,160 +823,12 @@
     }
   });
 
-  // ===== PREVIEW FOTO =====
-  function previewFoto(input) {
-    const file = input.files[0];
-    if (!file) return;
-
-    // Validasi ukuran
-    if (file.size > 2 * 1024 * 1024) {
-      Swal.fire('Error', 'Ukuran file maksimal 2MB!', 'warning');
-      input.value = '';
-      return;
-    }
-
-    // Validasi tipe
-    if (!file.type.startsWith('image/')) {
-      Swal.fire('Error', 'File harus berupa gambar!', 'warning');
-      input.value = '';
-      return;
-    }
-
-    selectedFotoFile = file;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const preview = document.getElementById('photoPreview');
-      const placeholder = document.getElementById('photoPlaceholder');
-      preview.src = e.target.result;
-      preview.style.display = 'block';
-      placeholder.style.display = 'none';
-      document.getElementById('fotoActions').style.display = 'block';
-      document.getElementById('photoStatus').textContent = 'Preview foto baru';
-    };
-    reader.readAsDataURL(file);
-  }
-
-  // ===== UPLOAD FOTO =====
-  document.getElementById('formFoto').addEventListener('submit', async function(e) {
-    e.preventDefault();
-
-    if (!selectedFotoFile) {
-      Swal.fire('Error', 'Pilih foto terlebih dahulu!', 'warning');
-      return;
-    }
-
-    const btn = document.getElementById('btnFoto');
-    const originalHtml = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mengupload...';
-
-    try {
-      // 1. Generate nama file unik
-      const fileExt = selectedFotoFile.name.split('.').pop();
-      const fileName = `${currentProfile.id}_${Date.now()}.${fileExt}`;
-      const filePath = `avatars/${fileName}`;
-
-      // 2. Upload ke Supabase Storage
-      const { error: uploadError } = await supabaseClient.storage
-        .from('profiles')
-        .upload(filePath, selectedFotoFile, {
-          cacheControl: '3600',
-          upsert: true
-        });
-
-      if (uploadError) throw uploadError;
-
-      // 3. Dapatkan URL publik
-      const { data: urlData } = supabaseClient.storage
-        .from('profiles')
-        .getPublicUrl(filePath);
-
-      const fotoUrl = urlData.publicUrl;
-
-      // 4. Update database
-      const { error: updateError } = await supabaseClient
-        .from('profiles')
-        .update({ 
-          foto_url: fotoUrl,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', currentProfile.id);
-
-      if (updateError) throw updateError;
-
-      // 5. Update UI
-      currentProfile.foto_url = fotoUrl;
-      updateAvatar(currentProfile);
-
-      Swal.fire({
-        icon: 'success',
-        title: 'Foto Berhasil Diupload!',
-        timer: 2000,
-        showConfirmButton: false
-      });
-
-      // Reset form
-      resetFoto();
-
-    } catch (err) {
-      console.error("Error upload foto:", err);
-      Swal.fire('Gagal!', 'Gagal upload foto: ' + err.message, 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = originalHtml;
-    }
+  // ===== KLIK AREA FOTO UNTUK PILIH FILE =====
+  document.getElementById('photoContainer').addEventListener('click', function(e) {
+    // Jangan trigger jika yang diklik adalah tombol di dalam container
+    if (e.target.closest('button')) return;
+    document.getElementById('fotoInput').click();
   });
-
-  // ===== RESET FOTO =====
-  function resetFoto() {
-    selectedFotoFile = null;
-    document.getElementById('fotoInput').value = '';
-    document.getElementById('fotoActions').style.display = 'none';
-    updateAvatar(currentProfile);
-  }
-
-  // ===== HAPUS FOTO =====
-  async function hapusFoto() {
-    const result = await Swal.fire({
-      title: 'Hapus Foto Profil?',
-      text: 'Foto profil Anda akan dihapus dan diganti dengan inisial nama.',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#a80000',
-      cancelButtonColor: '#6c757d',
-      confirmButtonText: 'Ya, Hapus',
-      cancelButtonText: 'Batal'
-    });
-
-    if (!result.isConfirmed) return;
-
-    try {
-      // Update database
-      const { error } = await supabaseClient
-        .from('profiles')
-        .update({ 
-          foto_url: null,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', currentProfile.id);
-
-      if (error) throw error;
-
-      // Update UI
-      currentProfile.foto_url = null;
-      updateAvatar(currentProfile);
-
-      Swal.fire({
-        icon: 'success',
-        title: 'Foto Berhasil Dihapus!',
-        timer: 1500,
-        showConfirmButton: false
-      });
-
-    } catch (err) {
-      Swal.fire('Error', 'Gagal menghapus foto: ' + err.message, 'error');
-    }
-  }
 
   // ===== INIT =====
   init();
