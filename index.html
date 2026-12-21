@@ -49,10 +49,12 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
 .profile-button{display:flex;align-items:center;gap:8px;padding:6px 10px!important;border:0!important;border-radius:30px!important;background:transparent!important;color:#fff!important;font-size:12px;font-weight:600}
 .profile-button::after{display:none!important}
 .profile-avatar{width:34px;height:34px;min-width:34px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:#fff;color:#990000;font-size:14px;font-weight:800}
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .profile-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600}
 .profile-menu{width:250px;padding:7px;margin-top:9px!important;background:#fff;border:1px solid #e5e9ec;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.16)!important}
 .profile-header{display:flex;align-items:center;gap:11px;padding:12px 10px}
-.profile-header-avatar{width:45px;height:45px;min-width:45px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#a80000;color:#fff;font-size:18px;font-weight:800}
+.profile-header-avatar{width:45px;height:45px;min-width:45px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#a80000;color:#fff;font-size:18px;font-weight:800; overflow: hidden;}
+.profile-header-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .profile-header-info{flex:1;min-width:0}
 .profile-header-name{color:#344f5c;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-header-role{margin-top:4px;color:#89969d;font-size:10px;text-transform:capitalize}
@@ -86,7 +88,6 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
       <div class="user-role" id="roleUserSidebar">...</div>
     </div>
 
-    <!-- PERUBAHAN 1: Container Menu Dinamis -->
     <div class="sidebar-menu" id="sidebarMenu">
       <div class="menu-section-title">Menu Utama</div>
       
@@ -114,6 +115,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
         <div class="topbar-breadcrumb" id="breadcrumbTitle">Dashboard</div>
       </div>
 
+      <!-- DROPDOWN PROFIL (DITAMBAHKAN MENU PENGATURAN) -->
       <div class="dropdown profile-dropdown">
         <button class="btn profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
           <span class="profile-avatar" id="avatarTop">A</span>
@@ -128,6 +130,15 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
               <div class="profile-header-role" id="roleProfilDrop">...</div>
             </div>
           </li>
+          <li><hr class="dropdown-divider"></li>
+          
+          <!-- MENU BARU: PENGATURAN AKUN -->
+          <li>
+            <a class="dropdown-item iframe-link" href="#" data-title="Pengaturan Akun" data-url="setting.html">
+              <i class="bi bi-gear-fill"></i><span>Pengaturan Akun</span>
+            </a>
+          </li>
+          
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item" href="#" onclick="logout()"><i class="bi bi-box-arrow-right"></i><span>Keluar dari Sistem</span></a></li>
         </ul>
@@ -169,7 +180,28 @@ document.getElementById('avatarTop').textContent = inisialNama;
 document.getElementById('avatarDrop').textContent = inisialNama;
 
 // ==========================================
-// 2. LOAD MENU DINAMIS DARI DATABASE (PERUBAHAN UTAMA)
+// 1.5. LOAD FOTO PROFIL DINAMIS (JIKA ADA)
+// ==========================================
+async function updateProfileAvatar() {
+  try {
+    const { data, error } = await supabaseClient
+      .from('profiles')
+      .select('foto_url')
+      .eq('id', idUser)
+      .single();
+    
+    if (data && data.foto_url) {
+      const imgHTML = `<img src="${data.foto_url}" alt="Foto Profil">`;
+      document.getElementById('avatarTop').innerHTML = imgHTML;
+      document.getElementById('avatarDrop').innerHTML = imgHTML;
+    }
+  } catch (err) {
+    console.log("Info: Foto profil belum diupload atau gagal dimuat.");
+  }
+}
+
+// ==========================================
+// 2. LOAD MENU DINAMIS DARI DATABASE
 // ==========================================
 async function loadDynamicMenu() {
   const container = document.getElementById('dynamicMenuContainer');
@@ -177,33 +209,28 @@ async function loadDynamicMenu() {
   try {
     let menus = [];
 
-    // Jika super_admin, tampilkan SEMUA menu aktif (bypass akses per user)
     if (roleUser === 'super_admin') {
       const { data, error } = await supabaseClient
         .from('app_menus')
         .select('*')
         .eq('is_active', true)
         .order('urutan', { ascending: true });
-      
       if (error) throw error;
       menus = data || [];
     } else {
-      // Untuk user biasa, ambil daftar menu_id yang diizinkan dari tabel user_menu_access
       const { data: accesses, error: accessError } = await supabaseClient
         .from('user_menu_access')
         .select('menu_id')
         .eq('user_id', idUser);
 
       if (accessError) throw accessError;
-
       const allowedMenuIds = (accesses || []).map(a => a.menu_id);
 
       if (allowedMenuIds.length === 0) {
-        container.innerHTML = '<div class="text-white-50 text-center py-3" style="font-size: 11px;">Tidak ada menu yang diizinkan untuk Anda.</div>';
+        container.innerHTML = '<div class="text-white-50 text-center py-3" style="font-size: 11px;">Tidak ada menu yang diizinkan.</div>';
         return;
       }
 
-      // Ambil detail menu berdasarkan ID yang diizinkan
       const { data, error } = await supabaseClient
         .from('app_menus')
         .select('*')
@@ -215,9 +242,8 @@ async function loadDynamicMenu() {
       menus = data || [];
     }
 
-    // Render menu ke HTML
     if (menus.length === 0) {
-      container.innerHTML = '<div class="text-white-50 text-center py-3" style="font-size: 11px;">Belum ada menu yang tersedia.</div>';
+      container.innerHTML = '<div class="text-white-50 text-center py-3" style="font-size: 11px;">Belum ada menu.</div>';
       return;
     }
 
@@ -229,18 +255,16 @@ async function loadDynamicMenu() {
       </a>
     `).join('');
 
-    // Set menu pertama sebagai default iframe
     const firstMenu = menus[0];
     document.getElementById('pageTitle').textContent = firstMenu.nama_menu;
     document.getElementById('breadcrumbTitle').textContent = firstMenu.nama_menu;
     document.getElementById('contentFrame').src = firstMenu.url;
 
-    // Pasang event listener ke menu yang baru saja dibuat
     attachMenuListeners();
 
   } catch (err) {
     console.error("Error load menu:", err);
-    container.innerHTML = '<div class="text-danger text-center py-3" style="font-size: 11px;">Gagal memuat menu. Cek koneksi.</div>';
+    container.innerHTML = '<div class="text-danger text-center py-3" style="font-size: 11px;">Gagal memuat menu.</div>';
   }
 }
 
@@ -260,24 +284,18 @@ function attachMenuListeners() {
   document.querySelectorAll('.iframe-link').forEach(link => {
     link.addEventListener('click', function(e) {
       e.preventDefault();
-      
-      // Hapus kelas active dari semua link
       document.querySelectorAll('.iframe-link').forEach(l => l.classList.remove('active'));
-      // Tambah kelas active ke link yang diklik
       this.classList.add('active');
       
       const url = this.getAttribute('data-url');
       const title = this.getAttribute('data-title');
       
-      // Update judul topbar
       pageTitle.textContent = title;
       breadcrumbTitle.textContent = title;
       
-      // Tampilkan loading dan ganti src iframe
       loadingOverlay.classList.add('show');
       contentFrame.src = url;
       
-      // Tutup sidebar di mobile setelah klik menu
       if (window.innerWidth <= 900) {
         toggleSidebar(false);
       }
@@ -321,8 +339,8 @@ function logout() {
 // ==========================================
 // 6. START APLIKASI
 // ==========================================
-// Jalankan fungsi load menu saat halaman siap
 loadDynamicMenu();
+updateProfileAvatar(); // Panggil fungsi untuk memuat foto profil
 </script>
 </body>
 </html>
