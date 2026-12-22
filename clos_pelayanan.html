@@ -55,9 +55,10 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 .btn-excel { background:#217346; }
 .btn-pdf { background:#b30b00; }
 .loading-spinner { text-align:center; padding:40px; color:#666; }
-.data-table { width:100%; border-collapse:collapse; font-size:12px; }
-.data-table th, .data-table td { border:1px solid #ddd; padding:8px 10px; text-align:left; }
-.data-table th { background-color:#f8f9fa; font-weight:600; color:#333; white-space:nowrap; }
+.table-responsive { overflow-x:auto; }
+.data-table { width:100%; border-collapse:collapse; font-size:12px; min-width:2200px; }
+.data-table th, .data-table td { border:1px solid #ddd; padding:8px 10px; text-align:left; white-space:nowrap; max-width:250px; overflow:hidden; text-overflow:ellipsis; }
+.data-table th { background-color:#f8f9fa; font-weight:600; color:#333; }
 .data-table tr:nth-child(even) { background-color:#fcfcfc; }
 .data-table tr:hover { background-color:#f1f5f9; }
 .badge-close { background:#d1e7dd; color:#0f5132; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; white-space:nowrap; }
@@ -108,14 +109,12 @@ let totalRows23 = 0;
 let totalPage23 = 1;
 let lastFilter23 = {};
 
-// ===== TANGGAL OTOMATIS - TANGGAL LOKAL, BUKAN UTC =====
 function formatTanggalLokal(d){
   const y = d.getFullYear();
   const m = String(d.getMonth()+1).padStart(2,'0');
   const day = String(d.getDate()).padStart(2,'0');
   return `${y}-${m}-${day}`;
 }
-// Default = HARI INI s/d HARI INI, otomatis ikut tanggal buka halaman
 function getDefaultTanggal(){
   const today = formatTanggalLokal(new Date());
   return { first: today, last: today };
@@ -125,6 +124,8 @@ function getBulanIniTanggal(){
   const first = formatTanggalLokal(new Date(now.getFullYear(), now.getMonth(), 1));
   return { first, last: formatTanggalLokal(now) };
 }
+function fmtTgl(v){ return v ? String(v).slice(0,10).split('-').reverse().join('/') : '-'; }
+function val(r, ...keys){ for(const k of keys){ if(r[k]!==undefined && r[k]!==null && r[k]!=='') return r[k]; } return '-'; }
 
 $(document).ready(function(){
   $('#pilihLaporan').select2({ placeholder:'- PILIH LAPORAN -', width:'100%', minimumResultsForSearch:0,
@@ -152,7 +153,7 @@ function pilihLaporan(kode){
             <div><label>Status</label><select id="filterStatus" class="form-control"><option value="">Semua Status</option><option value="Sudah Close">Sudah Close</option><option value="Belum Close">Belum Close</option></select></div>
           </div>
           <div class="filter-grid-2">
-            <div><label>Cari Nama / No. RM / Dokter</label><input type="text" id="filterCari" class="form-control" placeholder="Ketik nama, No. RM, atau dokter lalu Enter"></div>
+            <div><label>Cari Nama / No. RM / Dokter / No. Identitas / No. Register</label><input type="text" id="filterCari" class="form-control" placeholder="Ketik nama, No. RM, dokter, No. Identitas, No. Register lalu Enter"></div>
             <div><label>Asal Layanan</label><select id="filterAsal" class="form-control"><option value="">Semua Asal Layanan</option></select></div>
           </div>
           <div class="filter-actions" style="margin-top:12px">
@@ -177,14 +178,13 @@ function pilihLaporan(kode){
         </div>
         <div id="loading23" class="loading-spinner" style="display:none"><p>Memuat data dari Supabase...</p></div>
         <div id="tableContainer23" class="table-responsive" style="display:none">
-          <!-- DATA PER HALAMAN DI ATAS TABEL, SUDUT KANAN -->
           <div class="table-top-bar">
             <label>Data Per Halaman</label>
             <select id="perPage23" class="form-control" style="width:80px" onchange="changePerPage23()"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100" selected>100</option></select>
             <span id="infoPage23" style="color:#666"></span>
           </div>
           <table class="data-table" id="tabelLaporan23">
-            <thead><tr><th>No</th><th>Tanggal Berobat</th><th>No. RM</th><th>Nama Pasien</th><th>Asal Layanan</th><th>Dokter</th><th>Diagnosa (ICD-10)</th><th>Status</th></tr></thead>
+            <thead><tr><th>No.</th><th>Tanggal Berobat</th><th>No Identitas</th><th>NO ID</th><th>No RM</th><th>Nama Pasien</th><th>No Register</th><th>Tanggal Lahir</th><th>Jenis Kelamin</th><th>Alamat</th><th>Kewarganegaraan</th><th>Status Kunjungan</th><th>Kontraktor</th><th>Perusahaan</th><th>Singkatan Perusahaan</th><th>Departemen</th><th>Pekerjaan</th><th>Layanan</th><th>Dokter</th><th>Status Pemeriksaan</th><th>ICD 10</th><th>Diagnosa Dokter</th></tr></thead>
             <tbody id="tbodyLaporan23"></tbody>
           </table>
           <div class="pagination" style="justify-content:flex-end;">
@@ -197,11 +197,10 @@ function pilihLaporan(kode){
             </div>
           </div>
         </div>
-        <p id="emptyState23" style="text-align:center;padding:20px;color:#888;display:none">Tidak ada data ditemukan untuk filter ini.</p>
+        <p id="emptyState23" style="text-align:center;padding:20px;color:#888;display:none">Tidak ada data laporan pada filter yang dipilih.</p>
         <p id="error23" style="color:red;padding:10px 0;display:none"></p>
       </div>`;
     document.getElementById('filterCari').addEventListener('keydown', e=>{ if(e.key==='Enter') loadLaporan23(true); });
-    // Auto-cari saat tanggal / status / asal berubah, tanpa klik Cari
     document.getElementById('filterTglMulai').addEventListener('change', ()=> loadLaporan23(true));
     document.getElementById('filterTglSelesai').addEventListener('change', ()=> loadLaporan23(true));
     document.getElementById('filterStatus').addEventListener('change', ()=> loadLaporan23(true));
@@ -243,7 +242,7 @@ function applyFilterToQuery(q, f, withStatus=true){
   if(f.tglSelesai) q = q.lte('tanggal_berobat', f.tglSelesai);
   if(withStatus && f.status) q = q.eq('status_pemeriksaan', f.status);
   if(f.asal) q = q.eq('asal_layanan', f.asal);
-  if(f.cari){ const s=f.cari.replace(/[%_,]/g,''); q = q.or(`nama_pasien.ilike.%${s}%,no_rm.ilike.%${s}%,dokter.ilike.%${s}%`); }
+  if(f.cari){ const s=f.cari.replace(/[%_,]/g,''); q = q.or(`nama_pasien.ilike.%${s}%,no_rm.ilike.%${s}%,dokter.ilike.%${s}%,no_identitas.ilike.%${s}%,no_register.ilike.%${s}%,no_id.ilike.%${s}%`); }
   return q;
 }
 function setTanggalCepat23(mode){
@@ -262,7 +261,6 @@ function setTanggalCepat23(mode){
   loadLaporan23(true);
 }
 function resetFilter23(){
-  // Reset = balik ke HARI INI otomatis
   const { first, last } = getDefaultTanggal();
   document.getElementById('filterTglMulai').value = first;
   document.getElementById('filterTglSelesai').value = last;
@@ -323,11 +321,9 @@ function renderTable(data, offset=0){
   if(!data.length){ container.style.display='none'; empty.style.display='block'; return; }
   container.style.display='block'; empty.style.display='none';
   data.forEach((row,i)=>{
-    const tgl=row.tanggal_berobat?row.tanggal_berobat.slice(0,10).split('-').reverse().join('/'):'-';
-    const diagnosa=row.icd10_dokter?`${row.icd10_dokter} - ${row.diagnosa_dokter||''}`:'-';
     const cls=row.status_pemeriksaan==='Sudah Close'?'badge-close':'badge-open';
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${offset+i+1}</td><td>${tgl}</td><td>${row.no_rm||'-'}</td><td><strong>${row.nama_pasien||'-'}</strong></td><td>${row.asal_layanan||'-'}</td><td>${row.dokter||'-'}</td><td>${diagnosa}</td><td><span class="${cls}">${row.status_pemeriksaan||'-'}</span></td>`;
+    tr.innerHTML = `<td>${offset+i+1}</td><td>${fmtTgl(row.tanggal_berobat)}</td><td>${val(row,'no_identitas','no_ktp','nik')}</td><td>${val(row,'no_id','noId','id_pasien')}</td><td>${val(row,'no_rm')}</td><td><strong>${val(row,'nama_pasien')}</strong></td><td>${val(row,'no_register','no_registrasi')}</td><td>${fmtTgl(val(row,'tanggal_lahir','tgl_lahir')==='-'?null:val(row,'tanggal_lahir','tgl_lahir'))}</td><td>${val(row,'jenis_kelamin','jk','gender')}</td><td title="${val(row,'alamat')}">${val(row,'alamat')}</td><td>${val(row,'kewarganegaraan','warga_negara')}</td><td>${val(row,'status_kunjungan','kunjungan')}</td><td>${val(row,'kontraktor')}</td><td>${val(row,'perusahaan')}</td><td>${val(row,'singkatan_perusahaan','singkatan')}</td><td>${val(row,'departemen')}</td><td>${val(row,'pekerjaan')}</td><td>${val(row,'asal_layanan','layanan')}</td><td>${val(row,'dokter')}</td><td><span class="${cls}">${val(row,'status_pemeriksaan')}</span></td><td>${val(row,'icd10_dokter','icd10','icd_10')}</td><td title="${val(row,'diagnosa_dokter','diagnosa')}">${val(row,'diagnosa_dokter','diagnosa')}</td>`;
     tbody.appendChild(tr);
   });
 }
@@ -360,7 +356,30 @@ async function fetchAllFiltered23(f){
   return all;
 }
 function toExportRows(data){
-  return data.map((r,i)=>({ No:i+1, 'Tanggal Berobat':r.tanggal_berobat?.slice(0,10)||'', 'No. RM':r.no_rm||'', 'Nama Pasien':r.nama_pasien||'', 'Asal Layanan':r.asal_layanan||'', Dokter:r.dokter||'', 'Diagnosa (ICD-10)':r.icd10_dokter?`${r.icd10_dokter} - ${r.diagnosa_dokter||''}`:'', Status:r.status_pemeriksaan||'' }));
+  return data.map((r,i)=>({
+    'No': i+1,
+    'Tanggal Berobat': r.tanggal_berobat?.slice(0,10)||'',
+    'No Identitas': val(r,'no_identitas','no_ktp','nik')==='-'?'':val(r,'no_identitas','no_ktp','nik'),
+    'NO ID': val(r,'no_id','noId','id_pasien')==='-'?'':val(r,'no_id','noId','id_pasien'),
+    'No RM': r.no_rm||'',
+    'Nama Pasien': r.nama_pasien||'',
+    'No Register': val(r,'no_register','no_registrasi')==='-'?'':val(r,'no_register','no_registrasi'),
+    'Tanggal Lahir': val(r,'tanggal_lahir','tgl_lahir')==='-'?'':String(val(r,'tanggal_lahir','tgl_lahir')).slice(0,10),
+    'Jenis Kelamin': val(r,'jenis_kelamin','jk','gender')==='-'?'':val(r,'jenis_kelamin','jk','gender'),
+    'Alamat': val(r,'alamat')==='-'?'':val(r,'alamat'),
+    'Kewarganegaraan': val(r,'kewarganegaraan','warga_negara')==='-'?'':val(r,'kewarganegaraan','warga_negara'),
+    'Status Kunjungan': val(r,'status_kunjungan','kunjungan')==='-'?'':val(r,'status_kunjungan','kunjungan'),
+    'Kontraktor': val(r,'kontraktor')==='-'?'':val(r,'kontraktor'),
+    'Perusahaan': val(r,'perusahaan')==='-'?'':val(r,'perusahaan'),
+    'Singkatan Perusahaan': val(r,'singkatan_perusahaan','singkatan')==='-'?'':val(r,'singkatan_perusahaan','singkatan'),
+    'Departemen': val(r,'departemen')==='-'?'':val(r,'departemen'),
+    'Pekerjaan': val(r,'pekerjaan')==='-'?'':val(r,'pekerjaan'),
+    'Layanan': val(r,'asal_layanan','layanan')==='-'?'':val(r,'asal_layanan','layanan'),
+    'Dokter': r.dokter||'',
+    'Status Pemeriksaan': r.status_pemeriksaan||'',
+    'ICD 10': val(r,'icd10_dokter','icd10','icd_10')==='-'?'':val(r,'icd10_dokter','icd10','icd_10'),
+    'Diagnosa Dokter': val(r,'diagnosa_dokter','diagnosa')==='-'?'':val(r,'diagnosa_dokter','diagnosa')
+  }));
 }
 async function exportToExcel(){
   if(!totalRows23){ alert('Tidak ada data untuk di-export'); return; }
@@ -380,7 +399,7 @@ function exportToPDF(){
   const doc = new jsPDF('l','mm','a4');
   doc.setFontSize(14); doc.text('LAPORAN CLOSE PELAYANAN',14,15);
   doc.setFontSize(10); doc.text('Wedabay Medical Center (WMC) - Halaman '+currentPage23+' / '+totalPage23,14,22);
-  doc.autoTable({ html:'#tabelLaporan23', startY:30, theme:'grid', headStyles:{fillColor:[82,110,123]}, styles:{fontSize:8, cellPadding:2} });
+  doc.autoTable({ html:'#tabelLaporan23', startY:30, theme:'grid', headStyles:{fillColor:[82,110,123]}, styles:{fontSize:6, cellPadding:1} });
   doc.save('Laporan_Close_Pelayanan_Hal'+currentPage23+'.pdf');
 }
 </script>
