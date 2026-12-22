@@ -34,7 +34,7 @@
   .table-responsive { width: 100%; }
   .table { min-width: 900px; }
   .btn-primary-custom { background: var(--wmc-green); border: 1px solid var(--wmc-green); color: #fff; border-radius: 3px; }
-  .btn-primary-custom:hover, .btn-primary-custom:focus { background: #3e883e; border-color: #3e883e; color: #fff; }
+  .btn-primary-custom:hover { background: #3e883e; border-color: #3e883e; color: #fff; }
   .btn-light, .btn-secondary, .btn-outline-primary, .btn-outline-danger { border-radius: 3px; }
   .btn-light { border: 1px solid #d9dee3; color: #343a40; }
   .form-control, .form-select { min-height: 34px; border: 1px solid #cfd5da; border-radius: 3px; font-size: 13px; padding: 6px 9px; }
@@ -53,14 +53,34 @@
   .table-hover tbody tr:hover { background: #f8fafb; }
   .badge-active { background: #e5f3e5; color: #287a28; border: 1px solid #c9e5c9; font-weight: 600; }
   .badge-inactive { background: #edf0f2; color: #626b73; border: 1px solid #d9dee3; font-weight: 600; }
+  .badge-grup { background: #fff3cd; color: #664d03; border: 1px solid #ffe69c; font-weight: 600; font-size: 11px; padding: 3px 7px; }
   .badge-kategori { background: #e8f4f8; color: #0c5460; border: 1px solid #bee5eb; font-weight: 600; font-size: 11px; padding: 4px 8px; }
   code { color: #495057; font-size: 12px; }
   .text-danger { color: #b54747 !important; }
   
-  /* Style khusus untuk Optgroup di Select */
-  .form-select optgroup { font-weight: 700; color: #4a9e4a; background-color: #f8f9fa; }
-  .form-select option { font-weight: 400; color: #343a40; padding: 4px; }
-
+  /* Style untuk kategori manager */
+  .kategori-item {
+    padding: 8px 12px;
+    border: 1px solid #e5e8eb;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+  }
+  .kategori-item:hover { background: #f8fafb; border-color: var(--wmc-green); }
+  .grup-header {
+    background: #f8f9fa;
+    padding: 8px 12px;
+    font-weight: 700;
+    color: var(--wmc-green);
+    border-radius: 4px;
+    margin-top: 10px;
+    margin-bottom: 6px;
+    border-left: 3px solid var(--wmc-green);
+  }
+  
   @media (max-width: 768px) {
     .container { padding: 10px; }
     .card-custom { min-height: calc(100vh - 20px); }
@@ -73,14 +93,19 @@
 
 <div class="container py-4">
   <div class="card card-custom">
-    <div class="card-header-custom d-flex justify-content-between align-items-center">
+    <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
       <div>
         <h5><i class="bi bi-list-ul me-2"></i>Kelola Menu Aplikasi</h5>
         <small>Tambah, edit, atau nonaktifkan menu beserta kelompoknya</small>
       </div>
-      <button class="btn btn-light btn-sm fw-semibold" onclick="showForm()">
-        <i class="bi bi-plus-circle me-1"></i> Tambah Menu
-      </button>
+      <div class="d-flex gap-2">
+        <button class="btn btn-light btn-sm fw-semibold" onclick="openKategoriManager()">
+          <i class="bi bi-tags me-1"></i> Kelola Grup & Kategori
+        </button>
+        <button class="btn btn-light btn-sm fw-semibold" onclick="showForm()">
+          <i class="bi bi-plus-circle me-1"></i> Tambah Menu
+        </button>
+      </div>
     </div>
 
     <div class="card-body">
@@ -92,22 +117,39 @@
             <form id="formMenu">
               <input type="hidden" id="menuId">
               <div class="row g-3">
-                <div class="col-md-5">
+                <div class="col-md-4">
                   <label class="form-label fw-semibold">Nama Menu <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="nama_menu" placeholder="Contoh: Rekam Medis" required>
                 </div>
                 
-                <!-- PERUBAHAN: Menggunakan Select dengan Optgroup -->
-                <div class="col-md-4">
-                  <label class="form-label fw-semibold">Kategori / Kelompok <span class="text-danger">*</span></label>
-                  <select class="form-select" id="kategori" required>
-                    <!-- Opsi akan diisi otomatis oleh JavaScript -->
+                <!-- KOLOM 1: GRUP -->
+                <div class="col-md-3">
+                  <label class="form-label fw-semibold">
+                    Grup <span class="text-danger">*</span>
+                    <button type="button" class="btn btn-sm btn-link p-0 ms-1" onclick="quickAddGrup()" title="Tambah Grup Baru">
+                      <i class="bi bi-plus-circle-fill text-success"></i>
+                    </button>
+                  </label>
+                  <select class="form-select" id="grup" required onchange="onGrupChange()">
+                    <option value="">-- Pilih Grup --</option>
                   </select>
-                  <small class="text-muted">Pilih kelompok kategori yang tersedia</small>
                 </div>
 
+                <!-- KOLOM 2: KATEGORI -->
                 <div class="col-md-3">
-                  <label class="form-label fw-semibold">Icon (Bootstrap)</label>
+                  <label class="form-label fw-semibold">
+                    Kategori <span class="text-danger">*</span>
+                    <button type="button" class="btn btn-sm btn-link p-0 ms-1" onclick="quickAddKategori()" title="Tambah Kategori Baru">
+                      <i class="bi bi-plus-circle-fill text-success"></i>
+                    </button>
+                  </label>
+                  <select class="form-select" id="kategori" required disabled>
+                    <option value="">-- Pilih Grup dulu --</option>
+                  </select>
+                </div>
+
+                <div class="col-md-2">
+                  <label class="form-label fw-semibold">Icon</label>
                   <input type="text" class="form-control mb-1" id="icon" placeholder="bi-circle" value="bi-circle">
                   <div class="preview-box p-1 text-center d-flex align-items-center justify-content-center">
                     <i id="previewIcon" class="bi bi-circle preview-icon"></i>
@@ -149,6 +191,7 @@
               <th width="50">No</th>
               <th width="60">Icon</th>
               <th>Nama Menu</th>
+              <th width="120">Grup</th>
               <th width="130">Kategori</th>
               <th>URL File</th>
               <th width="70" class="text-center">Urutan</th>
@@ -157,9 +200,73 @@
             </tr>
           </thead>
           <tbody id="tableBody">
-            <tr><td colspan="8" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-success" role="status"></div> Memuat data...</td></tr>
+            <tr><td colspan="9" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-success" role="status"></div> Memuat data...</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KELOLA GRUP & KATEGORI -->
+<div class="modal fade" id="kategoriModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="background: var(--wmc-green); color: white;">
+        <h5 class="modal-title"><i class="bi bi-tags me-2"></i>Kelola Grup & Kategori</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab Navigasi -->
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabGrup" type="button">
+              <i class="bi bi-folder me-1"></i> Grup
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabKategori" type="button">
+              <i class="bi bi-tag me-1"></i> Kategori
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- TAB GRUP -->
+          <div class="tab-pane fade show active" id="tabGrup">
+            <div class="input-group mb-3">
+              <input type="text" class="form-control" id="newGrupInput" placeholder="Nama Grup Baru (contoh: 💰 Keuangan)">
+              <button class="btn btn-primary-custom" onclick="tambahGrup()">
+                <i class="bi bi-plus-lg me-1"></i> Tambah Grup
+              </button>
+            </div>
+            <div id="listGrup">
+              <div class="text-center text-muted py-3">Memuat...</div>
+            </div>
+          </div>
+
+          <!-- TAB KATEGORI -->
+          <div class="tab-pane fade" id="tabKategori">
+            <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <select class="form-select" id="filterGrupKategori">
+                  <option value="">Semua Grup</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <input type="text" class="form-control" id="newKategoriInput" placeholder="Nama Kategori Baru">
+              </div>
+              <div class="col-md-4">
+                <button class="btn btn-primary-custom w-100" onclick="tambahKategori()">
+                  <i class="bi bi-plus-lg me-1"></i> Tambah Kategori
+                </button>
+              </div>
+            </div>
+            <div id="listKategori">
+              <div class="text-center text-muted py-3">Memuat...</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -170,50 +277,371 @@
 <script src="koneksi.js"></script>
 
 <script>
-// ==========================================
-// KONFIGURASI KELOMPOK KATEGORI
-// Anda bisa menambah/mengubah grup dan kategori di sini dengan mudah!
-// ==========================================
-const konfigurasiKategori = {
-  "🏠 Umum": ["Dashboard", "Pengumuman", "Profil"],
-  "🏥 Klinis": ["Rekam Medis", "Farmasi", "Laboratorium", "Radiologi", "IGD"],
-  "📊 Manajemen": ["Laporan", "Keuangan", "SDM / Kepegawaian", "Inventaris"],
-  "⚙️ Sistem": ["Kelola Menu", "Kelola User", "Kelola Akses", "Pengaturan"]
-};
-
 const formMenu = document.getElementById('formMenu');
 const tableBody = document.getElementById('tableBody');
 const previewIcon = document.getElementById('previewIcon');
 const iconInput = document.getElementById('icon');
 const btnSimpan = document.getElementById('btnSimpan');
+const grupSelect = document.getElementById('grup');
 const kategoriSelect = document.getElementById('kategori');
 
-// Fungsi untuk mengisi dropdown kategori dengan Optgroup
-function isiDropdownKategori() {
-  kategoriSelect.innerHTML = '<option value="" disabled selected>-- Pilih Kategori --</option>';
+let allCategories = []; // Cache data kategori dari database
+
+// ==========================================
+// LOAD KATEGORI DARI DATABASE
+// ==========================================
+async function loadCategories() {
+  const { data, error } = await supabaseClient
+    .from('app_menu_categories')
+    .select('*')
+    .order('grup')
+    .order('urutan');
+
+  if (error) {
+    console.error("Error load categories:", error);
+    return;
+  }
+
+  allCategories = data || [];
+  refreshGrupDropdown();
+  renderKategoriManager();
+}
+
+// Isi dropdown Grup di form utama
+function refreshGrupDropdown() {
+  const currentGrup = grupSelect.value;
+  const uniqueGrups = [...new Set(allCategories.map(c => c.grup))].sort();
   
-  for (const [grup, kategoriList] of Object.entries(konfigurasiKategori)) {
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = grup;
-    
-    kategoriList.forEach(kat => {
-      const option = document.createElement('option');
-      option.value = kat;
-      option.textContent = kat;
-      optgroup.appendChild(option);
+  grupSelect.innerHTML = '<option value="">-- Pilih Grup --</option>';
+  uniqueGrups.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g;
+    opt.textContent = g;
+    grupSelect.appendChild(opt);
+  });
+
+  // Restore pilihan sebelumnya jika ada
+  if (currentGrup && uniqueGrups.includes(currentGrup)) {
+    grupSelect.value = currentGrup;
+    onGrupChange();
+  }
+
+  // Update filter di modal
+  const filterGrup = document.getElementById('filterGrupKategori');
+  if (filterGrup) {
+    filterGrup.innerHTML = '<option value="">Semua Grup</option>';
+    uniqueGrups.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g;
+      opt.textContent = g;
+      filterGrup.appendChild(opt);
     });
-    
-    kategoriSelect.appendChild(optgroup);
   }
 }
 
-// Preview icon secara realtime
+// Saat grup berubah, update dropdown kategori
+function onGrupChange() {
+  const selectedGrup = grupSelect.value;
+  kategoriSelect.innerHTML = '<option value="">-- Pilih Kategori --</option>';
+  
+  if (!selectedGrup) {
+    kategoriSelect.disabled = true;
+    return;
+  }
+
+  const kategoriInGrup = allCategories
+    .filter(c => c.grup === selectedGrup)
+    .sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+
+  kategoriInGrup.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.nama_kategori;
+    opt.textContent = c.nama_kategori;
+    kategoriSelect.appendChild(opt);
+  });
+
+  kategoriSelect.disabled = kategoriInGrup.length === 0;
+}
+
+// ==========================================
+// QUICK ADD (TAMBAH CEPAT DARI FORM UTAMA)
+// ==========================================
+async function quickAddGrup() {
+  const { value: namaGrup } = await Swal.fire({
+    title: 'Tambah Grup Baru',
+    input: 'text',
+    inputLabel: 'Nama Grup',
+    inputPlaceholder: 'Contoh: 💰 Keuangan',
+    showCancelButton: true,
+    confirmButtonText: 'Tambah',
+    confirmButtonColor: '#4a9e4a',
+    inputValidator: (value) => {
+      if (!value) return 'Nama grup wajib diisi!';
+    }
+  });
+
+  if (!namaGrup) return;
+
+  // Tambahkan kategori dummy agar grup muncul (dengan nama kategori = nama grup)
+  const { error } = await supabaseClient.from('app_menu_categories').insert({
+    grup: namaGrup.trim(),
+    nama_kategori: 'Default',
+    urutan: 0
+  });
+
+  if (error) {
+    if (error.code === '23505') {
+      // Grup sudah ada dengan kategori "Default", tidak apa-apa
+      Swal.fire('Info', 'Grup sudah ada.', 'info');
+    } else {
+      Swal.fire('Error', 'Gagal menambah grup: ' + error.message, 'error');
+      return;
+    }
+  } else {
+    Swal.fire({ icon: 'success', title: 'Berhasil!', text: 'Grup "' + namaGrup + '" ditambahkan.', timer: 1500, showConfirmButton: false });
+  }
+
+  await loadCategories();
+}
+
+async function quickAddKategori() {
+  const selectedGrup = grupSelect.value;
+  if (!selectedGrup) {
+    Swal.fire('Perhatian', 'Pilih Grup terlebih dahulu!', 'warning');
+    return;
+  }
+
+  const { value: namaKategori } = await Swal.fire({
+    title: 'Tambah Kategori Baru',
+    html: `<p class="small text-muted">Grup: <strong>${selectedGrup}</strong></p>`,
+    input: 'text',
+    inputLabel: 'Nama Kategori',
+    inputPlaceholder: 'Contoh: Laporan Harian',
+    showCancelButton: true,
+    confirmButtonText: 'Tambah',
+    confirmButtonColor: '#4a9e4a',
+    inputValidator: (value) => {
+      if (!value) return 'Nama kategori wajib diisi!';
+    }
+  });
+
+  if (!namaKategori) return;
+
+  const { error } = await supabaseClient.from('app_menu_categories').insert({
+    grup: selectedGrup,
+    nama_kategori: namaKategori.trim(),
+    urutan: 0
+  });
+
+  if (error) {
+    if (error.code === '23505') {
+      Swal.fire('Info', 'Kategori ini sudah ada di grup tersebut.', 'info');
+    } else {
+      Swal.fire('Error', 'Gagal menambah kategori: ' + error.message, 'error');
+      return;
+    }
+  } else {
+    Swal.fire({ icon: 'success', title: 'Berhasil!', text: 'Kategori "' + namaKategori + '" ditambahkan.', timer: 1500, showConfirmButton: false });
+  }
+
+  await loadCategories();
+  // Otomatis pilih kategori yang baru ditambahkan
+  setTimeout(() => {
+    kategoriSelect.value = namaKategori.trim();
+  }, 100);
+}
+
+// ==========================================
+// MODAL KELOLA KATEGORI
+// ==========================================
+function openKategoriManager() {
+  loadCategories();
+  new bootstrap.Modal(document.getElementById('kategoriModal')).show();
+}
+
+async function renderKategoriManager() {
+  // Render List Grup
+  const uniqueGrups = [...new Set(allCategories.map(c => c.grup))].sort();
+  const listGrup = document.getElementById('listGrup');
+  
+  if (uniqueGrups.length === 0) {
+    listGrup.innerHTML = '<div class="text-center text-muted py-3">Belum ada grup.</div>';
+  } else {
+    listGrup.innerHTML = uniqueGrups.map(g => {
+      const count = allCategories.filter(c => c.grup === g).length;
+      return `
+        <div class="kategori-item">
+          <div>
+            <strong>${g}</strong>
+            <small class="text-muted ms-2">(${count} kategori)</small>
+          </div>
+          <button class="btn btn-sm btn-outline-danger" onclick="hapusGrup('${g.replace(/'/g, "\\'")}')">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Render List Kategori
+  renderListKategori();
+}
+
+function renderListKategori() {
+  const filterGrup = document.getElementById('filterGrupKategori').value;
+  const listKategori = document.getElementById('listKategori');
+  
+  let filtered = allCategories;
+  if (filterGrup) {
+    filtered = allCategories.filter(c => c.grup === filterGrup);
+  }
+
+  // Group by grup
+  const grouped = {};
+  filtered.forEach(c => {
+    if (!grouped[c.grup]) grouped[c.grup] = [];
+    grouped[c.grup].push(c);
+  });
+
+  if (Object.keys(grouped).length === 0) {
+    listKategori.innerHTML = '<div class="text-center text-muted py-3">Belum ada kategori.</div>';
+    return;
+  }
+
+  let html = '';
+  for (const [grup, items] of Object.entries(grouped)) {
+    html += `<div class="grup-header">${grup}</div>`;
+    items.forEach(c => {
+      html += `
+        <div class="kategori-item">
+          <div>
+            <i class="bi bi-tag text-success me-1"></i>
+            <strong>${c.nama_kategori}</strong>
+            <small class="text-muted ms-2">(urutan: ${c.urutan || 0})</small>
+          </div>
+          <button class="btn btn-sm btn-outline-danger" onclick="hapusKategori('${c.id}')">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      `;
+    });
+  }
+  listKategori.innerHTML = html;
+}
+
+document.getElementById('filterGrupKategori').addEventListener('change', renderListKategori);
+
+async function tambahGrup() {
+  const input = document.getElementById('newGrupInput');
+  const namaGrup = input.value.trim();
+  if (!namaGrup) {
+    Swal.fire('Perhatian', 'Nama grup wajib diisi!', 'warning');
+    return;
+  }
+
+  const { error } = await supabaseClient.from('app_menu_categories').insert({
+    grup: namaGrup,
+    nama_kategori: 'Default',
+    urutan: 0
+  });
+
+  if (error) {
+    if (error.code === '23505') {
+      Swal.fire('Info', 'Grup sudah ada.', 'info');
+    } else {
+      Swal.fire('Error', 'Gagal: ' + error.message, 'error');
+      return;
+    }
+  } else {
+    input.value = '';
+    Swal.fire({ icon: 'success', title: 'Berhasil!', timer: 1200, showConfirmButton: false });
+  }
+  await loadCategories();
+}
+
+async function tambahKategori() {
+  const filterGrup = document.getElementById('filterGrupKategori').value;
+  const namaKategori = document.getElementById('newKategoriInput').value.trim();
+
+  if (!filterGrup) {
+    Swal.fire('Perhatian', 'Pilih grup terlebih dahulu di dropdown filter!', 'warning');
+    return;
+  }
+  if (!namaKategori) {
+    Swal.fire('Perhatian', 'Nama kategori wajib diisi!', 'warning');
+    return;
+  }
+
+  const { error } = await supabaseClient.from('app_menu_categories').insert({
+    grup: filterGrup,
+    nama_kategori: namaKategori,
+    urutan: 0
+  });
+
+  if (error) {
+    if (error.code === '23505') {
+      Swal.fire('Info', 'Kategori sudah ada di grup tersebut.', 'info');
+    } else {
+      Swal.fire('Error', 'Gagal: ' + error.message, 'error');
+      return;
+    }
+  } else {
+    document.getElementById('newKategoriInput').value = '';
+    Swal.fire({ icon: 'success', title: 'Berhasil!', timer: 1200, showConfirmButton: false });
+  }
+  await loadCategories();
+}
+
+async function hapusGrup(namaGrup) {
+  const count = allCategories.filter(c => c.grup === namaGrup).length;
+  const result = await Swal.fire({
+    title: 'Hapus Grup?',
+    html: `Grup "<strong>${namaGrup}</strong>" memiliki <strong>${count} kategori</strong>.<br><small class="text-danger">Semua kategori di dalam grup ini juga akan dihapus!</small>`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#b54747',
+    confirmButtonText: 'Ya, Hapus Semua'
+  });
+
+  if (!result.isConfirmed) return;
+
+  const { error } = await supabaseClient.from('app_menu_categories').delete().eq('grup', namaGrup);
+  if (error) {
+    Swal.fire('Error', 'Gagal: ' + error.message, 'error');
+    return;
+  }
+  Swal.fire({ icon: 'success', title: 'Terhapus!', timer: 1200, showConfirmButton: false });
+  await loadCategories();
+}
+
+async function hapusKategori(id) {
+  const result = await Swal.fire({
+    title: 'Hapus Kategori?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#b54747',
+    confirmButtonText: 'Ya, Hapus'
+  });
+
+  if (!result.isConfirmed) return;
+
+  const { error } = await supabaseClient.from('app_menu_categories').delete().eq('id', id);
+  if (error) {
+    Swal.fire('Error', 'Gagal: ' + error.message, 'error');
+    return;
+  }
+  Swal.fire({ icon: 'success', title: 'Terhapus!', timer: 1200, showConfirmButton: false });
+  await loadCategories();
+}
+
+// ==========================================
+// FORM MENU UTAMA
+// ==========================================
 iconInput.addEventListener('input', function() {
   const iconVal = this.value.trim() || 'bi-circle';
   previewIcon.className = 'bi ' + iconVal + ' preview-icon';
 });
 
-// Load data menu dari database
 async function loadMenus() {
   const { data, error } = await supabaseClient
     .from('app_menus')
@@ -221,12 +649,12 @@ async function loadMenus() {
     .order('urutan', { ascending: true });
 
   if (error) {
-    tableBody.innerHTML = `<tr><td colspan="8" class="text-center text-danger py-4">Error: ${error.message}</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="9" class="text-center text-danger py-4">Error: ${error.message}</td></tr>`;
     return;
   }
 
   if (!data || data.length === 0) {
-    tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada menu. Klik "Tambah Menu" untuk memulai.</td></tr>';
+    tableBody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Belum ada menu. Klik "Tambah Menu" untuk memulai.</td></tr>';
     return;
   }
 
@@ -235,7 +663,8 @@ async function loadMenus() {
       <td class="text-center">${i + 1}</td>
       <td class="text-center"><i class="bi ${m.icon}" style="font-size: 22px; color: #4a9e4a;"></i></td>
       <td><strong>${m.nama_menu}</strong></td>
-      <td><span class="badge badge-kategori">${m.kategori || 'Umum'}</span></td>
+      <td><span class="badge badge-grup">${m.grup || '-'}</span></td>
+      <td><span class="badge badge-kategori">${m.kategori || '-'}</span></td>
       <td><code class="bg-light px-2 py-1 rounded">${m.url}</code></td>
       <td class="text-center">${m.urutan}</td>
       <td class="text-center">
@@ -263,10 +692,8 @@ function showForm() {
   document.getElementById('is_active').checked = true;
   document.getElementById('icon').value = 'bi-circle';
   previewIcon.className = 'bi bi-circle preview-icon';
-  
-  // Reset dropdown ke pilihan pertama
-  kategoriSelect.selectedIndex = 0;
-  
+  kategoriSelect.disabled = true;
+  kategoriSelect.innerHTML = '<option value="">-- Pilih Grup dulu --</option>';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -290,22 +717,18 @@ async function editMenu(id) {
   document.getElementById('formTitle').textContent = 'Edit Menu';
   document.getElementById('menuId').value = data.id;
   document.getElementById('nama_menu').value = data.nama_menu;
-  
-  // Set nilai kategori. Jika kategori tidak ada di daftar, tetap masukkan nilainya
-  const kategoriExists = Array.from(kategoriSelect.options).some(opt => opt.value === data.kategori);
-  if (!kategoriExists && data.kategori) {
-    const newOption = document.createElement('option');
-    newOption.value = data.kategori;
-    newOption.textContent = data.kategori + ' (Custom)';
-    kategoriSelect.appendChild(newOption);
-  }
-  kategoriSelect.value = data.kategori || 'Dashboard';
-  
   document.getElementById('icon').value = data.icon;
   document.getElementById('url').value = data.url;
   document.getElementById('urutan').value = data.urutan;
   document.getElementById('is_active').checked = data.is_active;
   previewIcon.className = 'bi ' + data.icon + ' preview-icon';
+
+  // Set grup dan kategori
+  grupSelect.value = data.grup || '';
+  onGrupChange();
+  setTimeout(() => {
+    kategoriSelect.value = data.kategori || '';
+  }, 50);
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -316,6 +739,7 @@ formMenu.addEventListener('submit', async function(e) {
   const id = document.getElementById('menuId').value;
   const menuData = {
     nama_menu: document.getElementById('nama_menu').value.trim(),
+    grup: document.getElementById('grup').value.trim(),
     kategori: document.getElementById('kategori').value.trim(),
     icon: document.getElementById('icon').value.trim() || 'bi-circle',
     url: document.getElementById('url').value.trim(),
@@ -353,9 +777,7 @@ async function deleteMenu(id, nama) {
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#4a9e4a',
-    cancelButtonColor: '#6c757d',
-    confirmButtonText: 'Ya, Hapus',
-    cancelButtonText: 'Batal'
+    confirmButtonText: 'Ya, Hapus'
   });
 
   if (!result.isConfirmed) return;
@@ -369,9 +791,13 @@ async function deleteMenu(id, nama) {
   loadMenus();
 }
 
-// Inisialisasi saat halaman dimuat
-isiDropdownKategori();
-loadMenus();
+// ==========================================
+// INIT
+// ==========================================
+(async function() {
+  await loadCategories();
+  loadMenus();
+})();
 </script>
 </body>
 </html>
