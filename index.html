@@ -10,7 +10,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <script>
-  // Cek sesi login, jika belum login tendang ke login.html
   if(localStorage.getItem('sudah_login') !== 'ya'){
     window.location.href = 'login.html';
   }
@@ -34,7 +33,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
 .sidebar-menu::-webkit-scrollbar {width: 4px;}
 .sidebar-menu::-webkit-scrollbar-thumb {background: rgba(255,255,255,0.2); border-radius: 4px;}
 
-/* ===== STYLE BARU: MENU KELOMPOK (ACCORDION) ===== */
+/* ===== STYLE MENU KELOMPOK (ACCORDION) ===== */
 .menu-group { margin-bottom: 6px; }
 .menu-group-title {
   width: 100%;
@@ -55,34 +54,23 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
   border: 0;
   transition: all 0.2s;
 }
-.menu-group-title:hover {
-  color: #fff;
-  background: rgba(255,255,255,0.12);
-}
-.menu-group-title .chevron {
-  font-size: 10px;
-  transition: transform 0.3s ease;
-}
-.menu-group-title.expanded .chevron {
-  transform: rotate(180deg);
-}
+.menu-group-title:hover { color: #fff; background: rgba(255,255,255,0.12); }
+.menu-group-title .chevron { font-size: 10px; transition: transform 0.3s ease; }
+.menu-group-title.expanded .chevron { transform: rotate(180deg); }
 .menu-group-items {
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.3s ease, opacity 0.3s ease;
   opacity: 0;
 }
-.menu-group-items.expanded {
-  max-height: 600px; /* Cukup besar untuk menampung banyak item */
-  opacity: 1;
-}
+.menu-group-items.expanded { max-height: 600px; opacity: 1; }
+
 .menu-group-items .menu-link {
   font-size: 12px;
-  padding-left: 38px; /* Indentasi untuk child item */
+  padding-left: 38px;
   position: relative;
   min-height: 34px;
 }
-/* Titik indikator untuk child items */
 .menu-group-items .menu-link::before {
   content: '';
   position: absolute;
@@ -99,16 +87,11 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
   background: rgba(255,255,255,0.15);
   font-weight: 700;
   border-left: 3px solid rgba(255,255,255,0.8);
-  padding-left: 35px; /* Disesuaikan karena ada border kiri */
+  padding-left: 35px;
   color: #fff;
 }
-.menu-group-items .menu-link.active::before {
-  background: #fff;
-  width: 6px;
-  height: 6px;
-}
+.menu-group-items .menu-link.active::before { background: #fff; width: 6px; height: 6px; }
 
-/* Style lama yang dipertahankan */
 .menu-link {
   width: 100%;
   min-height: 38px;
@@ -206,7 +189,6 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
         <div class="topbar-breadcrumb" id="breadcrumbTitle">Dashboard</div>
       </div>
 
-      <!-- DROPDOWN PROFIL -->
       <div class="dropdown profile-dropdown">
         <button class="btn profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
           <span class="profile-avatar" id="avatarTop">A</span>
@@ -256,7 +238,6 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
 const namaUser = localStorage.getItem('nama_login') || 'Pengguna';
 const roleUser = localStorage.getItem('role_login') || 'user';
 const idUser = localStorage.getItem('id_login') || '-';
-
 const inisialNama = namaUser.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 
 document.getElementById('namaUserSidebar').textContent = namaUser;
@@ -267,65 +248,38 @@ document.getElementById('roleProfilDrop').textContent = roleUser.replace('_', ' 
 document.getElementById('avatarTop').textContent = inisialNama;
 document.getElementById('avatarDrop').textContent = inisialNama;
 
-// ==========================================
-// 1.5. LOAD FOTO PROFIL DINAMIS
-// ==========================================
 async function updateProfileAvatar() {
   try {
-    const { data, error } = await supabaseClient
-      .from('profiles')
-      .select('foto_url')
-      .eq('id', idUser)
-      .single();
-    
+    const { data, error } = await supabaseClient.from('profiles').select('foto_url').eq('id', idUser).single();
     if (data && data.foto_url) {
       const imgHTML = `<img src="${data.foto_url}" alt="Foto Profil">`;
       document.getElementById('avatarTop').innerHTML = imgHTML;
       document.getElementById('avatarDrop').innerHTML = imgHTML;
     }
-  } catch (err) {
-    console.log("Info: Foto profil belum diupload atau gagal dimuat.");
-  }
+  } catch (err) { console.log("Info: Foto profil belum diupload."); }
 }
 
 // ==========================================
-// 2. LOAD MENU DINAMIS BERKELOMPOK
+// 2. LOAD MENU DINAMIS DENGAN STATE PERSISTENCE
 // ==========================================
 async function loadDynamicMenu() {
   const container = document.getElementById('dynamicMenuContainer');
   
   try {
     let menus = [];
-
     if (roleUser === 'super_admin') {
-      const { data, error } = await supabaseClient
-        .from('app_menus')
-        .select('id, nama_menu, icon, url, kategori, urutan')
-        .eq('is_active', true)
-        .order('urutan', { ascending: true });
+      const { data, error } = await supabaseClient.from('app_menus').select('id, nama_menu, icon, url, kategori, urutan').eq('is_active', true).order('urutan', { ascending: true });
       if (error) throw error;
       menus = data || [];
     } else {
-      const { data: accesses, error: accessError } = await supabaseClient
-        .from('user_menu_access')
-        .select('menu_id')
-        .eq('user_id', idUser);
-
+      const { data: accesses, error: accessError } = await supabaseClient.from('user_menu_access').select('menu_id').eq('user_id', idUser);
       if (accessError) throw accessError;
       const allowedMenuIds = (accesses || []).map(a => a.menu_id);
-
       if (allowedMenuIds.length === 0) {
         container.innerHTML = '<div class="text-white-50 text-center py-3" style="font-size: 11px;">Tidak ada menu yang diizinkan.</div>';
         return;
       }
-
-      const { data, error } = await supabaseClient
-        .from('app_menus')
-        .select('id, nama_menu, icon, url, kategori, urutan')
-        .in('id', allowedMenuIds)
-        .eq('is_active', true)
-        .order('urutan', { ascending: true });
-      
+      const { data, error } = await supabaseClient.from('app_menus').select('id, nama_menu, icon, url, kategori, urutan').in('id', allowedMenuIds).eq('is_active', true).order('urutan', { ascending: true });
       if (error) throw error;
       menus = data || [];
     }
@@ -335,20 +289,35 @@ async function loadDynamicMenu() {
       return;
     }
 
-    // Kelompokkan menu berdasarkan kategori
-    const groupedMenus = {};
+    // Pisahkan Dashboard agar selalu di paling atas
+    let dashboardMenu = null;
+    let otherMenus = [];
     menus.forEach(m => {
+      if (m.nama_menu.toLowerCase().trim() === 'dashboard' || m.nama_menu.toLowerCase().includes('dashboard')) {
+        dashboardMenu = m;
+      } else {
+        otherMenus.push(m);
+      }
+    });
+
+    let html = '';
+    
+    // 1. Render Dashboard di paling atas
+    if (dashboardMenu) {
+      html += `<a href="#" class="menu-link iframe-link" data-title="${dashboardMenu.nama_menu}" data-url="${dashboardMenu.url}">
+                <span class="menu-icon"><i class="bi ${dashboardMenu.icon || 'bi-speedometer2'}"></i></span>
+                <span>${dashboardMenu.nama_menu}</span>
+              </a>`;
+    }
+
+    // 2. Kelompokkan sisa menu
+    const groupedMenus = {};
+    otherMenus.forEach(m => {
       const kat = m.kategori || 'Lainnya';
       if (!groupedMenus[kat]) groupedMenus[kat] = [];
       groupedMenus[kat].push(m);
     });
 
-    let html = '';
-    let firstMenuUrl = '';
-    let firstMenuTitle = '';
-    let isFirst = true;
-
-    // Render HTML berdasar kelompok
     for (const [kat, items] of Object.entries(groupedMenus)) {
       html += `
         <div class="menu-group">
@@ -360,19 +329,7 @@ async function loadDynamicMenu() {
             <i class="bi bi-chevron-down chevron"></i>
           </button>
           <div class="menu-group-items">
-            ${items.map(m => {
-              const activeClass = isFirst ? 'active' : '';
-              if (isFirst) {
-                firstMenuUrl = m.url;
-                firstMenuTitle = m.nama_menu;
-                isFirst = false;
-              }
-              return `
-                <a href="#" class="menu-link iframe-link ${activeClass}" data-title="${m.nama_menu}" data-url="${m.url}">
-                  <span>${m.nama_menu}</span>
-                </a>
-              `;
-            }).join('')}
+            ${items.map(m => `<a href="#" class="menu-link iframe-link" data-title="${m.nama_menu}" data-url="${m.url}"><span>${m.nama_menu}</span></a>`).join('')}
           </div>
         </div>
       `;
@@ -380,20 +337,75 @@ async function loadDynamicMenu() {
 
     container.innerHTML = html;
 
-    // Set menu pertama sebagai default dan buka kelompoknya
-    if (firstMenuUrl) {
-      document.getElementById('pageTitle').textContent = firstMenuTitle;
-      document.getElementById('breadcrumbTitle').textContent = firstMenuTitle;
-      document.getElementById('contentFrame').src = firstMenuUrl;
-      
-      const firstLink = container.querySelector('.iframe-link.active');
-      if (firstLink) {
-        const parentGroup = firstLink.closest('.menu-group');
+    // ==========================================
+    // 3. RESTORE STATE (MENGEMBALIKAN KONDISI SEBELUM REFRESH)
+    // ==========================================
+    const savedUrl = localStorage.getItem('wmc_active_menu_url');
+    const savedTitle = localStorage.getItem('wmc_active_menu_title');
+    const savedGroup = localStorage.getItem('wmc_open_menu_group');
+    const savedScroll = localStorage.getItem('wmc_sidebar_scroll');
+
+    let targetUrl = savedUrl;
+    let targetTitle = savedTitle;
+
+    // Hapus semua active dulu
+    document.querySelectorAll('.iframe-link').forEach(l => l.classList.remove('active'));
+
+    if (savedUrl) {
+      // Cari link yang sesuai dengan URL yang tersimpan
+      const activeLink = document.querySelector(`.iframe-link[data-url="${savedUrl}"]`);
+      if (activeLink) {
+        activeLink.classList.add('active');
+        
+        // Buka kelompok (accordion) tempat link ini berada
+        const parentGroup = activeLink.closest('.menu-group');
         if (parentGroup) {
           parentGroup.querySelector('.menu-group-title').classList.add('expanded');
           parentGroup.querySelector('.menu-group-items').classList.add('expanded');
         }
+      } else {
+        // Fallback jika URL lama sudah tidak valid (misal: hak akses dicabut)
+        const firstLink = document.querySelector('.iframe-link');
+        if (firstLink) {
+          firstLink.classList.add('active');
+          targetUrl = firstLink.getAttribute('data-url');
+          targetTitle = firstLink.getAttribute('data-title');
+          
+          const firstGroup = firstLink.closest('.menu-group');
+          if (firstGroup) {
+            firstGroup.querySelector('.menu-group-title').classList.add('expanded');
+            firstGroup.querySelector('.menu-group-items').classList.add('expanded');
+          }
+        }
       }
+    } else {
+      // Pertama kali load (belum ada data di localStorage)
+      const firstLink = document.querySelector('.iframe-link');
+      if (firstLink) {
+        firstLink.classList.add('active');
+        targetUrl = firstLink.getAttribute('data-url');
+        targetTitle = firstLink.getAttribute('data-title');
+        
+        const firstGroup = firstLink.closest('.menu-group');
+        if (firstGroup) {
+          firstGroup.querySelector('.menu-group-title').classList.add('expanded');
+          firstGroup.querySelector('.menu-group-items').classList.add('expanded');
+        }
+      }
+    }
+
+    // Terapkan ke Topbar dan Iframe
+    if (targetUrl) {
+      document.getElementById('pageTitle').textContent = targetTitle || 'Dashboard';
+      document.getElementById('breadcrumbTitle').textContent = targetTitle || 'Dashboard';
+      document.getElementById('contentFrame').src = targetUrl;
+    }
+
+    // Kembalikan posisi scroll sidebar agar tidak lompat ke atas
+    if (savedScroll) {
+      setTimeout(() => {
+        document.getElementById('sidebarMenu').scrollTop = parseInt(savedScroll, 10);
+      }, 100);
     }
 
     attachMenuListeners();
@@ -404,15 +416,23 @@ async function loadDynamicMenu() {
   }
 }
 
-// Fungsi untuk membuka/menutup kelompok menu
+// Fungsi toggle kelompok + SIMPAN STATE
 function toggleMenuGroup(btn) {
   btn.classList.toggle('expanded');
   const items = btn.nextElementSibling;
   items.classList.toggle('expanded');
+
+  // Simpan ke localStorage apakah kelompok ini terbuka atau tidak
+  if (btn.classList.contains('expanded')) {
+    const groupTitle = btn.querySelector('span:last-child').textContent.trim();
+    localStorage.setItem('wmc_open_menu_group', groupTitle);
+  } else {
+    localStorage.removeItem('wmc_open_menu_group');
+  }
 }
 
 // ==========================================
-// 3. NAVIGASI IFRAME & LOADING
+// 4. NAVIGASI IFRAME & SIMPAN STATE SAAT KLIK
 // ==========================================
 const contentFrame = document.getElementById('contentFrame');
 const loadingOverlay = document.getElementById('loadingOverlay');
@@ -427,12 +447,29 @@ function attachMenuListeners() {
   document.querySelectorAll('.iframe-link').forEach(link => {
     link.addEventListener('click', function(e) {
       e.preventDefault();
+      
+      // Hapus active dari semua, tambahkan ke yang diklik
       document.querySelectorAll('.iframe-link').forEach(l => l.classList.remove('active'));
       this.classList.add('active');
       
       const url = this.getAttribute('data-url');
       const title = this.getAttribute('data-title');
       
+      // === SIMPAN STATE KE LOCALSTORAGE ===
+      localStorage.setItem('wmc_active_menu_url', url);
+      localStorage.setItem('wmc_active_menu_title', title);
+      
+      // Simpan juga kelompok mana yang terbuka
+      const parentGroup = this.closest('.menu-group');
+      if (parentGroup) {
+        const groupTitle = parentGroup.querySelector('.menu-group-title span:last-child').textContent.trim();
+        localStorage.setItem('wmc_open_menu_group', groupTitle);
+      } else {
+        // Jika ini menu level atas (seperti Dashboard), hapus state kelompok
+        localStorage.removeItem('wmc_open_menu_group');
+      }
+      // ======================================
+
       pageTitle.textContent = title;
       breadcrumbTitle.textContent = title;
       
@@ -446,8 +483,16 @@ function attachMenuListeners() {
   });
 }
 
+// Simpan posisi scroll sidebar sebelum halaman ditutup/refresh
+window.addEventListener('beforeunload', () => {
+  const sidebar = document.getElementById('sidebarMenu');
+  if (sidebar) {
+    localStorage.setItem('wmc_sidebar_scroll', sidebar.scrollTop);
+  }
+});
+
 // ==========================================
-// 4. MOBILE SIDEBAR TOGGLE
+// 5. MOBILE SIDEBAR TOGGLE
 // ==========================================
 const sidebar = document.getElementById('sidebar');
 const sidebarOverlay = document.getElementById('sidebarOverlay');
@@ -467,7 +512,7 @@ mobileToggle.addEventListener('click', () => toggleSidebar(true));
 sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
 
 // ==========================================
-// 5. FUNGSI LOGOUT
+// 6. FUNGSI LOGOUT (Hapus state saat logout)
 // ==========================================
 function logout() {
   if(confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
@@ -475,12 +520,19 @@ function logout() {
     localStorage.removeItem('nama_login');
     localStorage.removeItem('role_login');
     localStorage.removeItem('id_login');
+    
+    // Hapus state menu saat logout agar bersih untuk user berikutnya
+    localStorage.removeItem('wmc_active_menu_url');
+    localStorage.removeItem('wmc_active_menu_title');
+    localStorage.removeItem('wmc_open_menu_group');
+    localStorage.removeItem('wmc_sidebar_scroll');
+    
     window.location.href = 'login.html';
   }
 }
 
 // ==========================================
-// 6. START APLIKASI
+// 7. START APLIKASI
 // ==========================================
 loadDynamicMenu();
 updateProfileAvatar();
