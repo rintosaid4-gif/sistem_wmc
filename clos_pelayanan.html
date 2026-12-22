@@ -63,12 +63,15 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 .badge-close { background:#d1e7dd; color:#0f5132; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; white-space:nowrap; }
 .badge-open { background:#fff3cd; color:#664d03; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; white-space:nowrap; }
 .pagination { display:flex; justify-content:space-between; align-items:center; margin-top:15px; flex-wrap:wrap; gap:10px; }
+.table-top-bar { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-bottom:10px; }
+.table-top-bar label { font-size:12px; color:#555; font-weight:600; }
 @media(max-width:768px) {
   .header { height:65px; font-size:16px; } .container { padding:10px; } .panel { padding:12px; }
   .form-row { display:block; } .form-row label { display:block; margin-bottom:8px; }
   .select2-container { max-width:100%; } .filter-grid,.filter-grid-2 { grid-template-columns:1fr; }
   .stats-container { grid-template-columns:1fr; } .export-buttons { flex-direction:column; align-items:stretch; } .btn-export { justify-content:center; }
   .pagination { flex-direction:column; align-items:stretch; }
+  .table-top-bar { justify-content:flex-start; flex-wrap:wrap; }
 }
 </style>
 </head>
@@ -100,10 +103,28 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 let filteredData23 = [];
 let isLoading23 = false;
 let currentPage23 = 1;
-let perPage23 = 10;
+let perPage23 = 100;
 let totalRows23 = 0;
 let totalPage23 = 1;
 let lastFilter23 = {};
+
+// ===== TANGGAL OTOMATIS - TANGGAL LOKAL, BUKAN UTC =====
+function formatTanggalLokal(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+// Default = HARI INI s/d HARI INI, otomatis ikut tanggal buka halaman
+function getDefaultTanggal(){
+  const today = formatTanggalLokal(new Date());
+  return { first: today, last: today };
+}
+function getBulanIniTanggal(){
+  const now = new Date();
+  const first = formatTanggalLokal(new Date(now.getFullYear(), now.getMonth(), 1));
+  return { first, last: formatTanggalLokal(now) };
+}
 
 $(document).ready(function(){
   $('#pilihLaporan').select2({ placeholder:'- PILIH LAPORAN -', width:'100%', minimumResultsForSearch:0,
@@ -120,9 +141,7 @@ function pilihLaporan(kode){
   window.history.pushState({}, '', url.toString());
   if(!kode){ area.innerHTML=''; return; }
   if(kode==='23'){
-    const today = new Date();
-    const first = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0,10);
-    const last = today.toISOString().slice(0,10);
+    const { first, last } = getDefaultTanggal();
     area.innerHTML = `
       <div class="panel">
         <h4 style="margin-top:0;color:#526e7b;border-bottom:2px solid #eee;padding-bottom:10px;margin-bottom:20px;">23. LAPORAN CLOSE PELAYANAN</h4>
@@ -138,6 +157,9 @@ function pilihLaporan(kode){
           </div>
           <div class="filter-actions" style="margin-top:12px">
             <button class="btn-primary-custom" onclick="loadLaporan23(true)">🔍 Cari Data</button>
+            <button class="btn-reset" onclick="setTanggalCepat23('hari')">Hari Ini</button>
+            <button class="btn-reset" onclick="setTanggalCepat23('bulan')">Bulan Ini</button>
+            <button class="btn-reset" onclick="setTanggalCepat23('semua')">Semua Tanggal</button>
             <button class="btn-reset" onclick="resetFilter23()">Reset</button>
             <span id="filterInfo" style="align-self:center;color:#666;font-size:12px"></span>
           </div>
@@ -155,16 +177,17 @@ function pilihLaporan(kode){
         </div>
         <div id="loading23" class="loading-spinner" style="display:none"><p>Memuat data dari Supabase...</p></div>
         <div id="tableContainer23" class="table-responsive" style="display:none">
+          <!-- DATA PER HALAMAN DI ATAS TABEL, SUDUT KANAN -->
+          <div class="table-top-bar">
+            <label>Data Per Halaman</label>
+            <select id="perPage23" class="form-control" style="width:80px" onchange="changePerPage23()"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100" selected>100</option></select>
+            <span id="infoPage23" style="color:#666"></span>
+          </div>
           <table class="data-table" id="tabelLaporan23">
             <thead><tr><th>No</th><th>Tanggal Berobat</th><th>No. RM</th><th>Nama Pasien</th><th>Asal Layanan</th><th>Dokter</th><th>Diagnosa (ICD-10)</th><th>Status</th></tr></thead>
             <tbody id="tbodyLaporan23"></tbody>
           </table>
-          <div class="pagination">
-            <div style="display:flex;gap:8px;align-items:center">
-              <label>Data Per Halaman</label>
-              <select id="perPage23" class="form-control" style="width:80px" onchange="changePerPage23()"><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
-              <span id="infoPage23" style="color:#666"></span>
-            </div>
+          <div class="pagination" style="justify-content:flex-end;">
             <div style="display:flex;gap:6px;align-items:center">
               <button class="btn-reset" onclick="gotoPage23(1)">⏮ Awal</button>
               <button class="btn-reset" id="btnPrev23" onclick="gotoPage23(currentPage23-1)">◀ Prev</button>
@@ -178,6 +201,11 @@ function pilihLaporan(kode){
         <p id="error23" style="color:red;padding:10px 0;display:none"></p>
       </div>`;
     document.getElementById('filterCari').addEventListener('keydown', e=>{ if(e.key==='Enter') loadLaporan23(true); });
+    // Auto-cari saat tanggal / status / asal berubah, tanpa klik Cari
+    document.getElementById('filterTglMulai').addEventListener('change', ()=> loadLaporan23(true));
+    document.getElementById('filterTglSelesai').addEventListener('change', ()=> loadLaporan23(true));
+    document.getElementById('filterStatus').addEventListener('change', ()=> loadLaporan23(true));
+    document.getElementById('filterAsal').addEventListener('change', ()=> loadLaporan23(true));
     loadAsalLayanan();
     loadLaporan23(true);
   } else {
@@ -218,10 +246,26 @@ function applyFilterToQuery(q, f, withStatus=true){
   if(f.cari){ const s=f.cari.replace(/[%_,]/g,''); q = q.or(`nama_pasien.ilike.%${s}%,no_rm.ilike.%${s}%,dokter.ilike.%${s}%`); }
   return q;
 }
+function setTanggalCepat23(mode){
+  if(mode==='hari'){
+    const { first, last } = getDefaultTanggal();
+    document.getElementById('filterTglMulai').value = first;
+    document.getElementById('filterTglSelesai').value = last;
+  } else if(mode==='bulan'){
+    const { first, last } = getBulanIniTanggal();
+    document.getElementById('filterTglMulai').value = first;
+    document.getElementById('filterTglSelesai').value = last;
+  } else {
+    document.getElementById('filterTglMulai').value = '';
+    document.getElementById('filterTglSelesai').value = '';
+  }
+  loadLaporan23(true);
+}
 function resetFilter23(){
-  const today = new Date();
-  document.getElementById('filterTglMulai').value = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0,10);
-  document.getElementById('filterTglSelesai').value = today.toISOString().slice(0,10);
+  // Reset = balik ke HARI INI otomatis
+  const { first, last } = getDefaultTanggal();
+  document.getElementById('filterTglMulai').value = first;
+  document.getElementById('filterTglSelesai').value = last;
   document.getElementById('filterStatus').value = '';
   document.getElementById('filterCari').value = '';
   document.getElementById('filterAsal').value = '';
@@ -241,7 +285,6 @@ async function loadLaporan23(resetPage=false){
   document.getElementById('tableContainer23').style.display='none';
   document.getElementById('emptyState23').style.display='none';
   try{
-    // 1. COUNT TOTAL - tanpa limit, tanpa range
     const qCount = applyFilterToQuery(window.supabaseClient.from('kunjungan_pasien').select('*',{count:'exact',head:true}), f, true);
     const {count, error:errCount} = await qCount;
     if(errCount) throw errCount;
@@ -250,7 +293,6 @@ async function loadLaporan23(resetPage=false){
     if(currentPage23 > totalPage23) currentPage23 = totalPage23;
     const from = (currentPage23-1)*perPage23;
     const to = from + perPage23 - 1;
-    // 2. DATA PER HALAMAN - pakai range, bukan limit(1000)
     let q = applyFilterToQuery(window.supabaseClient.from('kunjungan_pasien').select('*').order('tanggal_berobat',{ascending:false}).range(from,to), f, true);
     const {data, error} = await q;
     if(error) throw error;
@@ -265,9 +307,7 @@ async function loadLaporan23(resetPage=false){
 }
 
 async function updateStats23(f){
-  // Hitung dari COUNT, bukan dari data.length (yang cuma 10 baris)
-  const base = applyFilterToQuery(window.supabaseClient.from('kunjungan_pasien').select('*',{count:'exact',head:true}), f, false);
-  const {count: total} = await base;
+  const {count: total} = await applyFilterToQuery(window.supabaseClient.from('kunjungan_pasien').select('*',{count:'exact',head:true}), f, false);
   const {count: close} = await applyFilterToQuery(window.supabaseClient.from('kunjungan_pasien').select('*',{count:'exact',head:true}), f, false).eq('status_pemeriksaan','Sudah Close');
   const {count: open} = await applyFilterToQuery(window.supabaseClient.from('kunjungan_pasien').select('*',{count:'exact',head:true}), f, false).eq('status_pemeriksaan','Belum Close');
   document.getElementById('statTotal').textContent = (total||0).toLocaleString('id-ID');
@@ -305,7 +345,7 @@ function updatePaginationUI(){
   if(next) next.disabled = currentPage23>=totalPage23;
 }
 function gotoPage23(page){ if(page<1||page>totalPage23) return; currentPage23=page; loadLaporan23(false); }
-function changePerPage23(){ perPage23=parseInt(document.getElementById('perPage23').value,10)||10; loadLaporan23(true); }
+function changePerPage23(){ perPage23=parseInt(document.getElementById('perPage23').value,10)||100; loadLaporan23(true); }
 
 async function fetchAllFiltered23(f){
   const all=[]; const BATCH=1000; let from=0;
