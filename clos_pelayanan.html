@@ -7,12 +7,15 @@
 
 <!-- SELECT2 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-<!-- SUPABASE JS -->
+
+<!-- SUPABASE & KONEKSI -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- CONFIG SUPABASE -->
 <script src="koneksi.js"></script>
 
 <style>
+/* ==========================================
+   STYLE ASLI ANDA (DIPERTAHANKAN 100%)
+   ========================================== */
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5; color: #333; font-size: 13px; }
 .header { height: 96px; background: #fff; border-top: 3px solid #526e7b; border-bottom: 1px solid #ddd; display: flex; align-items: center; padding: 0 22px; font-size: 18px; gap: 10px; }
@@ -22,14 +25,11 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 .form-control { width: 100%; height: 37px; padding: 7px 12px; border: 1px solid #d5d5d5; border-radius: 3px; background: white; font-size: 13px; color: #333; }
 .form-control:focus { outline: none; border-color: #6b8794; box-shadow: 0 0 3px rgba(70,120,140,.3); }
 
-/* SELECT2 UTAMA */
 .select2-container { width: 100% !important; max-width: 580px; font-size: 13px; }
 .select2-container--default .select2-selection--single { height: 37px !important; border: 1px solid #d5d5d5 !important; border-radius: 3px !important; background: #fff; }
 .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 35px !important; padding-left: 12px !important; color: #333; }
 .select2-container--default .select2-selection--single .select2-selection__arrow { height: 35px !important; right: 8px; }
 .select2-container--default.select2-container--open .select2-selection--single { border-color: #6b8794 !important; }
-
-/* DROPDOWN */
 .select2-dropdown { border: 1px solid #d5d5d5 !important; border-radius: 0 0 3px 3px !important; box-shadow: 0 3px 8px rgba(0,0,0,.08); }
 .select2-search--dropdown { padding: 10px !important; background: #fff; }
 .select2-container--default .select2-search--dropdown .select2-search__field { height: 36px; padding: 7px 10px; border: 1px solid #d5d5d5 !important; border-radius: 3px; outline: none; font-size: 13px; }
@@ -38,149 +38,205 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 .select2-container--default .select2-results__option--highlighted[aria-selected] { background-color: #2998e5 !important; color: white !important; }
 .select2-container--default .select2-results__option[aria-selected=true] { background: #f1f1f1; color: #333; }
 
-/* TABLE */
+.report-frame { width: 100%; height: 1100px; border: 0; display: block; background: #f5f5f5; }
+.footer { padding: 20px; color: #888; font-size: 11px; }
+
+/* ==========================================
+   STYLE TAMBAHAN UNTUK TABEL SUPABASE
+   (Agar data yang muncul rapi di dalam .panel)
+   ========================================== */
 .table-responsive { overflow-x: auto; margin-top: 15px; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .data-table th, .data-table td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; }
-.data-table th { background-color: #f8f9fa; font-weight: 600; white-space: nowrap; }
+.data-table th { background-color: #f8f9fa; font-weight: 600; color: #333; white-space: nowrap; }
 .data-table tr:nth-child(even) { background-color: #fcfcfc; }
 .data-table tr:hover { background-color: #f1f5f9; }
+.badge-close { background: #d1e7dd; color: #0f5132; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+.badge-open { background: #fff3cd; color: #664d03; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
 .loading-spinner { text-align: center; padding: 40px; color: #666; display: none; }
-.footer { padding: 20px; color: #888; font-size: 11px; }
 
 @media(max-width:768px) {
-  .header { height: 65px; font-size: 16px; }
-  .container { padding: 10px; }
-  .panel { padding: 12px; }
-  .form-row { display: block; }
-  .form-row label { display: block; margin-bottom: 8px; }
-  .select2-container { max-width: 100%; }
+    .header { height: 65px; font-size: 16px; }
+    .container { padding: 10px; }
+    .panel { padding: 12px; }
+    .form-row { display: block; }
+    .form-row label { display: block; margin-bottom: 8px; }
+    .select2-container { max-width: 100%; }
+    .report-frame { height: 1200px; }
 }
 </style>
 </head>
+
 <body>
 
 <div class="header">
-  <span style="font-size:25px">▣</span>
-  <span>Laporan Rekam Medis</span>
+    <span style="font-size:25px">▣</span>
+    <span>Laporan Rekam Medis</span>
 </div>
 
 <div class="container">
-  <div class="panel">
-    <div class="form-row">
-      <label for="pilihLaporan">Laporan</label>
-      <select id="pilihLaporan" class="form-control" style="width:100%">
-        <option value="">- PILIH LAPORAN -</option>
-        <option value="1">1. INFORMASI LOKASI PASIEN</option>
-        <option value="2">2. INFORMASI KUNJUNGAN RAWAT JALAN</option>
-        <option value="3">3. INFORMASI STATISTIK DIAGNOSA</option>
-        <option value="4">4. INFORMASI TINDAKAN PER UNIT</option>
-        <option value="5">5. INFORMASI STATISTIK JUMLAH PASIEN YANG DILAYANI DOKTER</option>
-        <option value="6">6. INFORMASI PENYAKIT PER UNIT</option>
-        <option value="23">23. LAPORAN CLOSE PELAYANAN</option>
-      </select>
-    </div>
-  </div>
 
-  <!-- Area Hasil, pengganti iframe PHP -->
-  <div id="reportArea" class="panel" style="display:none">
-    <h4 id="reportTitle" style="margin-top:0;color:#526e7b;border-bottom:2px solid #eee;padding-bottom:10px"></h4>
-    <div id="loading" class="loading-spinner"><p>Memuat data dari Supabase...</p></div>
-    <div id="tableContainer" class="table-responsive" style="display:none">
-      <p id="infoTotal"></p>
-      <table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table>
-      <p id="emptyState" style="text-align:center;padding:20px;color:#888;display:none">Tidak ada data ditemukan.</p>
+    <div class="panel">
+        <div class="form-row">
+            <label for="pilihLaporan">Laporan</label>
+            <select id="pilihLaporan" class="form-control" style="width:100%">
+                <option value="">- PILIH LAPORAN -</option>
+                <option value="1">1. INFORMASI LOKASI PASIEN</option>
+                <option value="2">2. INFORMASI KUNJUNGAN RAWAT JALAN</option>
+                <option value="3">3. INFORMASI STATISTIK DIAGNOSA</option>
+                <option value="4">4. INFORMASI TINDAKAN PER UNIT</option>
+                <option value="5">5. INFORMASI STATISTIK JUMLAH PASIEN YANG DILAYANI DOKTER</option>
+                <option value="6">6. INFORMASI PENYAKIT PER UNIT</option>
+                <option value="23">23. LAPORAN CLOSE PELAYANAN</option>
+            </select>
+        </div>
     </div>
-    <div id="reportError" style="display:none;color:red"></div>
-    <div id="belumTersedia" style="display:none"><p>Laporan <strong id="belumNama"></strong> belum tersedia.</p></div>
-  </div>
+
+    <!-- AREA DINAMIS: Digunakan untuk menampilkan iframe ATAU tabel dari Supabase -->
+    <div id="dynamicReportArea"></div>
+
 </div>
 
-<div class="footer">© 2018 Venus Media Teknologi</div>
+<div class="footer">
+    © 2026 Wedabay Medical Center (WMC) • Powered by Supabase
+</div>
 
+<!-- JQUERY -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<!-- SELECT2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 <script>
-$(document).ready(function(){
-  $('#pilihLaporan').select2({
-    placeholder: '- PILIH LAPORAN -',
-    width: '100%',
-    minimumResultsForSearch: 0,
-    language: {
-      noResults: function(){ return 'Laporan tidak ditemukan'; },
-      searching: function(){ return 'Mencari laporan...'; }
+$(document).ready(function() {
+    // 1. Validasi Koneksi Supabase
+    if (typeof window.supabaseClient === 'undefined') {
+        console.error("Gagal memuat koneksi database. Pastikan file koneksi.js ada.");
     }
-  });
 
-  $('#pilihLaporan').on('change', function(){
-    pilihLaporan(this.value);
-  });
+    // 2. Aktifkan Dropdown Pencarian (Select2)
+    $('#pilihLaporan').select2({
+        placeholder: '- PILIH LAPORAN -',
+        width: '100%',
+        minimumResultsForSearch: 0,
+        language: {
+            noResults: function() { return 'Laporan tidak ditemukan'; },
+            searching: function() { return 'Mencari laporan...'; }
+        }
+    });
 
-  const initial = new URLSearchParams(window.location.search).get('laporan');
-  if(initial){
-    $('#pilihLaporan').val(initial).trigger('change');
-  }
+    // 3. Event Saat Laporan Dipilih
+    $('#pilihLaporan').on('change', function() {
+        pilihLaporan(this.value);
+    });
+
+    // 4. Cek URL Parameter saat halaman pertama kali dimuat (agar bisa di-refresh/di-share)
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialLaporan = urlParams.get('laporan');
+    if (initialLaporan) {
+        $('#pilihLaporan').val(initialLaporan).trigger('change');
+    }
 });
 
-function pilihLaporan(kode){
-  const url = new URL(window.location.href);
-  if(kode){ url.searchParams.set('laporan', kode); }
-  else { url.searchParams.delete('laporan'); }
-  window.history.pushState({}, '', url);
+// ==========================================
+// FUNGSI UTAMA: MENANGANI PERPINDAHAN LAPORAN
+// ==========================================
+function pilihLaporan(kode) {
+    const area = $('#dynamicReportArea');
+    const url = new URL(window.location.href);
 
-  if(!kode){ $('#reportArea').hide(); return; }
+    if (kode) {
+        url.searchParams.set('laporan', kode);
+        
+        if (kode === '23') {
+            // Jika Laporan 23, muat data langsung dari Supabase (lebih cepat & modern daripada iframe)
+            area.html(`
+                <div class="panel">
+                    <h4 style="margin-top:0; color:#526e7b; border-bottom:2px solid #eee; padding-bottom:10px;">23. LAPORAN CLOSE PELAYANAN</h4>
+                    <div id="loading" class="loading-spinner" style="display:block;">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p>Memuat data dari Supabase...</p>
+                    </div>
+                    <div id="tableContainer" class="table-responsive" style="display:none;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th><th>Tanggal</th><th>No. RM</th><th>Nama Pasien</th>
+                                    <th>Asal Layanan</th><th>Dokter</th><th>Diagnosa (ICD-10)</th><th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                        <p id="emptyState" style="text-align:center; padding:20px; color:#888; display:none;">Tidak ada data ditemukan.</p>
+                    </div>
+                </div>
+            `);
+            loadLaporan23();
+        } else {
+            // Untuk laporan lain (masih placeholder, bisa dikembangkan nanti)
+            const namaLaporan = $('#pilihLaporan option:selected').text();
+            area.html(`
+                <div class="panel">
+                    <p>Laporan <strong>${namaLaporan}</strong> belum tersedia. Silakan pilih Laporan 23 untuk uji coba.</p>
+                </div>
+            `);
+        }
+    } else {
+        url.searchParams.delete('laporan');
+        area.empty(); // Kosongkan area jika tidak ada pilihan
+    }
 
-  const text = $('#pilihLaporan').find('option:selected').text();
-  $('#reportArea').show();
-  $('#reportTitle').text(text);
-  $('#reportError').hide().empty();
-  $('#belumTersedia').hide();
-
-  if(kode === '23'){
-    loadClosePelayanan();
-  } else {
-    $('#loading').hide();
-    $('#tableContainer').hide();
-    $('#belumNama').text(text);
-    $('#belumTersedia').show();
-  }
+    // Update URL tanpa reload halaman (teknik modern SPA)
+    window.history.pushState({}, '', url.toString());
 }
 
-async function loadClosePelayanan(){
-  $('#loading').show();
-  $('#tableContainer').hide();
-  $('#emptyState').hide();
-  $('#tableBody').empty();
+// ==========================================
+// FUNGSI KHUSUS: LOAD DATA LAPORAN 23 DARI SUPABASE
+// ==========================================
+async function loadLaporan23() {
+    try {
+        const { data, error } = await window.supabaseClient
+            .from('kunjungan_pasien')
+            .select('*')
+            .eq('status_pemeriksaan', 'Sudah Close')
+            .order('tanggal_berobat', { ascending: false });
 
-  const client = window.supabaseClient;
-  if(!client){
-    $('#loading').hide();
-    $('#reportError').show().text('supabaseClient tidak ada. Cek koneksi.js dan urutan script.');
-    return;
-  }
+        $('#loading').hide();
+        $('#tableContainer').show();
 
-  const {data, error} = await client.from('close_pelayanan').select('*').order('tanggal_berobat',{ascending:false}).limit(1000);
-  $('#loading').hide();
+        if (error) throw error;
+        if (!data || data.length === 0) {
+            $('#emptyState').show();
+            return;
+        }
 
-  if(error){
-    $('#reportError').show().text('Gagal memuat data: ' + error.message + ' - Cek RLS di Supabase.');
-    return;
-  }
-  if(!data || !data.length){
-    $('#tableContainer').show();
-    $('#emptyState').show();
-    return;
-  }
+        let tbodyHtml = '';
+        data.forEach((row, index) => {
+            const tgl = row.tanggal_berobat ? new Date(row.tanggal_berobat).toLocaleDateString('id-ID') : '-';
+            const diagnosa = row.icd10_dokter ? `${row.icd10_dokter} - ${row.diagnosa_dokter}` : '-';
+            
+            tbodyHtml += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${tgl}</td>
+                    <td>${row.no_rm || '-'}</td>
+                    <td><strong>${row.nama_pasien || '-'}</strong></td>
+                    <td>${row.asal_layanan || '-'}</td>
+                    <td>${row.dokter || '-'}</td>
+                    <td>${diagnosa}</td>
+                    <td><span class="badge-close">Sudah Close</span></td>
+                </tr>
+            `;
+        });
+        
+        $('#tableBody').html(tbodyHtml);
 
-  const headers = ['No','Tanggal Berobat','No. Urut','No. Identitas','No. ID','Closed At','Closed By','Catatan Close'];
-  $('#tableHead').html('<tr>' + headers.map(h=>'<th>'+h+'</th>').join('') + '</tr>');
-  $('#tableBody').html(data.map((row,i)=>{
-    const tgl = row.tanggal_berobat ? new Date(row.tanggal_berobat).toLocaleDateString('id-ID') : '-';
-    return '<tr><td>'+(i+1)+'</td><td>'+tgl+'</td><td>'+(row.nomor_urut ?? row.no_urut ?? '-')+'</td><td>'+(row.no_identitas ?? '-')+'</td><td>'+(row.no_id ?? '-')+'</td><td>'+(row.closed_at ?? '-')+'</td><td>'+(row.closed_by ?? '-')+'</td><td>'+(row.catatan_close ?? '-')+'</td></tr>';
-  }).join(''));
-  $('#infoTotal').text('Total tampil: ' + data.length + ' baris (limit 1000)');
-  $('#tableContainer').show();
+    } catch (err) {
+        console.error('Error:', err);
+        $('#loading').hide();
+        $('#tableContainer').html(`<p style="color:red; padding:20px;">Gagal memuat data: ${err.message}<br><small>Pastikan tabel 'kunjungan_pasien' ada dan RLS sudah diatur.</small></p>`);
+    }
 }
 </script>
+
 </body>
 </html>
