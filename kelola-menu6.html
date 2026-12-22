@@ -10,135 +10,62 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-  // KEAMANAN: Hanya super_admin yang boleh akses halaman ini
   if(localStorage.getItem('sudah_login') !== 'ya' || localStorage.getItem('role_login') !== 'super_admin'){
     Swal.fire({
       icon: 'error',
       title: 'Akses Ditolak',
       text: 'Halaman ini hanya dapat diakses oleh Super Admin.',
       confirmButtonColor: '#4a9e4a'
-    }).then(() => {
-      window.location.href = 'index.html';
-    });
+    }).then(() => { window.location.href = 'index.html'; });
   }
 </script>
 
 <style>
-  :root {
-    --wmc-green: #4a9e4a;
-    --wmc-border: #d9dee3;
-    --wmc-muted: #6c757d;
-  }
+  :root { --wmc-green: #4a9e4a; --wmc-border: #d9dee3; }
   * { box-sizing: border-box; }
-  body {
-    background: #eef1f4;
-    color: #343a40;
-    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-    font-size: 13px;
-  }
-  .container {
-    width: 100%;
-    max-width: 100%;
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-  .card-custom {
-    background: #fff;
-    border: 1px solid var(--wmc-border);
-    border-radius: 3px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.06);
-  }
-  .card-header-custom {
-    background: #fff;
-    color: #343a40;
-    border-bottom: 1px solid var(--wmc-border);
-    border-radius: 3px 3px 0 0 !important;
-    padding: 14px 16px;
-  }
-  .card-header-custom h5 {
-    font-size: 16px;
-    font-weight: 600;
-    margin: 0 0 3px;
-  }
+  body { background: #eef1f4; color: #343a40; font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 13px; }
+  .container { width: 100%; max-width: 100%; padding-left: 16px; padding-right: 16px; }
+  .card-custom { background: #fff; border: 1px solid var(--wmc-border); border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .card-header-custom { background: #fff; color: #343a40; border-bottom: 1px solid var(--wmc-border); border-radius: 3px 3px 0 0 !important; padding: 14px 16px; }
+  .card-header-custom h5 { font-size: 16px; font-weight: 600; margin: 0 0 3px; }
   .card-header-custom small { color: #6c757d !important; opacity: 1 !important; }
   .card-body { padding: 16px; }
   .card-custom { width: 100%; min-height: calc(100vh - 32px); }
   .table-responsive { width: 100%; }
   .table { min-width: 900px; }
-  .btn-primary-custom {
-    background: var(--wmc-green);
-    border: 1px solid var(--wmc-green);
-    color: #fff;
-    border-radius: 3px;
-  }
-  .btn-primary-custom:hover, .btn-primary-custom:focus {
-    background: #3e883e;
-    border-color: #3e883e;
-    color: #fff;
-  }
-  .btn-light, .btn-secondary, .btn-outline-primary, .btn-outline-danger {
-    border-radius: 3px;
-  }
+  .btn-primary-custom { background: var(--wmc-green); border: 1px solid var(--wmc-green); color: #fff; border-radius: 3px; }
+  .btn-primary-custom:hover, .btn-primary-custom:focus { background: #3e883e; border-color: #3e883e; color: #fff; }
+  .btn-light, .btn-secondary, .btn-outline-primary, .btn-outline-danger { border-radius: 3px; }
   .btn-light { border: 1px solid #d9dee3; color: #343a40; }
-  .form-control, .form-select {
-    min-height: 34px;
-    border: 1px solid #cfd5da;
-    border-radius: 3px;
-    font-size: 13px;
-    padding: 6px 9px;
-  }
-  .form-control:focus, .form-select:focus {
-    border-color: #8bbd8b;
-    box-shadow: 0 0 0 2px rgba(74,158,74,.12);
-  }
+  .form-control, .form-select { min-height: 34px; border: 1px solid #cfd5da; border-radius: 3px; font-size: 13px; padding: 6px 9px; }
+  .form-control:focus, .form-select:focus { border-color: #8bbd8b; box-shadow: 0 0 0 2px rgba(74,158,74,.12); }
   .form-label { font-size: 13px; margin-bottom: 5px; color: #495057; }
   .form-check-input:checked { background-color: var(--wmc-green); border-color: var(--wmc-green); }
-  .form-check-label { font-size: 13px; }
   .form-container { display: none; }
   .form-container > .card { border-radius: 3px !important; background: #f8f9fa !important; }
   .form-container .card-body { padding: 15px; }
   #formTitle { color: #343a40 !important; font-size: 14px; }
   .preview-icon { font-size: 20px; color: var(--wmc-green); }
-  .preview-box {
-    border: 1px solid #cfd5da;
-    border-radius: 3px;
-    background: #fff;
-    min-height: 34px;
-  }
+  .preview-box { border: 1px solid #cfd5da; border-radius: 3px; background: #fff; min-height: 34px; }
   .table { font-size: 13px; margin-bottom: 0; }
-  .table thead th {
-    background: #f1f3f5;
-    color: #495057;
-    font-weight: 600;
-    border-bottom: 1px solid #d9dee3;
-    white-space: nowrap;
-    padding: 10px 8px;
-  }
+  .table thead th { background: #f1f3f5; color: #495057; font-weight: 600; border-bottom: 1px solid #d9dee3; white-space: nowrap; padding: 10px 8px; }
   .table tbody td { padding: 9px 8px; border-color: #e5e8eb; }
   .table-hover tbody tr:hover { background: #f8fafb; }
   .badge-active { background: #e5f3e5; color: #287a28; border: 1px solid #c9e5c9; font-weight: 600; }
   .badge-inactive { background: #edf0f2; color: #626b73; border: 1px solid #d9dee3; font-weight: 600; }
-  .badge-kategori { background: #f1f3f5; color: #495057; border: 1px solid #d9dee3; font-weight: 600; font-size: 11px; padding: 4px 8px; }
+  .badge-kategori { background: #e8f4f8; color: #0c5460; border: 1px solid #bee5eb; font-weight: 600; font-size: 11px; padding: 4px 8px; }
   code { color: #495057; font-size: 12px; }
   .text-danger { color: #b54747 !important; }
   
-  @media (min-width: 1400px) {
-    .container { padding-left: 24px; padding-right: 24px; }
-  }
+  /* Style khusus untuk Optgroup di Select */
+  .form-select optgroup { font-weight: 700; color: #4a9e4a; background-color: #f8f9fa; }
+  .form-select option { font-weight: 400; color: #343a40; padding: 4px; }
+
   @media (max-width: 768px) {
     .container { padding: 10px; }
-    .container.py-4 { padding-top: 10px !important; padding-bottom: 10px !important; }
     .card-custom { min-height: calc(100vh - 20px); }
     .card-header-custom { align-items: flex-start !important; gap: 10px; padding: 12px; }
-    .card-header-custom h5 { font-size: 15px; }
-    .card-header-custom .btn { white-space: nowrap; flex-shrink: 0; }
-    .card-body { padding: 11px; }
-    .form-container .row { row-gap: 10px !important; }
     .table { min-width: 850px; }
-  }
-  @media (max-width: 420px) {
-    .card-header-custom { flex-direction: column; }
-    .card-header-custom .btn { width: 100%; }
   }
 </style>
 </head>
@@ -165,20 +92,18 @@
             <form id="formMenu">
               <input type="hidden" id="menuId">
               <div class="row g-3">
-                <!-- BARIS 1 -->
                 <div class="col-md-5">
                   <label class="form-label fw-semibold">Nama Menu <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="nama_menu" placeholder="Contoh: Rekam Medis" required>
                 </div>
                 
-                <!-- PERUBAHAN: Menggunakan INPUT + DATALIST agar bisa mengetik kategori baru -->
+                <!-- PERUBAHAN: Menggunakan Select dengan Optgroup -->
                 <div class="col-md-4">
                   <label class="form-label fw-semibold">Kategori / Kelompok <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control" id="kategori" list="kategoriList" placeholder="Pilih atau ketik baru..." required>
-                  <datalist id="kategoriList">
-                    <!-- Opsi akan diisi otomatis oleh JavaScript dari database -->
-                  </datalist>
-                  <small class="text-muted">Pilih dari daftar atau ketik nama kategori baru</small>
+                  <select class="form-select" id="kategori" required>
+                    <!-- Opsi akan diisi otomatis oleh JavaScript -->
+                  </select>
+                  <small class="text-muted">Pilih kelompok kategori yang tersedia</small>
                 </div>
 
                 <div class="col-md-3">
@@ -189,7 +114,6 @@
                   </div>
                 </div>
 
-                <!-- BARIS 2 -->
                 <div class="col-md-6">
                   <label class="form-label fw-semibold">URL File <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="url" placeholder="Contoh: rekam-medis.html" required>
@@ -246,14 +170,44 @@
 <script src="koneksi.js"></script>
 
 <script>
+// ==========================================
+// KONFIGURASI KELOMPOK KATEGORI
+// Anda bisa menambah/mengubah grup dan kategori di sini dengan mudah!
+// ==========================================
+const konfigurasiKategori = {
+  "🏠 Umum": ["Dashboard", "Pengumuman", "Profil"],
+  "🏥 Klinis": ["Rekam Medis", "Farmasi", "Laboratorium", "Radiologi", "IGD"],
+  "📊 Manajemen": ["Laporan", "Keuangan", "SDM / Kepegawaian", "Inventaris"],
+  "⚙️ Sistem": ["Kelola Menu", "Kelola User", "Kelola Akses", "Pengaturan"]
+};
+
 const formMenu = document.getElementById('formMenu');
 const tableBody = document.getElementById('tableBody');
 const previewIcon = document.getElementById('previewIcon');
 const iconInput = document.getElementById('icon');
 const btnSimpan = document.getElementById('btnSimpan');
-const kategoriList = document.getElementById('kategoriList');
+const kategoriSelect = document.getElementById('kategori');
 
-// Preview icon secara realtime saat diketik
+// Fungsi untuk mengisi dropdown kategori dengan Optgroup
+function isiDropdownKategori() {
+  kategoriSelect.innerHTML = '<option value="" disabled selected>-- Pilih Kategori --</option>';
+  
+  for (const [grup, kategoriList] of Object.entries(konfigurasiKategori)) {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = grup;
+    
+    kategoriList.forEach(kat => {
+      const option = document.createElement('option');
+      option.value = kat;
+      option.textContent = kat;
+      optgroup.appendChild(option);
+    });
+    
+    kategoriSelect.appendChild(optgroup);
+  }
+}
+
+// Preview icon secara realtime
 iconInput.addEventListener('input', function() {
   const iconVal = this.value.trim() || 'bi-circle';
   previewIcon.className = 'bi ' + iconVal + ' preview-icon';
@@ -273,18 +227,8 @@ async function loadMenus() {
 
   if (!data || data.length === 0) {
     tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada menu. Klik "Tambah Menu" untuk memulai.</td></tr>';
-    // Isi datalist dengan default jika kosong
-    isiDatalistKategori(['Umum', 'Rekam Medis', 'Laporan', 'Administrasi', 'Sistem', 'Lainnya']);
     return;
   }
-
-  // PERUBAHAN: Ambil semua kategori unik dari database untuk datalist
-  const uniqueKategori = [...new Set(data.map(m => m.kategori).filter(Boolean))];
-  // Tambahkan default jika belum ada
-  const defaultKategori = ['Umum', 'Rekam Medis', 'Laporan', 'Administrasi', 'Sistem', 'Lainnya'];
-  const finalKategori = [...new Set([...uniqueKategori, ...defaultKategori])].sort();
-  
-  isiDatalistKategori(finalKategori);
 
   tableBody.innerHTML = data.map((m, i) => `
     <tr>
@@ -311,11 +255,6 @@ async function loadMenus() {
   `).join('');
 }
 
-// Fungsi helper untuk mengisi datalist
-function isiDatalistKategori(arr) {
-  kategoriList.innerHTML = arr.map(k => `<option value="${k}">`).join('');
-}
-
 function showForm() {
   document.getElementById('formContainer').style.display = 'block';
   document.getElementById('formTitle').textContent = 'Tambah Menu Baru';
@@ -323,8 +262,11 @@ function showForm() {
   document.getElementById('menuId').value = '';
   document.getElementById('is_active').checked = true;
   document.getElementById('icon').value = 'bi-circle';
-  document.getElementById('kategori').value = 'Umum'; // Default suggestion
   previewIcon.className = 'bi bi-circle preview-icon';
+  
+  // Reset dropdown ke pilihan pertama
+  kategoriSelect.selectedIndex = 0;
+  
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -348,7 +290,17 @@ async function editMenu(id) {
   document.getElementById('formTitle').textContent = 'Edit Menu';
   document.getElementById('menuId').value = data.id;
   document.getElementById('nama_menu').value = data.nama_menu;
-  document.getElementById('kategori').value = data.kategori || 'Umum'; // Load kategori yang ada
+  
+  // Set nilai kategori. Jika kategori tidak ada di daftar, tetap masukkan nilainya
+  const kategoriExists = Array.from(kategoriSelect.options).some(opt => opt.value === data.kategori);
+  if (!kategoriExists && data.kategori) {
+    const newOption = document.createElement('option');
+    newOption.value = data.kategori;
+    newOption.textContent = data.kategori + ' (Custom)';
+    kategoriSelect.appendChild(newOption);
+  }
+  kategoriSelect.value = data.kategori || 'Dashboard';
+  
   document.getElementById('icon').value = data.icon;
   document.getElementById('url').value = data.url;
   document.getElementById('urutan').value = data.urutan;
@@ -364,7 +316,7 @@ formMenu.addEventListener('submit', async function(e) {
   const id = document.getElementById('menuId').value;
   const menuData = {
     nama_menu: document.getElementById('nama_menu').value.trim(),
-    kategori: document.getElementById('kategori').value.trim(), // Akan menangkap teks yang diketik/dipilih
+    kategori: document.getElementById('kategori').value.trim(),
     icon: document.getElementById('icon').value.trim() || 'bi-circle',
     url: document.getElementById('url').value.trim(),
     urutan: parseInt(document.getElementById('urutan').value) || 0,
@@ -385,7 +337,7 @@ formMenu.addEventListener('submit', async function(e) {
       Swal.fire('Berhasil!', 'Menu baru berhasil ditambahkan.', 'success');
     }
     hideForm();
-    loadMenus(); // Reload untuk update datalist dengan kategori baru jika ada
+    loadMenus();
   } catch (err) {
     Swal.fire('Error', 'Gagal menyimpan: ' + err.message, 'error');
   } finally {
@@ -397,7 +349,7 @@ formMenu.addEventListener('submit', async function(e) {
 async function deleteMenu(id, nama) {
   const result = await Swal.fire({
     title: 'Hapus Menu?',
-    text: `Menu "${nama}" akan dihapus permanen. Akses user ke menu ini juga akan terhapus.`,
+    text: `Menu "${nama}" akan dihapus permanen.`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#4a9e4a',
@@ -417,7 +369,8 @@ async function deleteMenu(id, nama) {
   loadMenus();
 }
 
-// Load data saat halaman pertama kali dibuka
+// Inisialisasi saat halaman dimuat
+isiDropdownKategori();
 loadMenus();
 </script>
 </body>
