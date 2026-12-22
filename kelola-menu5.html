@@ -64,7 +64,7 @@
   .card-body { padding: 16px; }
   .card-custom { width: 100%; min-height: calc(100vh - 32px); }
   .table-responsive { width: 100%; }
-  .table { min-width: 850px; }
+  .table { min-width: 900px; } /* Diperlebar sedikit untuk kolom Kategori */
   .btn-primary-custom {
     background: var(--wmc-green);
     border: 1px solid var(--wmc-green);
@@ -98,7 +98,7 @@
   .form-container > .card { border-radius: 3px !important; background: #f8f9fa !important; }
   .form-container .card-body { padding: 15px; }
   #formTitle { color: #343a40 !important; font-size: 14px; }
-  .preview-icon { font-size: 22px; color: var(--wmc-green); }
+  .preview-icon { font-size: 20px; color: var(--wmc-green); }
   .preview-box {
     border: 1px solid #cfd5da;
     border-radius: 3px;
@@ -118,8 +118,10 @@
   .table-hover tbody tr:hover { background: #f8fafb; }
   .badge-active { background: #e5f3e5; color: #287a28; border: 1px solid #c9e5c9; font-weight: 600; }
   .badge-inactive { background: #edf0f2; color: #626b73; border: 1px solid #d9dee3; font-weight: 600; }
+  .badge-kategori { background: #f1f3f5; color: #495057; border: 1px solid #d9dee3; font-weight: 600; font-size: 11px; padding: 4px 8px; }
   code { color: #495057; font-size: 12px; }
   .text-danger { color: #b54747 !important; }
+  
   @media (min-width: 1400px) {
     .container { padding-left: 24px; padding-right: 24px; }
   }
@@ -147,7 +149,7 @@
     <div class="card-header-custom d-flex justify-content-between align-items-center">
       <div>
         <h5><i class="bi bi-list-ul me-2"></i>Kelola Menu Aplikasi</h5>
-        <small>Tambah, edit, atau nonaktifkan menu yang tersedia di sistem</small>
+        <small>Tambah, edit, atau nonaktifkan menu beserta kelompoknya</small>
       </div>
       <button class="btn btn-light btn-sm fw-semibold" onclick="showForm()">
         <i class="bi bi-plus-circle me-1"></i> Tambah Menu
@@ -163,21 +165,32 @@
             <form id="formMenu">
               <input type="hidden" id="menuId">
               <div class="row g-3">
-                <div class="col-md-6">
+                <!-- BARIS 1 -->
+                <div class="col-md-5">
                   <label class="form-label fw-semibold">Nama Menu <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="nama_menu" placeholder="Contoh: Rekam Medis" required>
                 </div>
-                <div class="col-md-3">
-                  <label class="form-label fw-semibold">Icon (Bootstrap Icons)</label>
-                  <input type="text" class="form-control" id="icon" placeholder="bi-circle" value="bi-circle">
-                  <small class="text-muted">Cari icon di: <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap Icons</a></small>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold">Kategori / Kelompok <span class="text-danger">*</span></label>
+                  <select class="form-select" id="kategori" required>
+                    <option value="Umum">Umum</option>
+                    <option value="Rekam Medis">Rekam Medis</option>
+                    <option value="Laporan">Laporan</option>
+                    <option value="Administrasi">Administrasi</option>
+                    <option value="Sistem">Sistem</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                  <small class="text-muted">Kelompok menu di sidebar</small>
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label fw-semibold">Preview</label>
-                  <div class="preview-box p-2 text-center h-100 d-flex align-items-center justify-content-center">
+                  <label class="form-label fw-semibold">Icon (Bootstrap)</label>
+                  <input type="text" class="form-control mb-1" id="icon" placeholder="bi-circle" value="bi-circle">
+                  <div class="preview-box p-1 text-center d-flex align-items-center justify-content-center">
                     <i id="previewIcon" class="bi bi-circle preview-icon"></i>
                   </div>
                 </div>
+
+                <!-- BARIS 2 -->
                 <div class="col-md-6">
                   <label class="form-label fw-semibold">URL File <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="url" placeholder="Contoh: rekam-medis.html" required>
@@ -185,7 +198,7 @@
                 <div class="col-md-3">
                   <label class="form-label fw-semibold">Urutan Tampil</label>
                   <input type="number" class="form-control" id="urutan" value="0" min="0">
-                  <small class="text-muted">Semakin kecil, semakin atas</small>
+                  <small class="text-muted">Makin kecil, makin atas</small>
                 </div>
                 <div class="col-md-3 d-flex align-items-end pb-2">
                   <div class="form-check">
@@ -213,14 +226,15 @@
               <th width="50">No</th>
               <th width="60">Icon</th>
               <th>Nama Menu</th>
+              <th width="120">Kategori</th> <!-- KOLOM BARU -->
               <th>URL File</th>
-              <th width="80" class="text-center">Urutan</th>
-              <th width="100" class="text-center">Status</th>
-              <th width="150" class="text-center">Aksi</th>
+              <th width="70" class="text-center">Urutan</th>
+              <th width="90" class="text-center">Status</th>
+              <th width="130" class="text-center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tableBody">
-            <tr><td colspan="7" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-success" role="status"></div> Memuat data...</td></tr>
+            <tr><td colspan="8" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-success" role="status"></div> Memuat data...</td></tr>
           </tbody>
         </table>
       </div>
@@ -253,12 +267,12 @@ async function loadMenus() {
     .order('urutan', { ascending: true });
 
   if (error) {
-    tableBody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">Error: ${error.message}</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="8" class="text-center text-danger py-4">Error: ${error.message}</td></tr>`;
     return;
   }
 
   if (!data || data.length === 0) {
-    tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada menu. Klik "Tambah Menu" untuk memulai.</td></tr>';
+    tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada menu. Klik "Tambah Menu" untuk memulai.</td></tr>';
     return;
   }
 
@@ -267,6 +281,7 @@ async function loadMenus() {
       <td class="text-center">${i + 1}</td>
       <td class="text-center"><i class="bi ${m.icon}" style="font-size: 22px; color: #4a9e4a;"></i></td>
       <td><strong>${m.nama_menu}</strong></td>
+      <td><span class="badge badge-kategori">${m.kategori || 'Umum'}</span></td>
       <td><code class="bg-light px-2 py-1 rounded">${m.url}</code></td>
       <td class="text-center">${m.urutan}</td>
       <td class="text-center">
@@ -293,6 +308,7 @@ function showForm() {
   document.getElementById('menuId').value = '';
   document.getElementById('is_active').checked = true;
   document.getElementById('icon').value = 'bi-circle';
+  document.getElementById('kategori').value = 'Umum'; // Reset ke default
   previewIcon.className = 'bi bi-circle preview-icon';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -317,6 +333,7 @@ async function editMenu(id) {
   document.getElementById('formTitle').textContent = 'Edit Menu';
   document.getElementById('menuId').value = data.id;
   document.getElementById('nama_menu').value = data.nama_menu;
+  document.getElementById('kategori').value = data.kategori || 'Umum'; // Load kategori
   document.getElementById('icon').value = data.icon;
   document.getElementById('url').value = data.url;
   document.getElementById('urutan').value = data.urutan;
@@ -332,6 +349,7 @@ formMenu.addEventListener('submit', async function(e) {
   const id = document.getElementById('menuId').value;
   const menuData = {
     nama_menu: document.getElementById('nama_menu').value.trim(),
+    kategori: document.getElementById('kategori').value.trim(), // TAMBAHAN: Simpan kategori
     icon: document.getElementById('icon').value.trim() || 'bi-circle',
     url: document.getElementById('url').value.trim(),
     urutan: parseInt(document.getElementById('urutan').value) || 0,
