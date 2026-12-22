@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelola Akun User | WMC iMedis</title>
+<link rel="icon" type="image/png" href="wmc.jpg">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  // KEAMANAN: Hanya super_admin yang boleh akses
+  if(localStorage.getItem('sudah_login') !== 'ya' || localStorage.getItem('role_login') !== 'super_admin'){
+    Swal.fire({
+      icon: 'error',
+      title: 'Akses Ditolak',
+      text: 'Halaman ini khusus untuk Super Admin.',
+      confirmButtonColor: '#a80000'
+    }).then(() => { window.location.href = 'index.html'; });
+  }
+</script>
+
+<style>
+  :root { --wmc-red: #a80000; --wmc-dark: #700000; }
+  body { background-color: #f4f6f8; font-family: 'Segoe UI', Arial, sans-serif; }
+  .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .card-header-custom { 
+    background: linear-gradient(90deg, var(--wmc-red), var(--wmc-dark)); 
+    color: white; border-radius: 12px 12px 0 0 !important; padding: 18px; 
+  }
+  .btn-wmc { background: linear-gradient(90deg, var(--wmc-red), var(--wmc-dark)); border: none; color: white; }
+  .btn-wmc:hover { background: linear-gradient(90deg, #8f0000, #5a0000); color: white; }
+  
+  .user-avatar-sm { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #e9ecef; background: white; }
+  .user-avatar-lg { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); background: white; }
+  .avatar-placeholder { 
+    width: 100px; height: 100px; border-radius: 50%; background: var(--wmc-red); color: white; 
+    display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold;
+    border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .badge-role { font-size: 11px; padding: 4px 8px; }
+  
+  .action-btn { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; margin: 0 2px; }
+  
+  /* Modal Styles */
+  .modal-header { background: #f8f9fa; border-bottom: 1px solid #e9ecef; }
+  .nav-tabs .nav-link { color: #6c757d; font-weight: 600; }
+  .nav-tabs .nav-link.active { color: var(--wmc-red); border-bottom: 3px solid var(--wmc-red); }
+  .upload-area { 
+    border: 2px dashed #ced4da; border-radius: 8px; padding: 20px; text-align: center; 
+    cursor: pointer; transition: all 0.2s; background: #f8f9fa;
+  }
+  .upload-area:hover { border-color: var(--wmc-red); background: #fff5f5; }
+</style>
+</head>
+<body>
+
+<div class="container-fluid py-4 px-4">
+  <div class="card card-custom">
+    <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h5 class="mb-1"><i class="bi bi-people-fill me-2"></i>Kelola Akun User</h5>
+        <small class="opacity-75">Kelola foto, password, dan hak akses penuh user</small>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <!-- Search & Filter -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" id="searchUser" placeholder="Cari nama, ID internal, atau email...">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" id="filterRole">
+            <option value="">Semua Role</option>
+            <option value="super_admin">Super Admin</option>
+            <option value="doctor">Dokter</option>
+            <option value="petugas">Petugas</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" id="filterStatus">
+            <option value="">Semua Status</option>
+            <option value="active">Active</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabel User -->
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th width="60">Foto</th>
+              <th>Nama & ID Internal</th>
+              <th>Email</th>
+              <th width="120">Role</th>
+              <th width="100">Status</th>
+              <th width="120" class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody">
+            <tr><td colspan="6" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-danger"></div> Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KELOLA USER -->
+<div class="modal fade" id="manageUserModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-gear-fill me-2"></i>Kelola Akun: <span id="modalUserName" class="text-danger"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="targetUserId">
+        <input type="hidden" id="targetUserEmail">
+
+        <ul class="nav nav-tabs mb-3" id="manageTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="foto-tab" data-bs-toggle="tab" data-bs-target="#tab-foto" type="button">📸 Foto Profil</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="password-tab" data-bs-toggle="tab" data-bs-target="#tab-password" type="button">🔑 Password</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="akses-tab" data-bs-toggle="tab" data-bs-target="#tab-akses" type="button">⭐ Hak Akses</button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="manageTabContent">
+          <!-- TAB 1: FOTO -->
+          <div class="tab-pane fade show active" id="tab-foto">
+            <div class="text-center mb-3">
+              <img id="currentFoto" class="user-avatar-lg mb-2" src="" style="display:none;">
+              <div id="currentFotoPlaceholder" class="avatar-placeholder mx-auto mb-2">A</div>
+              <p class="text-muted small">Foto profil saat ini</p>
+            </div>
+            <div class="upload-area" onclick="document.getElementById('fotoInput').click()">
+              <i class="bi bi-cloud-upload" style="font-size: 32px; color: #a80000;"></i>
+              <p class="mb-0 mt-2 fw-bold">Klik untuk upload foto baru</p>
+              <small class="text-muted">Format: JPG/PNG, Maksimal 2MB</small>
+              <input type="file" id="fotoInput" accept="image/*" style="display: none;" onchange="previewAndUploadFoto(this)">
+            </div>
+            <div id="uploadStatus" class="mt-2 text-center small" style="display:none;"></div>
+          </div>
+
+          <!-- TAB 2: PASSWORD -->
+          <div class="tab-pane fade" id="tab-password">
+            <div class="alert alert-warning">
+              <i class="bi bi-shield-exclamation me-2"></i>
+              <strong>Keamanan:</strong> Demi keamanan, admin tidak dapat melihat password user. 
+              Sistem akan mengirimkan <strong>link reset password</strong> ke email user. User akan mengatur password barunya sendiri melalui link tersebut.
+            </div>
+            <div class="d-grid">
+              <button class="btn btn-wmc py-2" onclick="kirimLinkResetPassword()">
+                <i class="bi bi-envelope-fill me-2"></i> Kirim Link Reset Password ke Email
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 3: HAK AKSES -->
+          <div class="tab-pane fade" id="tab-akses">
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle-fill me-2"></i>
+              Tindakan ini akan memberikan akses ke <strong>SEMUA menu</strong> yang tersedia di sistem kepada user ini, mengabaikan pengaturan role.
+            </div>
+            <div class="d-grid gap-2">
+              <button class="btn btn-success py-2" onclick="berikanAksesPenuh()">
+                <i class="bi bi-check-circle-fill me-2"></i> Berikan Akses Penuh (Semua Menu)
+              </button>
+              <button class="btn btn-outline-secondary py-2" onclick="resetAkses()">
+                <i class="bi bi-x-circle me-2"></i> Reset Akses (Kosongkan Semua)
+              </button>
+            </div>
+            <div id="aksesStatus" class="mt-3 text-center small fw-bold"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="koneksi.js"></script>
+
+<script>
+let allUsers = [];
+const manageModal = new bootstrap.Modal(document.getElementById('manageUserModal'));
+
+// ===== 1. LOAD DATA USER =====
+async function loadUsers() {
+  const { data, error } = await supabaseClient
+    .from('profiles')
+    .select('id, nama_lengkap, id_internal, email, role, status, foto_url')
+    .order('nama_lengkap');
+
+  if (error) {
+    document.getElementById('userTableBody').innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">Error: ${error.message}</td></tr>`;
+    return;
+  }
+
+  allUsers = data || [];
+  renderTable(allUsers);
+}
+
+function renderTable(users) {
+  const tbody = document.getElementById('userTableBody');
+  if (users.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada user ditemukan</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = users.map(u => {
+    const inisial = u.nama_lengkap.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    const fotoHtml = u.foto_url 
+      ? `<img src="${u.foto_url}" class="user-avatar-sm" alt="Foto">`
+      : `<div class="user-avatar-sm d-flex align-items-center justify-content-center fw-bold text-danger" style="font-size: 14px;">${inisial}</div>`;
+    
+    const statusBadge = u.status === 'active' 
+      ? '<span class="badge bg-success">Active</span>' 
+      : '<span class="badge bg-warning text-dark">Pending</span>';
+
+    return `
+      <tr>
+        <td>${fotoHtml}</td>
+        <td>
+          <div class="fw-bold">${u.nama_lengkap}</div>
+          <small class="text-muted">ID: ${u.id_internal}</small>
+        </td>
+        <td>${u.email}</td>
+        <td><span class="badge bg-secondary badge-role">${u.role.replace('_', ' ')}</span></td>
+        <td>${statusBadge}</td>
+        <td class="text-center">
+          <button class="btn btn-sm btn-wmc action-btn" onclick="openManageModal('${u.id}')" title="Kelola Akun">
+            <i class="bi bi-gear-fill"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Filter Logic
+document.getElementById('searchUser').addEventListener('input', applyFilters);
+document.getElementById('filterRole').addEventListener('change', applyFilters);
+document.getElementById('filterStatus').addEventListener('change', applyFilters);
+
+function applyFilters() {
+  const search = document.getElementById('searchUser').value.toLowerCase();
+  const role = document.getElementById('filterRole').value;
+  const status = document.getElementById('filterStatus').value;
+
+  const filtered = allUsers.filter(u => {
+    const matchSearch = u.nama_lengkap.toLowerCase().includes(search) || 
+                        u.id_internal.toLowerCase().includes(search) || 
+                        u.email.toLowerCase().includes(search);
+    const matchRole = !role || u.role === role;
+    const matchStatus = !status || u.status === status;
+    return matchSearch && matchRole && matchStatus;
+  });
+  renderTable(filtered);
+}
+
+// ===== 2. OPEN MODAL & SETUP DATA =====
+async function openManageModal(userId) {
+  const user = allUsers.find(u => u.id === userId);
+  if (!user) return;
+
+  document.getElementById('targetUserId').value = user.id;
+  document.getElementById('targetUserEmail').value = user.email;
+  document.getElementById('modalUserName').textContent = user.nama_lengkap;
+  
+  // Setup Foto
+  const imgEl = document.getElementById('currentFoto');
+  const placeholderEl = document.getElementById('currentFotoPlaceholder');
+  if (user.foto_url) {
+    imgEl.src = user.foto_url;
+    imgEl.style.display = 'block';
+    placeholderEl.style.display = 'none';
+  } else {
+    imgEl.style.display = 'none';
+    placeholderEl.style.display = 'flex';
+    placeholderEl.textContent = user.nama_lengkap.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  }
+  
+  document.getElementById('uploadStatus').style.display = 'none';
+  document.getElementById('aksesStatus').textContent = '';
+  
+  // Reset ke tab pertama
+  const firstTab = new bootstrap.Tab(document.getElementById('foto-tab'));
+  firstTab.show();
+
+  manageModal.show();
+}
+
+// ===== 3. UPLOAD FOTO =====
+async function previewAndUploadFoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    Swal.fire('Error', 'Ukuran file maksimal 2MB!', 'warning');
+    input.value = '';
+    return;
+  }
+
+  const userId = document.getElementById('targetUserId').value;
+  const statusEl = document.getElementById('uploadStatus');
+  
+  statusEl.style.display = 'block';
+  statusEl.className = 'mt-2 text-center small text-primary';
+  statusEl.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Mengupload...';
+
+  try {
+    // Gunakan nama file tetap agar menimpa (upsert) foto lama, menjaga storage tetap bersih
+    const fileExt = file.name.split('.').pop();
+    const fileName = `avatar_${userId}.${fileExt}`;
+    
+    const { error: uploadError } = await supabaseClient.storage
+      .from('avatars')
+      .upload(fileName, file, { upsert: true });
+
+    if (uploadError) throw uploadError;
+
+    const { data: urlData } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
+    const newUrl = urlData.publicUrl + '?t=' + Date.now(); // Cache busting
+
+    // Update database
+    const { error: dbError } = await supabaseClient
+      .from('profiles')
+      .update({ foto_url: newUrl })
+      .eq('id', userId);
+
+    if (dbError) throw dbError;
+
+    // Update UI
+    document.getElementById('currentFoto').src = newUrl;
+    document.getElementById('currentFoto').style.display = 'block';
+    document.getElementById('currentFotoPlaceholder').style.display = 'none';
+    
+    statusEl.className = 'mt-2 text-center small text-success fw-bold';
+    statusEl.innerHTML = '<i class="bi bi-check-circle-fill"></i> Foto berhasil diperbarui!';
+    
+    // Update data lokal
+    const userIndex = allUsers.findIndex(u => u.id === userId);
+    if (userIndex !== -1) {
+      allUsers[userIndex].foto_url = newUrl;
+      renderTable(allUsers); // Refresh tabel di belakang modal
+    }
+
+  } catch (err) {
+    console.error(err);
+    statusEl.className = 'mt-2 text-center small text-danger';
+    statusEl.innerHTML = '<i class="bi bi-x-circle-fill"></i> Gagal: ' + err.message;
+  }
+  input.value = ''; // Reset input
+}
+
+// ===== 4. RESET PASSWORD =====
+async function kirimLinkResetPassword() {
+  const email = document.getElementById('targetUserEmail').value;
+  const nama = document.getElementById('modalUserName').textContent;
+
+  const result = await Swal.fire({
+    title: 'Kirim Link Reset?',
+    html: `Link untuk mengatur ulang password akan dikirim ke:<br><strong>${email}</strong><br><br>User harus membuka email tersebut untuk membuat password baru.`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#a80000',
+    confirmButtonText: 'Ya, Kirim Email'
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/reset-password.html' // Pastikan file ini ada, atau ganti ke 'index.html'
+    });
+
+    if (error) throw error;
+
+    Swal.fire('Berhasil!', `Link reset password telah dikirim ke email ${email}.`, 'success');
+  } catch (err) {
+    Swal.fire('Gagal!', 'Error: ' + err.message, 'error');
+  }
+}
+
+// ===== 5. HAK AKSES PENUH =====
+async function berikanAksesPenuh() {
+  const userId = document.getElementById('targetUserId').value;
+  const statusEl = document.getElementById('aksesStatus');
+  
+  statusEl.className = 'mt-3 text-center small text-primary';
+  statusEl.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Memproses...';
+
+  try {
+    // 1. Ambil semua ID menu yang aktif
+    const { data: menus, error: menuError } = await supabaseClient
+      .from('app_menus')
+      .select('id')
+      .eq('is_active', true);
+    
+    if (menuError) throw menuError;
+
+    // 2. Hapus akses lama user ini
+    await supabaseClient.from('user_menu_access').delete().eq('user_id', userId);
+
+    // 3. Insert akses baru untuk semua menu
+    if (menus && menus.length > 0) {
+      const accessData = menus.map(m => ({
+        user_id: userId,
+        menu_id: m.id
+      }));
+      
+      const { error: insertError } = await supabaseClient
+        .from('user_menu_access')
+        .insert(accessData);
+        
+      if (insertError) throw insertError;
+    }
+
+    statusEl.className = 'mt-3 text-center small text-success fw-bold';
+    statusEl.innerHTML = `<i class="bi bi-check-circle-fill"></i> Berhasil! Akses penuh diberikan (${menus.length} menu).`;
+    Swal.fire('Berhasil!', 'User sekarang memiliki akses ke semua menu.', 'success');
+
+  } catch (err) {
+    statusEl.className = 'mt-3 text-center small text-danger';
+    statusEl.innerHTML = '<i class="bi bi-x-circle-fill"></i> Gagal: ' + err.message;
+    Swal.fire('Gagal!', err.message, 'error');
+  }
+}
+
+async function resetAkses() {
+  const userId = document.getElementById('targetUserId').value;
+  const result = await Swal.fire({
+    title: 'Reset Akses?',
+    text: 'Semua hak akses menu untuk user ini akan dihapus.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#a80000',
+    confirmButtonText: 'Ya, Reset'
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    const { error } = await supabaseClient.from('user_menu_access').delete().eq('user_id', userId);
+    if (error) throw error;
+
+    document.getElementById('aksesStatus').className = 'mt-3 text-center small text-secondary fw-bold';
+    document.getElementById('aksesStatus').innerHTML = '<i class="bi bi-info-circle"></i> Akses user telah dikosongkan.';
+    Swal.fire('Berhasil!', 'Akses user berhasil direset.', 'success');
+  } catch (err) {
+    Swal.fire('Gagal!', err.message, 'error');
+  }
+}
+
+// Init
+loadUsers();
+</script>
+</body>
+</html>
