@@ -22,7 +22,7 @@ th{background:#e8f0ee}
 </div>
 <script>
 let semua = [];
-fetch('https://wmc.free.nf/koneksi.php?api=data&modul=laporan&tabel=close_pelayanan&limit=200')
+fetch('https://wmc.free.nf/api_close.php?limit=200')
   .then(r => r.json())
   .then(hasil => {
     semua = hasil.data || [];
