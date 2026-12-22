@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Close Pelayanan - WMC</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f2f4f7}
+.top{background:#0b5c4d;color:#fff;padding:16px}
+input{padding:10px;width:100%;box-sizing:border-box}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#e8f0ee}
+</style>
+</head>
+<body>
+<div class="top"><h2>Close Pelayanan - WMC</h2><p>Data dari wmc.free.nf - DB RM</p></div>
+<div style="padding:16px">
+<input id="cari" placeholder="Cari nama / no RM / unit...">
+<p id="info">Memuat data...</p>
+<table><thead><tr><th>No RM</th><th>Nama</th><th>Unit</th><th>Tgl</th><th>Status</th><th>Berkas</th></tr></thead><tbody id="list"></tbody></table>
+</div>
+<script>
+let semua = [];
+fetch('https://wmc.free.nf/koneksi.php?api=data&modul=rm&tabel=pasien&limit=200')
+  .then(r => r.json())
+  .then(hasil => {
+    semua = hasil.data || [];
+    tampil(semua);
+    document.getElementById('info').textContent = 'Total: ' + semua.length + ' data';
+  })
+  .catch(() => { document.getElementById('info').textContent = 'Gagal ambil data. Cek API.'; });
+
+function tampil(arr){
+  let html = '';
+  arr.forEach(p => {
+    html += '<tr><td>' + p.no_rm + '</td><td>' + p.nama_pasien + '</td><td>' + p.unit + '</td><td>' + p.tgl + '</td><td>' + p.status + '</td><td>' + (p.jenis_berkas || '') + '</td></tr>';
+  });
+  document.getElementById('list').innerHTML = html;
+}
+
+document.getElementById('cari').addEventListener('input', e => {
+  let kata = e.target.value.toLowerCase();
+  let saring = semua.filter(p => (p.nama_pasien + ' ' + p.no_rm + ' ' + p.unit + ' ' + p.status).toLowerCase().includes(kata));
+  tampil(saring);
+});
+</script>
+</body>
+</html>
