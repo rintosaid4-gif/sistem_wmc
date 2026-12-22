@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload CSV ke Supabase - WMC</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="koneksi.js"></script>
+<style>
+* { box-sizing:border-box; }
+body { margin:0; font-family:Arial,Helvetica,sans-serif; background:#f5f5f5; color:#333; font-size:13px; }
+.header { height:70px; background:#fff; border-top:3px solid #526e7b; border-bottom:1px solid #ddd; display:flex; align-items:center; padding:0 22px; font-size:18px; gap:10px; }
+.container { padding:20px; max-width:1100px; margin:0 auto; }
+.panel { background:#fff; border:1px solid #ddd; border-radius:3px; padding:20px; margin-bottom:20px; }
+h3 { margin:0 0 15px; color:#526e7b; border-bottom:2px solid #eee; padding-bottom:10px; }
+label { font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:5px; }
+.form-control { width:100%; height:37px; padding:7px 12px; border:1px solid #d5d5d5; border-radius:3px; font-size:13px; }
+input[type=file] { height:auto; padding:8px; }
+.tabs { display:flex; gap:0; margin-bottom:15px; }
+.tab { padding:10px 20px; border:1px solid #d5d5d5; background:#f8f9fa; cursor:pointer; font-weight:600; }
+.tab.active { background:#526e7b; color:#fff; border-color:#526e7b; }
+.tab:first-child { border-radius:3px 0 0 3px; }
+.tab:last-child { border-radius:0 3px 3px 0; }
+.btn { border:none; border-radius:3px; height:37px; padding:0 20px; cursor:pointer; font-size:13px; font-weight:600; }
+.btn-primary { background:#526e7b; color:#fff; }
+.btn-primary:hover { background:#3e545e; }
+.btn-success { background:#217346; color:#fff; }
+.btn-reset { background:#fff; color:#333; border:1px solid #d5d5d5; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.progress { height:20px; background:#eee; border-radius:10px; overflow:hidden; margin:12px 0; display:none; }
+.progress-bar { height:100%; background:#217346; width:0%; color:#fff; font-size:11px; text-align:center; line-height:20px; transition:width .3s; }
+.table-scroll { overflow-x:auto; max-height:400px; overflow-y:auto; }
+table { width:100%; border-collapse:collapse; font-size:11px; min-width:1000px; }
+th,td { border:1px solid #ddd; padding:6px 8px; white-space:nowrap; }
+th { background:#f8f9fa; position:sticky; top:0; }
+code { background:#f1f1f1; padding:2px 6px; border-radius:3px; font-size:12px; }
+.log { background:#1e1e1e; color:#d4d4d4; padding:12px; border-radius:3px; font-size:12px; max-height:200px; overflow-y:auto; white-space:pre-wrap; margin-top:12px; display:none; }
+.info { background:#e3f2fd; border:1px solid #2196f3; padding:10px; border-radius:3px; margin-bottom:15px; font-size:12px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="header"><span style="font-size:25px">▣</span><span>Upload CSV - Laporan Rekam Medis</span></div>
+<div class="container">
+
+  <div class="panel">
+    <h3>1. Sumber CSV</h3>
+    <div class="tabs">
+      <div class="tab active" id="tabFile" onclick="switchTab('file')">📁 Upload File CSV</div>
+      <div class="tab" id="tabGithub" onclick="switchTab('github')">🐙 Ambil dari GitHub</div>
+    </div>
+
+    <div id="boxFile">
+      <label>Pilih File CSV</label>
+      <input type="file" id="fileCSV" class="form-control" accept=".csv">
+    </div>
+
+    <div id="boxGithub" style="display:none">
+      <label>Link Raw GitHub (contoh: https://raw.githubusercontent.com/username/repo/main/data.csv)</label>
+      <input type="text" id="githubUrl" class="form-control" placeholder="https://raw.githubusercontent.com/.../data.csv">
+      <div style="margin-top:8px; font-size:12px; color:#666;">
+        Kalau link kamu masih <code>github.com/.../blob/...</code> akan otomatis diubah ke <code>raw.githubusercontent.com</code>.<br>
+        File di GitHub harus <b>Public</b>, kalau Private tidak bisa ditarik langsung.
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px;">
+        <button class="btn btn-primary" onclick="fetchFromGithub()">⬇ Ambil dari GitHub</button>
+      </div>
+    </div>
+
+    <div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="previewCSV()">👁 Preview CSV</button>
+      <button class="btn btn-reset" onclick="resetAll()">Reset</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panelPreview" style="display:none">
+    <h3>2. Preview Data (<span id="previewCount">0</span> baris)</h3>
+    <div class="info" id="previewInfo"></div>
+    <div class="table-scroll"><table id="previewTable"><thead></thead><tbody></tbody></table></div>
+    <div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <label style="margin:0">Nama Tabel:</label>
+      <select id="targetTable" class="form-control" style="width:220px">
+        <option value="kunjungan_pasien" selected>kunjungan_pasien</option>
+      </select>
+      <label style="margin:0"><input type="checkbox" id="skipHeader" checked> Baris pertama = Header</label>
+      <label style="margin:0"><input type="checkbox" id="hapusDulu"> Hapus data lama dulu (hati-hati!)</label>
+      <button class="btn btn-success" id="btnUpload" onclick="uploadToSupabase()">⬆ Upload ke Supabase</button>
+    </div>
+    <div class="progress" id="progressWrap"><div class="progress-bar" id="progressBar">0%</div></div>
+    <div class="log" id="logBox"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Format CSV yang Benar</h3>
+    <div style="font-size:12px; line-height:1.8;">
+      Baris pertama harus header, urutan bebas, nama kolom harus sama dengan di Supabase:<br>
+      <code>tanggal_berobat,no_identitas,no_id,no_rm,nama_pasien,no_register,tanggal_lahir,jenis_kelamin,alamat,kewarganegaraan,status_kunjungan,kontraktor,perusahaan,singkatan_perusahaan,departemen,pekerjaan,asal_layanan,dokter,status_pemeriksaan,icd10_dokter,diagnosa_dokter</code><br><br>
+      Contoh 1 baris:<br>
+      <code>2026-12-23,123456789,ID001,RM001,Budi Santoso,REG001,1990-01-15,Laki-laki,Jl. Merdeka No.1,WNI,Baru,PT IWIP,PT Indonesia Weda Bay Industrial Park,IWIP,Clinic,Perawat,Rawat Jalan,dr. Andi,Sudah Close,J06.9,ISPA</code><br><br>
+      Tanggal harus format <b>YYYY-MM-DD</b> (2026-12-23), bukan 23/12/2026.
+    </div>
+  </div>
+
+</div>
+
+<script>
+let csvRows = [];
+let csvHeaders = [];
+
+function switchTab(mode){
+  document.getElementById('tabFile').classList.toggle('active', mode==='file');
+  document.getElementById('tabGithub').classList.toggle('active', mode==='github');
+  document.getElementById('boxFile').style.display = mode==='file' ? 'block' : 'none';
+  document.getElementById('boxGithub').style.display = mode==='github' ? 'block' : 'none';
+}
+function log(msg){
+  const box = document.getElementById('logBox');
+  box.style.display='block';
+  box.textContent += msg + '\n';
+  box.scrollTop = box.scrollHeight;
+}
+function resetAll(){
+  csvRows=[]; csvHeaders=[];
+  document.getElementById('fileCSV').value='';
+  document.getElementById('githubUrl').value='';
+  document.getElementById('panelPreview').style.display='none';
+  document.getElementById('logBox').textContent='';
+  document.getElementById('logBox').style.display='none';
+  document.getElementById('progressWrap').style.display='none';
+}
+
+// --- Parser CSV yang benar (handle koma di dalam "...") ---
+function parseCSV(text){
+  const rows=[]; let row=[], cur='', inQuote=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i], next=text[i+1];
+    if(c==='"'){
+      if(inQuote && next==='"'){ cur+='"'; i++; }
+      else inQuote=!inQuote;
+    } else if(c===',' && !inQuote){ row.push(cur); cur=''; }
+    else if((c==='\n' || c==='\r') && !inQuote){
+      if(c==='\r' && next==='\n') i++;
+      row.push(cur); rows.push(row); row=[]; cur='';
+    } else cur+=c;
+  }
+  if(cur!=='' || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r=>r.some(v=>String(v).trim()!==''));
+}
+
+function normalizeGithubUrl(url){
+  url=url.trim();
+  // github.com/user/repo/blob/main/file.csv -> raw.githubusercontent.com/user/repo/main/file.csv
+  if(url.includes('github.com') && url.includes('/blob/')){
+    url = url.replace('github.com','raw.githubusercontent.com').replace('/blob/','/');
+  }
+  return url;
+}
+
+async function fetchFromGithub(){
+  let url = document.getElementById('githubUrl').value.trim();
+  if(!url){ alert('Isi dulu link GitHub-nya'); return; }
+  url = normalizeGithubUrl(url);
+  document.getElementById('githubUrl').value = url;
+  try{
+    log('Mengambil dari GitHub: '+url);
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('Gagal ambil file, HTTP '+res.status+' - pastikan repo Public dan link Raw benar');
+    const text = await res.text();
+    handleCSVText(text, 'GitHub');
+  }catch(e){ alert(e.message); log('ERROR: '+e.message); }
+}
+
+function previewCSV(){
+  const file = document.getElementById('fileCSV').files[0];
+  if(!file && !csvRows.length){
+    // Kalau sudah ada data dari GitHub, langsung preview saja
+    if(csvRows.length){ showPreview(); return; }
+    alert('Pilih dulu file CSV-nya, atau ambil dari GitHub'); return;
+  }
+  if(file){
+    const reader = new FileReader();
+    reader.onload = e => handleCSVText(e.target.result, file.name);
+    reader.readAsText(file);
+  } else {
+    showPreview();
+  }
+}
+
+function handleCSVText(text, source){
+  // Hapus BOM kalau ada
+  if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+  const all = parseCSV(text);
+  if(all.length < 2){ alert('CSV kosong / hanya header'); return; }
+  const useHeader = document.getElementById('skipHeader').checked;
+  if(useHeader){
+    csvHeaders = all[0].map(h=>String(h).trim());
+    csvRows = all.slice(1);
+  } else {
+    csvHeaders = all[0].map((_,i)=>'col'+(i+1));
+    csvRows = all;
+  }
+  log(`Berhasil baca ${source}: ${csvRows.length} baris, ${csvHeaders.length} kolom`);
+  showPreview();
+}
+
+function showPreview(){
+  document.getElementById('panelPreview').style.display='block';
+  document.getElementById('previewCount').textContent = csvRows.length.toLocaleString('id-ID');
+  document.getElementById('previewInfo').innerHTML = 'Kolom terdeteksi: <b>'+csvHeaders.join(', ')+'</b><br>Menampilkan 10 baris pertama. Cek tanggal harus YYYY-MM-DD.';
+  const thead = document.querySelector('#previewTable thead');
+  const tbody = document.querySelector('#previewTable tbody');
+  thead.innerHTML = '<tr><th>No</th>' + csvHeaders.map(h=>`<th>${h}</th>`).join('') + '</tr>';
+  tbody.innerHTML = csvRows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td>`+csvHeaders.map((_,j)=>`<td>${(r[j]??'')}</td>`).join('')+'</tr>').join('');
+  document.getElementById('panelPreview').scrollIntoView({behavior:'smooth'});
+}
+
+// Konversi header CSV ke nama kolom Supabase
+function mapRowToSupabase(row){
+  const obj={};
+  csvHeaders.forEach((h,i)=>{
+    let key = String(h).trim().toLowerCase().replace(/\s+/g,'_');
+    // Alias biar fleksibel
+    const alias = {
+      'tanggal_berobat':'tanggal_berobat','tgl_berobat':'tanggal_berobat',
+      'no_identitas':'no_identitas','nik':'no_identitas','no_ktp':'no_identitas',
+      'no_id':'no_id','noid':'no_id','no__id':'no_id',
+      'no_rm':'no_rm','no._rm':'no_rm','norm':'no_rm',
+      'nama_pasien':'nama_pasien','nama':'nama_pasien',
+      'no_register':'no_register','no_registrasi':'no_register','noreg':'no_register',
+      'tanggal_lahir':'tanggal_lahir','tgl_lahir':'tanggal_lahir','tgl_lahir_':'tanggal_lahir',
+      'jenis_kelamin':'jenis_kelamin','jk':'jenis_kelamin','gender':'jenis_kelamin',
+      'alamat':'alamat',
+      'kewarganegaraan':'kewarganegaraan','warga_negara':'kewarganegaraan',
+      'status_kunjungan':'status_kunjungan','kunjungan':'status_kunjungan',
+      'kontraktor':'kontraktor','perusahaan':'perusahaan',
+      'singkatan_perusahaan':'singkatan_perusahaan','singkatan':'singkatan_perusahaan',
+      'departemen':'departemen','pekerjaan':'pekerjaan',
+      'layanan':'asal_layanan','asal_layanan':'asal_layanan',
+      'dokter':'dokter','status_pemeriksaan':'status_pemeriksaan',
+      'icd_10':'icd10_dokter','icd10':'icd10_dokter','icd_10_dokter':'icd10_dokter',
+      'diagnosa_dokter':'diagnosa_dokter','diagnosa':'diagnosa_dokter'
+    };
+    key = alias[key] || key;
+    let v = (row[i]??'').toString().trim();
+    // Normalisasi tanggal DD/MM/YYYY -> YYYY-MM-DD
+    if((key==='tanggal_berobat' || key==='tanggal_lahir') && v.includes('/')){
+      const p=v.split('/');
+      if(p.length===3) v=`${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+    }
+    if(v==='-' || v.toLowerCase()==='null') v='';
+    if(v!=='') obj[key]=v;
+  });
+  return obj;
+}
+
+async function uploadToSupabase(){
+  if(!csvRows.length){ alert('Tidak ada data'); return; }
+  const table = document.getElementById('targetTable').value;
+  if(!confirm(`Upload ${csvRows.length.toLocaleString('id-ID')} baris ke tabel ${table}?`)) return;
+
+  const btn = document.getElementById('btnUpload');
+  btn.disabled = true;
+  document.getElementById('logBox').textContent='';
+  document.getElementById('progressWrap').style.display='block';
+  log('Mulai upload ke '+table+'...');
+
+  try{
+    if(document.getElementById('hapusDulu').checked){
+      if(!confirm('YAKIN hapus semua data lama di '+table+'? Ini tidak bisa dibatalkan!')){ btn.disabled=false; return; }
+      log('Menghapus data lama...');
+      const { error: delErr } = await window.supabaseClient.from(table).delete().neq('id', 0);
+      if(delErr) throw delErr;
+      log('Data lama terhapus.');
+    }
+
+    const BATCH = 500;
+    let sukses = 0, gagal = 0;
+    for(let i=0; i<csvRows.length; i+=BATCH){
+      const batch = csvRows.slice(i, i+BATCH).map(mapRowToSupabase).filter(o=>Object.keys(o).length);
+      if(!batch.length) continue;
+      const { error } = await window.supabaseClient.from(table).insert(batch);
+      if(error){
+        gagal += batch.length;
+        log(`Batch ${i+1}-${i+batch.length} GAGAL: ${error.message}`);
+        console.error(error);
+      } else {
+        sukses += batch.length;
+        log(`Batch ${i+1}-${i+batch.length} OK (${sukses}/${csvRows.length})`);
+      }
+      const pct = Math.round(((i+batch.length)/csvRows.length)*100);
+      document.getElementById('progressBar').style.width = pct+'%';
+      document.getElementById('progressBar').textContent = pct+'%';
+    }
+    log(`SELESAI. Sukses: ${sukses}, Gagal: ${gagal}`);
+    alert(`Upload selesai!\nSukses: ${sukses}\nGagal: ${gagal}`);
+  }catch(e){
+    log('ERROR FATAL: '+e.message);
+    alert('Gagal upload: '+e.message);
+  }finally{ btn.disabled=false; }
+}
+</script>
+</body>
+</html>
