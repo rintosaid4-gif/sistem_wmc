@@ -65,33 +65,55 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
 }
 .menu-group-items.expanded { max-height: 600px; opacity: 1; }
 
+/* Style untuk item di dalam kelompok (dengan Ikon + Dot) */
 .menu-group-items .menu-link {
   font-size: 12px;
-  padding-left: 38px;
+  padding-left: 42px;
   position: relative;
   min-height: 34px;
+  display: flex;
+  align-items: center;
+}
+.menu-group-items .menu-link .menu-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 19px;
+  text-align: center;
+  font-size: 14px;
+  opacity: 0.7;
+  transition: opacity 0.2s;
 }
 .menu-group-items .menu-link::before {
   content: '';
   position: absolute;
-  left: 18px;
+  left: 34px;
   top: 50%;
   transform: translateY(-50%);
-  width: 5px;
-  height: 5px;
-  background: rgba(255,255,255,0.5);
+  width: 4px;
+  height: 4px;
+  background: rgba(255,255,255,0.4);
   border-radius: 50%;
-  transition: background 0.2s;
+  transition: all 0.2s;
 }
 .menu-group-items .menu-link.active {
   background: rgba(255,255,255,0.15);
   font-weight: 700;
   border-left: 3px solid rgba(255,255,255,0.8);
-  padding-left: 35px;
+  padding-left: 39px;
   color: #fff;
 }
-.menu-group-items .menu-link.active::before { background: #fff; width: 6px; height: 6px; }
+.menu-group-items .menu-link.active::before { 
+  background: #fff; 
+  width: 5px; 
+  height: 5px; 
+}
+.menu-group-items .menu-link.active .menu-icon { 
+  opacity: 1; 
+}
 
+/* Style untuk menu level atas (seperti Dashboard) */
 .menu-link {
   width: 100%;
   min-height: 38px;
@@ -260,7 +282,7 @@ async function updateProfileAvatar() {
 }
 
 // ==========================================
-// 2. LOAD MENU DINAMIS DENGAN STATE PERSISTENCE
+// 2. LOAD MENU DINAMIS BERDASARKAN GRUP
 // ==========================================
 async function loadDynamicMenu() {
   const container = document.getElementById('dynamicMenuContainer');
@@ -268,7 +290,8 @@ async function loadDynamicMenu() {
   try {
     let menus = [];
     if (roleUser === 'super_admin') {
-      const { data, error } = await supabaseClient.from('app_menus').select('id, nama_menu, icon, url, kategori, urutan').eq('is_active', true).order('urutan', { ascending: true });
+      // PERUBAHAN: Menambahkan 'grup' dan 'kategori' ke select
+      const { data, error } = await supabaseClient.from('app_menus').select('id, nama_menu, icon, url, grup, kategori, urutan').eq('is_active', true).order('urutan', { ascending: true });
       if (error) throw error;
       menus = data || [];
     } else {
@@ -279,7 +302,8 @@ async function loadDynamicMenu() {
         container.innerHTML = '<div class="text-white-50 text-center py-3" style="font-size: 11px;">Tidak ada menu yang diizinkan.</div>';
         return;
       }
-      const { data, error } = await supabaseClient.from('app_menus').select('id, nama_menu, icon, url, kategori, urutan').in('id', allowedMenuIds).eq('is_active', true).order('urutan', { ascending: true });
+      // PERUBAHAN: Menambahkan 'grup' dan 'kategori' ke select
+      const { data, error } = await supabaseClient.from('app_menus').select('id, nama_menu, icon, url, grup, kategori, urutan').in('id', allowedMenuIds).eq('is_active', true).order('urutan', { ascending: true });
       if (error) throw error;
       menus = data || [];
     }
@@ -310,26 +334,34 @@ async function loadDynamicMenu() {
               </a>`;
     }
 
-    // 2. Kelompokkan sisa menu
+    // 2. Kelompokkan sisa menu berdasarkan GRUP (bukan kategori)
     const groupedMenus = {};
     otherMenus.forEach(m => {
-      const kat = m.kategori || 'Lainnya';
-      if (!groupedMenus[kat]) groupedMenus[kat] = [];
-      groupedMenus[kat].push(m);
+      const g = m.grup || 'Lainnya';
+      if (!groupedMenus[g]) groupedMenus[g] = [];
+      groupedMenus[g].push(m);
     });
 
-    for (const [kat, items] of Object.entries(groupedMenus)) {
+    for (const [g, items] of Object.entries(groupedMenus)) {
+      // Urutkan menu di dalam grup berdasarkan 'urutan'
+      items.sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+      
       html += `
         <div class="menu-group">
           <button class="menu-group-title" onclick="toggleMenuGroup(this)">
             <span style="display:flex; align-items:center; gap:9px;">
               <span class="menu-icon"><i class="bi bi-folder2-open"></i></span>
-              <span>${kat}</span>
+              <span>${g}</span>
             </span>
             <i class="bi bi-chevron-down chevron"></i>
           </button>
           <div class="menu-group-items">
-            ${items.map(m => `<a href="#" class="menu-link iframe-link" data-title="${m.nama_menu}" data-url="${m.url}"><span>${m.nama_menu}</span></a>`).join('')}
+            ${items.map(m => `
+              <a href="#" class="menu-link iframe-link" data-title="${m.nama_menu}" data-url="${m.url}">
+                <span class="menu-icon"><i class="bi ${m.icon || 'bi-circle'}"></i></span>
+                <span>${m.nama_menu}</span>
+              </a>
+            `).join('')}
           </div>
         </div>
       `;
@@ -342,7 +374,6 @@ async function loadDynamicMenu() {
     // ==========================================
     const savedUrl = localStorage.getItem('wmc_active_menu_url');
     const savedTitle = localStorage.getItem('wmc_active_menu_title');
-    const savedGroup = localStorage.getItem('wmc_open_menu_group');
     const savedScroll = localStorage.getItem('wmc_sidebar_scroll');
 
     let targetUrl = savedUrl;
@@ -352,25 +383,20 @@ async function loadDynamicMenu() {
     document.querySelectorAll('.iframe-link').forEach(l => l.classList.remove('active'));
 
     if (savedUrl) {
-      // Cari link yang sesuai dengan URL yang tersimpan
       const activeLink = document.querySelector(`.iframe-link[data-url="${savedUrl}"]`);
       if (activeLink) {
         activeLink.classList.add('active');
-        
-        // Buka kelompok (accordion) tempat link ini berada
         const parentGroup = activeLink.closest('.menu-group');
         if (parentGroup) {
           parentGroup.querySelector('.menu-group-title').classList.add('expanded');
           parentGroup.querySelector('.menu-group-items').classList.add('expanded');
         }
       } else {
-        // Fallback jika URL lama sudah tidak valid (misal: hak akses dicabut)
         const firstLink = document.querySelector('.iframe-link');
         if (firstLink) {
           firstLink.classList.add('active');
           targetUrl = firstLink.getAttribute('data-url');
           targetTitle = firstLink.getAttribute('data-title');
-          
           const firstGroup = firstLink.closest('.menu-group');
           if (firstGroup) {
             firstGroup.querySelector('.menu-group-title').classList.add('expanded');
@@ -379,13 +405,11 @@ async function loadDynamicMenu() {
         }
       }
     } else {
-      // Pertama kali load (belum ada data di localStorage)
       const firstLink = document.querySelector('.iframe-link');
       if (firstLink) {
         firstLink.classList.add('active');
         targetUrl = firstLink.getAttribute('data-url');
         targetTitle = firstLink.getAttribute('data-title');
-        
         const firstGroup = firstLink.closest('.menu-group');
         if (firstGroup) {
           firstGroup.querySelector('.menu-group-title').classList.add('expanded');
@@ -394,14 +418,12 @@ async function loadDynamicMenu() {
       }
     }
 
-    // Terapkan ke Topbar dan Iframe
     if (targetUrl) {
       document.getElementById('pageTitle').textContent = targetTitle || 'Dashboard';
       document.getElementById('breadcrumbTitle').textContent = targetTitle || 'Dashboard';
       document.getElementById('contentFrame').src = targetUrl;
     }
 
-    // Kembalikan posisi scroll sidebar agar tidak lompat ke atas
     if (savedScroll) {
       setTimeout(() => {
         document.getElementById('sidebarMenu').scrollTop = parseInt(savedScroll, 10);
@@ -422,7 +444,6 @@ function toggleMenuGroup(btn) {
   const items = btn.nextElementSibling;
   items.classList.toggle('expanded');
 
-  // Simpan ke localStorage apakah kelompok ini terbuka atau tidak
   if (btn.classList.contains('expanded')) {
     const groupTitle = btn.querySelector('span:last-child').textContent.trim();
     localStorage.setItem('wmc_open_menu_group', groupTitle);
@@ -447,28 +468,22 @@ function attachMenuListeners() {
   document.querySelectorAll('.iframe-link').forEach(link => {
     link.addEventListener('click', function(e) {
       e.preventDefault();
-      
-      // Hapus active dari semua, tambahkan ke yang diklik
       document.querySelectorAll('.iframe-link').forEach(l => l.classList.remove('active'));
       this.classList.add('active');
       
       const url = this.getAttribute('data-url');
       const title = this.getAttribute('data-title');
       
-      // === SIMPAN STATE KE LOCALSTORAGE ===
       localStorage.setItem('wmc_active_menu_url', url);
       localStorage.setItem('wmc_active_menu_title', title);
       
-      // Simpan juga kelompok mana yang terbuka
       const parentGroup = this.closest('.menu-group');
       if (parentGroup) {
         const groupTitle = parentGroup.querySelector('.menu-group-title span:last-child').textContent.trim();
         localStorage.setItem('wmc_open_menu_group', groupTitle);
       } else {
-        // Jika ini menu level atas (seperti Dashboard), hapus state kelompok
         localStorage.removeItem('wmc_open_menu_group');
       }
-      // ======================================
 
       pageTitle.textContent = title;
       breadcrumbTitle.textContent = title;
@@ -512,7 +527,7 @@ mobileToggle.addEventListener('click', () => toggleSidebar(true));
 sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
 
 // ==========================================
-// 6. FUNGSI LOGOUT (Hapus state saat logout)
+// 6. FUNGSI LOGOUT
 // ==========================================
 function logout() {
   if(confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
@@ -520,13 +535,10 @@ function logout() {
     localStorage.removeItem('nama_login');
     localStorage.removeItem('role_login');
     localStorage.removeItem('id_login');
-    
-    // Hapus state menu saat logout agar bersih untuk user berikutnya
     localStorage.removeItem('wmc_active_menu_url');
     localStorage.removeItem('wmc_active_menu_title');
     localStorage.removeItem('wmc_open_menu_group');
     localStorage.removeItem('wmc_sidebar_scroll');
-    
     window.location.href = 'login.html';
   }
 }
