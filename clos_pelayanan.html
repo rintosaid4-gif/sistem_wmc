@@ -4,23 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multi Laporan Rekam Medis - WMC</title>
-
-<!-- SELECT2 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-
-<!-- LIBRARY EKSTERNAL UNTUK EXPORT -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
-
-<!-- SUPABASE & KONEKSI -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="koneksi.js"></script>
-
 <style>
-/* ==========================================
-   STYLE ASLI ANDA (DIPERTAHANKAN 100%)
-   ========================================== */
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5; color: #333; font-size: 13px; }
 .header { height: 96px; background: #fff; border-top: 3px solid #526e7b; border-bottom: 1px solid #ddd; display: flex; align-items: center; padding: 0 22px; font-size: 18px; gap: 10px; }
@@ -29,7 +19,6 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 .form-row { display: grid; grid-template-columns: 200px minmax(200px, 580px); align-items: center; gap: 0; }
 .form-control { width: 100%; height: 37px; padding: 7px 12px; border: 1px solid #d5d5d5; border-radius: 3px; background: white; font-size: 13px; color: #333; }
 .form-control:focus { outline: none; border-color: #6b8794; box-shadow: 0 0 3px rgba(70,120,140,.3); }
-
 .select2-container { width: 100% !important; max-width: 580px; font-size: 13px; }
 .select2-container--default .select2-selection--single { height: 37px !important; border: 1px solid #d5d5d5 !important; border-radius: 3px !important; background: #fff; }
 .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 35px !important; padding-left: 12px !important; color: #333; }
@@ -42,357 +31,260 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 .select2-results__option { padding: 11px 12px !important; font-size: 13px; }
 .select2-container--default .select2-results__option--highlighted[aria-selected] { background-color: #2998e5 !important; color: white !important; }
 .select2-container--default .select2-results__option[aria-selected=true] { background: #f1f1f1; color: #333; }
-
-.report-frame { width: 100%; height: 1100px; border: 0; display: block; background: #f5f5f5; }
 .footer { padding: 20px; color: #888; font-size: 11px; }
 
-/* ==========================================
-   STYLE TAMBAHAN KHUSUS LAPORAN 23
-   ========================================== */
-.filter-row {
-    display: grid;
-    grid-template-columns: 120px 1fr 120px 1fr 120px;
-    align-items: end;
-    gap: 15px;
-    margin-bottom: 20px;
-}
-.filter-row label { font-size: 13px; color: #333; margin-bottom: 5px; display: block; }
-.btn-primary-custom {
-    background: #526e7b; color: white; border: none; border-radius: 3px;
-    height: 37px; cursor: pointer; font-size: 13px; font-weight: 600; transition: background 0.2s;
-}
-.btn-primary-custom:hover { background: #3e545e; }
+/* FILTER 23 - DIPERBAIKI */
+.filter-box { background:#f8f9fa; border:1px solid #eee; border-radius:3px; padding:15px; margin-bottom:20px; }
+.filter-grid { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px; margin-bottom:12px; }
+.filter-grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+.filter-box label { font-size:12px; color:#555; margin-bottom:5px; display:block; font-weight:600; }
+.filter-actions { display:flex; gap:10px; }
+.btn-primary-custom { background:#526e7b; color:white; border:none; border-radius:3px; height:37px; cursor:pointer; font-size:13px; font-weight:600; padding:0 20px; }
+.btn-primary-custom:hover { background:#3e545e; }
+.btn-reset { background:#fff; color:#333; border:1px solid #d5d5d5; border-radius:3px; height:37px; cursor:pointer; font-size:13px; padding:0 18px; }
+.btn-reset:hover { background:#f1f1f1; }
 
-.stats-container {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;
-}
-.stat-card { padding: 15px; border-radius: 3px; text-align: center; border-left: 4px solid #ccc; }
-.stat-card.blue { background: #e3f2fd; border-color: #2196f3; }
-.stat-card.green { background: #e8f5e9; border-color: #4caf50; }
-.stat-card.orange { background: #fff3e0; border-color: #ff9800; }
-.stat-value { font-size: 24px; font-weight: bold; margin-bottom: 5px; color: #333; }
-.stat-label { font-size: 12px; color: #555; }
-
-.export-buttons { display: flex; gap: 10px; margin-bottom: 15px; }
-.btn-export {
-    border: none; padding: 8px 15px; border-radius: 3px; cursor: pointer;
-    font-size: 13px; display: flex; align-items: center; gap: 6px; color: white; font-weight: 600; transition: opacity 0.2s;
-}
-.btn-export:hover { opacity: 0.9; }
-.btn-excel { background: #217346; }
-.btn-pdf { background: #b30b00; }
-
-.loading-spinner { text-align: center; padding: 40px; color: #666; }
-.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.data-table th, .data-table td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; }
-.data-table th { background-color: #f8f9fa; font-weight: 600; color: #333; white-space: nowrap; }
-.data-table tr:nth-child(even) { background-color: #fcfcfc; }
-.data-table tr:hover { background-color: #f1f5f9; }
-.badge-close { background: #d1e7dd; color: #0f5132; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
-.badge-open { background: #fff3cd; color: #664d03; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
-
+.stats-container { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; margin-bottom:20px; }
+.stat-card { padding:15px; border-radius:3px; text-align:center; border-left:4px solid #ccc; }
+.stat-card.blue { background:#e3f2fd; border-color:#2196f3; }
+.stat-card.green { background:#e8f5e9; border-color:#4caf50; }
+.stat-card.orange { background:#fff3e0; border-color:#ff9800; }
+.stat-value { font-size:24px; font-weight:bold; margin-bottom:5px; color:#333; }
+.stat-label { font-size:12px; color:#555; }
+.export-buttons { display:flex; gap:10px; margin-bottom:15px; align-items:center; }
+.btn-export { border:none; padding:8px 15px; border-radius:3px; cursor:pointer; font-size:13px; display:flex; align-items:center; gap:6px; color:white; font-weight:600; }
+.btn-export:hover { opacity:.9; }
+.btn-excel { background:#217346; }
+.btn-pdf { background:#b30b00; }
+.loading-spinner { text-align:center; padding:40px; color:#666; }
+.data-table { width:100%; border-collapse:collapse; font-size:12px; }
+.data-table th, .data-table td { border:1px solid #ddd; padding:8px 10px; text-align:left; }
+.data-table th { background-color:#f8f9fa; font-weight:600; color:#333; white-space:nowrap; }
+.data-table tr:nth-child(even) { background-color:#fcfcfc; }
+.data-table tr:hover { background-color:#f1f5f9; }
+.badge-close { background:#d1e7dd; color:#0f5132; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; white-space:nowrap; }
+.badge-open { background:#fff3cd; color:#664d03; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; white-space:nowrap; }
 @media(max-width:768px) {
-    .header { height: 65px; font-size: 16px; }
-    .container { padding: 10px; }
-    .panel { padding: 12px; }
-    .form-row { display: block; }
-    .form-row label { display: block; margin-bottom: 8px; }
-    .select2-container { max-width: 100%; }
-    .report-frame { height: 1200px; }
-    
-    /* Responsive untuk fitur baru */
-    .filter-row { grid-template-columns: 1fr; }
-    .stats-container { grid-template-columns: 1fr; }
-    .export-buttons { flex-direction: column; }
-    .btn-export { width: 100%; justify-content: center; }
+  .header { height:65px; font-size:16px; } .container { padding:10px; } .panel { padding:12px; }
+  .form-row { display:block; } .form-row label { display:block; margin-bottom:8px; }
+  .select2-container { max-width:100%; } .filter-grid,.filter-grid-2 { grid-template-columns:1fr; }
+  .stats-container { grid-template-columns:1fr; } .export-buttons { flex-direction:column; align-items:stretch; } .btn-export { justify-content:center; }
 }
 </style>
 </head>
-
 <body>
-
-<div class="header">
-    <span style="font-size:25px">▣</span>
-    <span>Laporan Rekam Medis</span>
-</div>
-
+<div class="header"><span style="font-size:25px">▣</span><span>Laporan Rekam Medis</span></div>
 <div class="container">
-    <div class="panel">
-        <div class="form-row">
-            <label for="pilihLaporan">Laporan</label>
-            <select id="pilihLaporan" class="form-control" style="width:100%">
-                <option value="">- PILIH LAPORAN -</option>
-                <option value="1">1. INFORMASI LOKASI PASIEN</option>
-                <option value="2">2. INFORMASI KUNJUNGAN RAWAT JALAN</option>
-                <option value="3">3. INFORMASI STATISTIK DIAGNOSA</option>
-                <option value="4">4. INFORMASI TINDAKAN PER UNIT</option>
-                <option value="5">5. INFORMASI STATISTIK JUMLAH PASIEN YANG DILAYANI DOKTER</option>
-                <option value="6">6. INFORMASI PENYAKIT PER UNIT</option>
-                <option value="23">23. LAPORAN CLOSE PELAYANAN</option>
-            </select>
-        </div>
+  <div class="panel">
+    <div class="form-row">
+      <label for="pilihLaporan">Laporan</label>
+      <select id="pilihLaporan" class="form-control" style="width:100%">
+        <option value="">- PILIH LAPORAN -</option>
+        <option value="1">1. INFORMASI LOKASI PASIEN</option>
+        <option value="2">2. INFORMASI KUNJUNGAN RAWAT JALAN</option>
+        <option value="3">3. INFORMASI STATISTIK DIAGNOSA</option>
+        <option value="4">4. INFORMASI TINDAKAN PER UNIT</option>
+        <option value="5">5. INFORMASI STATISTIK JUMLAH PASIEN YANG DILAYANI DOKTER</option>
+        <option value="6">6. INFORMASI PENYAKIT PER UNIT</option>
+        <option value="23">23. LAPORAN CLOSE PELAYANAN</option>
+      </select>
     </div>
-
-    <!-- AREA DINAMIS: Akan diisi oleh JavaScript -->
-    <div id="dynamicReportArea"></div>
+  </div>
+  <div id="dynamicReportArea"></div>
 </div>
+<div class="footer">© 2026 Wedabay Medical Center (WMC) • Powered by Supabase</div>
 
-<div class="footer">
-    © 2026 Wedabay Medical Center (WMC) • Powered by Supabase
-</div>
-
-<!-- JQUERY -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<!-- SELECT2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
 <script>
-let rawDataLaporan23 = [];
+let filteredData23 = [];
+let isLoading23 = false;
 
-$(document).ready(function() {
-    if (typeof window.supabaseClient === 'undefined') {
-        console.error("Gagal memuat koneksi database. Pastikan file koneksi.js ada.");
-    }
-
-    $('#pilihLaporan').select2({
-        placeholder: '- PILIH LAPORAN -',
-        width: '100%',
-        minimumResultsForSearch: 0,
-        language: {
-            noResults: function() { return 'Laporan tidak ditemukan'; },
-            searching: function() { return 'Mencari laporan...'; }
-        }
-    });
-
-    $('#pilihLaporan').on('change', function() {
-        pilihLaporan(this.value);
-    });
-
-    // Cek URL Parameter saat pertama kali load
-    const urlParams = new URLSearchParams(window.location.search);
-    const initialLaporan = urlParams.get('laporan');
-    if (initialLaporan) {
-        $('#pilihLaporan').val(initialLaporan).trigger('change');
-    }
+$(document).ready(function(){
+  $('#pilihLaporan').select2({ placeholder:'- PILIH LAPORAN -', width:'100%', minimumResultsForSearch:0,
+    language:{ noResults:()=> 'Laporan tidak ditemukan', searching:()=> 'Mencari laporan...' }});
+  $('#pilihLaporan').on('change', function(){ pilihLaporan(this.value); });
+  const initial = new URLSearchParams(window.location.search).get('laporan');
+  if(initial){ $('#pilihLaporan').val(initial).trigger('change'); }
 });
 
-function pilihLaporan(kode) {
-    const area = document.getElementById('dynamicReportArea');
-    const url = new URL(window.location.href);
+function pilihLaporan(kode){
+  const area = document.getElementById('dynamicReportArea');
+  const url = new URL(window.location.href);
+  if(kode) url.searchParams.set('laporan', kode); else url.searchParams.delete('laporan');
+  window.history.pushState({}, '', url.toString());
+  if(!kode){ area.innerHTML=''; return; }
 
-    if (kode) {
-        url.searchParams.set('laporan', kode);
-        
-        if (kode === '23') {
-            area.innerHTML = `
-                <div class="panel">
-                    <h4 style="margin-top:0; color:#526e7b; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:20px;">
-                        23. LAPORAN CLOSE PELAYANAN
-                    </h4>
-                    
-                    <!-- 1. Filter Tanggal -->
-                    <div class="filter-row">
-                        <div>
-                            <label>Dari Tanggal</label>
-                            <input type="date" id="filterTglMulai" class="form-control">
-                        </div>
-                        <div>
-                            <label>Sampai Tanggal</label>
-                            <input type="date" id="filterTglSelesai" class="form-control">
-                        </div>
-                        <div style="display:flex; align-items:flex-end;">
-                            <button class="btn-primary-custom" onclick="applyFilter()" style="width:100%;">
-                                🔍 Cari Data
-                            </button>
-                        </div>
-                    </div>
+  if(kode==='23'){
+    const today = new Date();
+    const first = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0,10);
+    const last = today.toISOString().slice(0,10);
+    area.innerHTML = `
+      <div class="panel">
+        <h4 style="margin-top:0;color:#526e7b;border-bottom:2px solid #eee;padding-bottom:10px;margin-bottom:20px;">23. LAPORAN CLOSE PELAYANAN</h4>
+        <div class="filter-box">
+          <div class="filter-grid">
+            <div><label>Dari Tanggal</label><input type="date" id="filterTglMulai" class="form-control" value="${first}"></div>
+            <div><label>Sampai Tanggal</label><input type="date" id="filterTglSelesai" class="form-control" value="${last}"></div>
+            <div><label>Status</label>
+              <select id="filterStatus" class="form-control"><option value="">Semua Status</option><option value="Sudah Close">Sudah Close</option><option value="Belum Close">Belum Close</option></select>
+            </div>
+          </div>
+          <div class="filter-grid-2">
+            <div><label>Cari Nama / No. RM / Dokter</label><input type="text" id="filterCari" class="form-control" placeholder="Ketik nama, No. RM, atau dokter lalu Enter"></div>
+            <div><label>Asal Layanan</label>
+              <select id="filterAsal" class="form-control"><option value="">Semua Asal Layanan</option></select>
+            </div>
+          </div>
+          <div class="filter-actions" style="margin-top:12px">
+            <button class="btn-primary-custom" onclick="loadLaporan23()">🔍 Cari Data</button>
+            <button class="btn-reset" onclick="resetFilter23()">Reset</button>
+            <span id="filterInfo" style="align-self:center;color:#666;font-size:12px"></span>
+          </div>
+        </div>
 
-                    <!-- 2. Tiga Kartu Statistik -->
-                    <div class="stats-container">
-                        <div class="stat-card blue">
-                            <div class="stat-value" id="statTotal">0</div>
-                            <div class="stat-label">Total Pasien</div>
-                        </div>
-                        <div class="stat-card green">
-                            <div class="stat-value" id="statClose">0</div>
-                            <div class="stat-label">Sudah Close</div>
-                        </div>
-                        <div class="stat-card orange">
-                            <div class="stat-value" id="statOpen">0</div>
-                            <div class="stat-label">Belum Close</div>
-                        </div>
-                    </div>
+        <div class="stats-container">
+          <div class="stat-card blue"><div class="stat-value" id="statTotal">0</div><div class="stat-label">Total Pasien (Sesuai Filter)</div></div>
+          <div class="stat-card green"><div class="stat-value" id="statClose">0</div><div class="stat-label">Sudah Close</div></div>
+          <div class="stat-card orange"><div class="stat-value" id="statOpen">0</div><div class="stat-label">Belum Close</div></div>
+        </div>
 
-                    <!-- 3. Tombol Export -->
-                    <div class="export-buttons">
-                        <button class="btn-export btn-excel" onclick="exportToExcel()">
-                            📊 Export Excel
-                        </button>
-                        <button class="btn-export btn-pdf" onclick="exportToPDF()">
-                            📄 Export PDF
-                        </button>
-                    </div>
+        <div class="export-buttons">
+          <button class="btn-export btn-excel" onclick="exportToExcel()">📊 Export Excel</button>
+          <button class="btn-export btn-pdf" onclick="exportToPDF()">📄 Export PDF</button>
+          <span id="infoTotal" style="color:#666;font-size:12px"></span>
+        </div>
 
-                    <!-- 4. Tabel Data -->
-                    <div id="loading23" class="loading-spinner" style="display:block;">
-                        <div class="spinner-border text-primary" role="status"></div>
-                        <p>Memuat data dari Supabase...</p>
-                    </div>
+        <div id="loading23" class="loading-spinner" style="display:none"><p>Memuat data dari Supabase...</p></div>
+        <div id="tableContainer23" class="table-responsive" style="display:none">
+          <table class="data-table" id="tabelLaporan23">
+            <thead><tr><th>No</th><th>Tanggal Berobat</th><th>No. RM</th><th>Nama Pasien</th><th>Asal Layanan</th><th>Dokter</th><th>Diagnosa (ICD-10)</th><th>Status</th></tr></thead>
+            <tbody id="tbodyLaporan23"></tbody>
+          </table>
+        </div>
+        <p id="emptyState23" style="text-align:center;padding:20px;color:#888;display:none">Tidak ada data ditemukan untuk filter ini.</p>
+        <p id="error23" style="color:red;padding:10px 0;display:none"></p>
+      </div>`;
+    // Enter di kotak cari langsung filter
+    document.getElementById('filterCari').addEventListener('keydown', e=>{ if(e.key==='Enter') loadLaporan23(); });
+    loadAsalLayanan();
+    loadLaporan23();
+  } else {
+    const nama = document.querySelector(`#pilihLaporan option[value="${kode}"]`).textContent;
+    area.innerHTML = `<div class="panel"><p>Laporan <strong>${nama}</strong> belum tersedia.</p></div>`;
+  }
+}
 
-                    <div id="tableContainer23" class="table-responsive" style="display:none;">
-                        <table class="data-table" id="tabelLaporan23">
-                            <thead>
-                                <tr>
-                                    <th>No</th>
-                                    <th>Tanggal Berobat</th>
-                                    <th>No. RM</th>
-                                    <th>Nama Pasien</th>
-                                    <th>Asal Layanan</th>
-                                    <th>Dokter</th>
-                                    <th>Diagnosa (ICD-10)</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbodyLaporan23"></tbody>
-                        </table>
-                        <p id="emptyState23" style="text-align:center; padding:20px; color:#888; display:none;">Tidak ada data ditemukan.</p>
-                    </div>
-                </div>
-            `;
-            loadLaporan23();
-        } else {
-            const namaLaporan = document.querySelector(`#pilihLaporan option[value="${kode}"]`).textContent;
-            area.innerHTML = `
-                <div class="panel">
-                    <p>Laporan <strong>${namaLaporan}</strong> belum tersedia.</p>
-                </div>
-            `;
-        }
-    } else {
-        url.searchParams.delete('laporan');
-        area.innerHTML = '';
+async function loadAsalLayanan(){
+  try{
+    const {data} = await window.supabaseClient.from('kunjungan_pasien').select('asal_layanan').not('asal_layanan','is',null).limit(1000);
+    const uniq = [...new Set((data||[]).map(r=>r.asal_layanan).filter(Boolean))].sort();
+    const sel = document.getElementById('filterAsal');
+    if(sel) sel.innerHTML = '<option value="">Semua Asal Layanan</option>' + uniq.map(v=>`<option value="${v}">${v}</option>`).join('');
+  }catch(e){ /* abaikan, filter asal tetap jalan */ }
+}
+
+function resetFilter23(){
+  const today = new Date();
+  document.getElementById('filterTglMulai').value = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0,10);
+  document.getElementById('filterTglSelesai').value = today.toISOString().slice(0,10);
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterCari').value = '';
+  document.getElementById('filterAsal').value = '';
+  loadLaporan23();
+}
+
+// FILTER SERVER-SIDE - ini kuncinya
+async function loadLaporan23(){
+  if(isLoading23) return; isLoading23 = true;
+  const tglMulai = document.getElementById('filterTglMulai')?.value || '';
+  const tglSelesai = document.getElementById('filterTglSelesai')?.value || '';
+  const status = document.getElementById('filterStatus')?.value || '';
+  const cari = document.getElementById('filterCari')?.value.trim() || '';
+  const asal = document.getElementById('filterAsal')?.value || '';
+
+  if(tglMulai && tglSelesai && tglMulai > tglSelesai){
+    alert('Tanggal mulai tidak boleh lebih besar dari tanggal selesai');
+    isLoading23 = false; return;
+  }
+
+  const loading = document.getElementById('loading23');
+  const errEl = document.getElementById('error23');
+  loading.style.display='block'; errEl.style.display='none';
+  document.getElementById('tableContainer23').style.display='none';
+  document.getElementById('emptyState23').style.display='none';
+
+  try{
+    let q = window.supabaseClient.from('kunjungan_pasien').select('*').order('tanggal_berobat',{ascending:false}).limit(1000);
+    if(tglMulai) q = q.gte('tanggal_berobat', tglMulai);
+    if(tglSelesai) q = q.lte('tanggal_berobat', tglSelesai);
+    if(status) q = q.eq('status_pemeriksaan', status);
+    if(asal) q = q.eq('asal_layanan', asal);
+    if(cari){
+      const s = cari.replace(/[%_,]/g,'');
+      q = q.or(`nama_pasien.ilike.%${s}%,no_rm.ilike.%${s}%,dokter.ilike.%${s}%`);
     }
+    const {data, error} = await q;
+    if(error) throw error;
 
-    window.history.pushState({}, '', url.toString());
+    filteredData23 = data || [];
+    renderTable(filteredData23);
+    updateStats(filteredData23);
+    document.getElementById('filterInfo').textContent = `Menampilkan ${filteredData23.length} data`;
+    document.getElementById('infoTotal').textContent = `Total tampil: ${filteredData23.length} baris`;
+  }catch(err){
+    console.error(err);
+    errEl.textContent = 'Gagal memuat data: ' + err.message;
+    errEl.style.display='block';
+    filteredData23 = []; updateStats([]);
+  }finally{
+    loading.style.display='none'; isLoading23 = false;
+  }
 }
 
-async function loadLaporan23() {
-    try {
-        const { data, error } = await window.supabaseClient
-            .from('kunjungan_pasien')
-            .select('*')
-            .order('tanggal_berobat', { ascending: false });
-
-        if (error) throw error;
-        rawDataLaporan23 = data || [];
-        applyFilter(); // Tampilkan data awal
-
-    } catch (err) {
-        console.error('Error:', err);
-        document.getElementById('loading23').style.display = 'none';
-        document.getElementById('tableContainer23').style.display = 'block';
-        document.getElementById('tableContainer23').innerHTML = `<p style="color:red; padding:20px;">Gagal memuat data: ${err.message}<br><small>Pastikan tabel 'kunjungan_pasien' ada dan RLS sudah diatur.</small></p>`;
-    }
+function renderTable(data){
+  const tbody = document.getElementById('tbodyLaporan23');
+  const container = document.getElementById('tableContainer23');
+  const empty = document.getElementById('emptyState23');
+  tbody.innerHTML='';
+  if(!data.length){ container.style.display='none'; empty.style.display='block'; return; }
+  container.style.display='block'; empty.style.display='none';
+  data.forEach((row,i)=>{
+    // tanggal_berobat sudah YYYY-MM-DD, jangan pakai toISOString()
+    const tgl = row.tanggal_berobat ? row.tanggal_berobat.slice(0,10).split('-').reverse().join('/') : '-';
+    const diagnosa = row.icd10_dokter ? `${row.icd10_dokter} - ${row.diagnosa_dokter||''}` : '-';
+    const cls = row.status_pemeriksaan==='Sudah Close' ? 'badge-close' : 'badge-open';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td>${tgl}</td><td>${row.no_rm||'-'}</td><td><strong>${row.nama_pasien||'-'}</strong></td><td>${row.asal_layanan||'-'}</td><td>${row.dokter||'-'}</td><td>${diagnosa}</td><td><span class="${cls}">${row.status_pemeriksaan||'-'}</span></td>`;
+    tbody.appendChild(tr);
+  });
 }
 
-function applyFilter() {
-    const tglMulai = document.getElementById('filterTglMulai').value;
-    const tglSelesai = document.getElementById('filterTglSelesai').value;
-
-    let filteredData = rawDataLaporan23;
-
-    if (tglMulai) {
-        filteredData = filteredData.filter(row => {
-            const rowDate = new Date(row.tanggal_berobat).toISOString().split('T')[0];
-            return rowDate >= tglMulai;
-        });
-    }
-
-    if (tglSelesai) {
-        filteredData = filteredData.filter(row => {
-            const rowDate = new Date(row.tanggal_berobat).toISOString().split('T')[0];
-            return rowDate <= tglSelesai;
-        });
-    }
-
-    renderTable(filteredData);
-    updateStats(filteredData);
+function updateStats(data){
+  const total = data.length;
+  const close = data.filter(r=>r.status_pemeriksaan==='Sudah Close').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statClose').textContent = close;
+  document.getElementById('statOpen').textContent = total - close;
 }
 
-function renderTable(data) {
-    const tbody = document.getElementById('tbodyLaporan23');
-    const empty = document.getElementById('emptyState23');
-    const tableContainer = document.getElementById('tableContainer23');
-    const loading = document.getElementById('loading23');
-
-    loading.style.display = 'none';
-    tbody.innerHTML = '';
-
-    if (data.length === 0) {
-        tableContainer.style.display = 'none';
-        empty.style.display = 'block';
-        return;
-    }
-
-    tableContainer.style.display = 'block';
-    empty.style.display = 'none';
-
-    data.forEach((row, index) => {
-        const tgl = row.tanggal_berobat ? new Date(row.tanggal_berobat).toLocaleDateString('id-ID') : '-';
-        const diagnosa = row.icd10_dokter ? `${row.icd10_dokter} - ${row.diagnosa_dokter}` : '-';
-        const statusClass = row.status_pemeriksaan === 'Sudah Close' ? 'badge-close' : 'badge-open';
-        
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${index + 1}</td>
-            <td>${tgl}</td>
-            <td>${row.no_rm || '-'}</td>
-            <td><strong>${row.nama_pasien || '-'}</strong></td>
-            <td>${row.asal_layanan || '-'}</td>
-            <td>${row.dokter || '-'}</td>
-            <td>${diagnosa}</td>
-            <td><span class="${statusClass}">${row.status_pemeriksaan || '-'}</span></td>
-        `;
-        tbody.appendChild(tr);
-    });
+function exportToExcel(){
+  if(!filteredData23.length){ alert('Tidak ada data untuk di-export'); return; }
+  const rows = filteredData23.map((r,i)=>({ No:i+1, 'Tanggal Berobat':r.tanggal_berobat?.slice(0,10)||'', 'No. RM':r.no_rm||'', 'Nama Pasien':r.nama_pasien||'', 'Asal Layanan':r.asal_layanan||'', Dokter:r.dokter||'', 'Diagnosa (ICD-10)':r.icd10_dokter?`${r.icd10_dokter} - ${r.diagnosa_dokter||''}`:'', Status:r.status_pemeriksaan||'' }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Laporan 23');
+  XLSX.writeFile(wb, 'Laporan_Close_Pelayanan.xlsx');
 }
 
-function updateStats(data) {
-    const total = data.length;
-    const close = data.filter(r => r.status_pemeriksaan === 'Sudah Close').length;
-    const open = total - close;
-
-    document.getElementById('statTotal').textContent = total;
-    document.getElementById('statClose').textContent = close;
-    document.getElementById('statOpen').textContent = open;
-}
-
-function exportToExcel() {
-    const table = document.getElementById('tabelLaporan23');
-    const wb = XLSX.utils.table_to_book(table, { sheet: "Laporan 23" });
-    XLSX.writeFile(wb, 'Laporan_Close_Pelayanan.xlsx');
-}
-
-function exportToPDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('l', 'mm', 'a4'); // Landscape
-    
-    doc.setFontSize(14);
-    doc.text("LAPORAN CLOSE PELAYANAN", 14, 15);
-    doc.setFontSize(10);
-    doc.text("Wedabay Medical Center (WMC)", 14, 22);
-
-    doc.autoTable({ 
-        html: '#tabelLaporan23',
-        startY: 30,
-        theme: 'grid',
-        headStyles: { fillColor: [82, 110, 123] }, // Warna #526e7b
-        styles: { fontSize: 8, cellPadding: 2 }
-    });
-
-    doc.save('Laporan_Close_Pelayanan.pdf');
+function exportToPDF(){
+  if(!filteredData23.length){ alert('Tidak ada data untuk di-export'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('l','mm','a4');
+  doc.setFontSize(14); doc.text('LAPORAN CLOSE PELAYANAN',14,15);
+  doc.setFontSize(10); doc.text('Wedabay Medical Center (WMC)',14,22);
+  doc.autoTable({ html:'#tabelLaporan23', startY:30, theme:'grid', headStyles:{fillColor:[82,110,123]}, styles:{fontSize:8, cellPadding:2} });
+  doc.save('Laporan_Close_Pelayanan.pdf');
 }
 </script>
-
 </body>
 </html>
