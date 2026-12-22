@@ -7,9 +7,11 @@
 
 <!-- SELECT2 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-<!-- SUPABASE JS -->
+
+<!-- 1. LIBRARY SUPABASE (WAJIB DIMUAT SEBELUM koneksi.js) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- CONFIG SUPABASE -->
+
+<!-- 2. FILE KONEKSI ANDA -->
 <script src="koneksi.js"></script>
 
 <style>
@@ -111,7 +113,13 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 
 <script>
 $(document).ready(function() {
-    // 1. Inisialisasi Select2
+    // 1. Validasi Koneksi
+    if (typeof window.supabaseClient === 'undefined') {
+        alert("Gagal memuat koneksi database. Pastikan file koneksi.js berada di folder yang sama dan library Supabase sudah dimuat.");
+        return;
+    }
+
+    // 2. Inisialisasi Select2
     $('#pilihLaporan').select2({
         placeholder: '- PILIH LAPORAN -',
         width: '100%',
@@ -122,19 +130,17 @@ $(document).ready(function() {
         }
     });
 
-    // 2. Event Listener saat dropdown berubah
+    // 3. Event Listener saat dropdown berubah
     $('#pilihLaporan').on('change', function() {
         const kode = $(this).val();
         const text = $(this).find('option:selected').text();
         
         if (kode) {
-            // Update URL tanpa reload (opsional, agar bisa di-share)
             const url = new URL(window.location.href);
             url.searchParams.set('laporan', kode);
             window.history.pushState({}, '', url);
-
             loadReport(kode, text);
-        else {
+        } else {
             $('#reportArea').hide();
             const url = new URL(window.location.href);
             url.searchParams.delete('laporan');
@@ -142,7 +148,7 @@ $(document).ready(function() {
         }
     });
 
-    // Cek URL parameter saat pertama kali load
+    // 4. Cek URL parameter saat pertama kali load (agar bisa di-refresh atau di-share)
     const urlParams = new URLSearchParams(window.location.search);
     const initialLaporan = urlParams.get('laporan');
     if (initialLaporan) {
@@ -150,37 +156,42 @@ $(document).ready(function() {
     }
 });
 
-// 3. Fungsi Utama Mengambil Data dari Supabase
+// 5. Fungsi Utama Mengambil Data dari Supabase
 async function loadReport(kode, judul) {
     $('#reportArea').show();
     $('#reportTitle').text(judul);
     $('#loading').show();
     $('#tableContainer').hide();
-    $('#emptyState').hide $('#tableBody').empty();
+    $('#emptyState').hide();
+    $('#tableBody').empty();
 
     try {
-        let query = supabaseClient.from('kunjungan_pasien').select('*');
+        // Gunakan window.supabaseClient yang dibuat oleh koneksi.js
+        let query = window.supabaseClient.from('kunjungan_pasien').select('*');
 
-        // LOGIKA FILTER BERDASARKAN JENIS LAPORAN
         if (kode === '23') {
             // Laporan 23: Close Pelayanan
             query = query.eq('status_pemeriksaan', 'Sudah Close').order('tanggal_berobat', { ascending: false });
-            renderTableClosePelayanan(await query);
+            const response = await query;
+            renderTableClosePelayanan(response);
         } else {
             // Untuk laporan lain, bisa ditambahkan logika query-nya di sini
             $('#tableContainer').hide();
             $('#loading').hide();
             $('#reportArea').html(`<div class="panel"><p>Laporan <strong>${judul}</strong> sedang dalam pengembangan. Silakan pilih Laporan 23 untuk uji coba.</p></div>`);
-            return;
         }
     } catch (error) {
         console.error('Error fetching data:', error);
         $('#loading').hide();
-        $('#reportArea').html(`<div class="panel" style="color: red;"><i class="bi bi-exclamation-triangle"></i> Gagal memuat data: ${error.message}<br><small>Pastikan RLS di Supabase sudah diatur dengan benar.</small></div>`);
+        $('#reportArea').html(`<div class="panel" style="color: red; padding: 20px;">
+            <strong>⚠️ Gagal memuat data</strong><br>
+            ${error.message}<br>
+            <small>Pastikan: 1) Tabel 'kunjungan_pasien' sudah ada, 2) Row Level Security (RLS) di Supabase sudah mengizinkan akses SELECT.</small>
+        </div>`);
     }
 }
 
-// 4. Fungsi Render Tabel Khusus Laporan 23 (Close Pelayanan)
+// 6. Fungsi Render Tabel Khusus Laporan 23 (Close Pelayanan)
 function renderTableClosePelayanan(response) {
     $('#loading').hide();
     
