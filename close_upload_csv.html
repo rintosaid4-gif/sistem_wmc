@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Upload CSV ke Supabase - WMC</title>
+<title>Upload CSV Pintar - WMC</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="koneksi.js"></script>
 <style>
@@ -23,7 +23,6 @@ input[type=file] { height:auto; padding:8px; }
 .tab:last-child { border-radius:0 3px 3px 0; }
 .btn { border:none; border-radius:3px; height:37px; padding:0 20px; cursor:pointer; font-size:13px; font-weight:600; }
 .btn-primary { background:#526e7b; color:#fff; }
-.btn-primary:hover { background:#3e545e; }
 .btn-success { background:#217346; color:#fff; }
 .btn-reset { background:#fff; color:#333; border:1px solid #d5d5d5; }
 .btn:disabled { opacity:.5; cursor:not-allowed; }
@@ -34,77 +33,89 @@ table { width:100%; border-collapse:collapse; font-size:11px; min-width:1000px; 
 th,td { border:1px solid #ddd; padding:6px 8px; white-space:nowrap; }
 th { background:#f8f9fa; position:sticky; top:0; }
 code { background:#f1f1f1; padding:2px 6px; border-radius:3px; font-size:12px; }
-.log { background:#1e1e1e; color:#d4d4d4; padding:12px; border-radius:3px; font-size:12px; max-height:200px; overflow-y:auto; white-space:pre-wrap; margin-top:12px; display:none; }
+.log { background:#1e1e1e; color:#d4d4d4; padding:12px; border-radius:3px; font-size:12px; max-height:250px; overflow-y:auto; white-space:pre-wrap; margin-top:12px; display:none; }
 .info { background:#e3f2fd; border:1px solid #2196f3; padding:10px; border-radius:3px; margin-bottom:15px; font-size:12px; line-height:1.6; }
+.dup-box { background:#fff3cd; border:1px solid #ffc107; padding:10px; border-radius:3px; margin-top:12px; font-size:12px; display:none; }
+.radio-box { display:flex; gap:15px; flex-wrap:wrap; margin:10px 0; }
+.radio-box label { display:flex; align-items:center; gap:6px; font-weight:400; }
 </style>
 </head>
 <body>
-<div class="header"><span style="font-size:25px">▣</span><span>Upload CSV - Laporan Rekam Medis</span></div>
+<div class="header"><span style="font-size:25px">▣</span><span>Upload CSV Pintar - Laporan Rekam Medis</span></div>
 <div class="container">
-
   <div class="panel">
     <h3>1. Sumber CSV</h3>
     <div class="tabs">
       <div class="tab active" id="tabFile" onclick="switchTab('file')">📁 Upload File CSV</div>
       <div class="tab" id="tabGithub" onclick="switchTab('github')">🐙 Ambil dari GitHub</div>
     </div>
-
-    <div id="boxFile">
-      <label>Pilih File CSV</label>
-      <input type="file" id="fileCSV" class="form-control" accept=".csv">
-    </div>
-
+    <div id="boxFile"><label>Pilih File CSV</label><input type="file" id="fileCSV" class="form-control" accept=".csv"></div>
     <div id="boxGithub" style="display:none">
-      <label>Link Raw GitHub (contoh: https://raw.githubusercontent.com/username/repo/main/data.csv)</label>
+      <label>Link Raw GitHub</label>
       <input type="text" id="githubUrl" class="form-control" placeholder="https://raw.githubusercontent.com/.../data.csv">
-      <div style="margin-top:8px; font-size:12px; color:#666;">
-        Kalau link kamu masih <code>github.com/.../blob/...</code> akan otomatis diubah ke <code>raw.githubusercontent.com</code>.<br>
-        File di GitHub harus <b>Public</b>, kalau Private tidak bisa ditarik langsung.
-      </div>
-      <div style="margin-top:12px; display:flex; gap:10px;">
-        <button class="btn btn-primary" onclick="fetchFromGithub()">⬇ Ambil dari GitHub</button>
-      </div>
+      <div style="margin-top:12px;"><button class="btn btn-primary" onclick="fetchFromGithub()">⬇ Ambil dari GitHub</button></div>
     </div>
-
-    <div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="previewCSV()">👁 Preview CSV</button>
-      <button class="btn btn-reset" onclick="resetAll()">Reset</button>
-    </div>
+    <div style="margin-top:15px; display:flex; gap:10px;"><button class="btn btn-primary" onclick="previewCSV()">👁 Preview CSV</button><button class="btn btn-reset" onclick="resetAll()">Reset</button></div>
   </div>
 
   <div class="panel" id="panelPreview" style="display:none">
-    <h3>2. Preview Data (<span id="previewCount">0</span> baris)</h3>
+    <h3>2. Preview & Aturan Duplikat (<span id="previewCount">0</span> baris)</h3>
     <div class="info" id="previewInfo"></div>
     <div class="table-scroll"><table id="previewTable"><thead></thead><tbody></tbody></table></div>
+
+    <h4 style="margin:20px 0 5px;">Kalau ketemu data double, mau diapakan?</h4>
+    <div class="radio-box">
+      <label><input type="radio" name="modeDup" value="skip" checked> ⏭ Lewati yang double (aman)</label>
+      <label><input type="radio" name="modeDup" value="replace"> 🔄 Timpa yang lama dengan yang baru</label>
+      <label><input type="radio" name="modeDup" value="allow"> ✅ Tetap masukkan semua (boleh double)</label>
+    </div>
+    <label><input type="checkbox" id="cekDalamFile" checked> Cek double di dalam file CSV itu sendiri</label>
+    <label><input type="checkbox" id="cekDatabase" checked> Cek double lawan database Supabase</label>
+    <label><input type="checkbox" id="fuzzyNama" checked> Pakai pencocokan nama mirip (BUDI SANTOSO = Budi Santoso)</label>
+
     <div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-      <label style="margin:0">Nama Tabel:</label>
-      <select id="targetTable" class="form-control" style="width:220px">
-        <option value="kunjungan_pasien" selected>kunjungan_pasien</option>
-      </select>
-      <label style="margin:0"><input type="checkbox" id="skipHeader" checked> Baris pertama = Header</label>
-      <label style="margin:0"><input type="checkbox" id="hapusDulu"> Hapus data lama dulu (hati-hati!)</label>
+      <button class="btn btn-primary" onclick="analisaDuplikat()">🔍 Analisa Duplikat Dulu</button>
       <button class="btn btn-success" id="btnUpload" onclick="uploadToSupabase()">⬆ Upload ke Supabase</button>
     </div>
+    <div class="dup-box" id="dupBox"></div>
     <div class="progress" id="progressWrap"><div class="progress-bar" id="progressBar">0%</div></div>
     <div class="log" id="logBox"></div>
   </div>
-
-  <div class="panel">
-    <h3>Format CSV yang Benar</h3>
-    <div style="font-size:12px; line-height:1.8;">
-      Baris pertama harus header, urutan bebas, nama kolom harus sama dengan di Supabase:<br>
-      <code>tanggal_berobat,no_identitas,no_id,no_rm,nama_pasien,no_register,tanggal_lahir,jenis_kelamin,alamat,kewarganegaraan,status_kunjungan,kontraktor,perusahaan,singkatan_perusahaan,departemen,pekerjaan,asal_layanan,dokter,status_pemeriksaan,icd10_dokter,diagnosa_dokter</code><br><br>
-      Contoh 1 baris:<br>
-      <code>2026-12-23,123456789,ID001,RM001,Budi Santoso,REG001,1990-01-15,Laki-laki,Jl. Merdeka No.1,WNI,Baru,PT IWIP,PT Indonesia Weda Bay Industrial Park,IWIP,Clinic,Perawat,Rawat Jalan,dr. Andi,Sudah Close,J06.9,ISPA</code><br><br>
-      Tanggal harus format <b>YYYY-MM-DD</b> (2026-12-23), bukan 23/12/2026.
-    </div>
-  </div>
-
 </div>
 
 <script>
 let csvRows = [];
 let csvHeaders = [];
+let lastAnalisa = null;
+
+const ALLOWED_COLS = ['tanggal_berobat','no_identitas','no_id','no_rm','nama_pasien','no_register','tanggal_lahir','jenis_kelamin','alamat','kewarganegaraan','status_kunjungan','kontraktor','perusahaan','singkatan_perusahaan','departemen','pekerjaan','asal_layanan','dokter','status_pemeriksaan','icd10_dokter','diagnosa_dokter'];
+
+// ===== NORMALISASI PINTAR =====
+function normTeks(v){
+  return String(v||'').toUpperCase().replace(/\s+/g,' ').trim()
+    .replace(/[.,\-_]/g,'') // BUDI.SANTOSO, BUDI-SANTOSO -> BUDISANTOSO
+    .replace(/[^A-Z0-9 ]/g,'');
+}
+function normNama(v){ return normTeks(v); }
+function normNo(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); } // RM-001, rm 001 -> RM001
+function normTgl(v){
+  v = String(v||'').trim(); if(!v) return '';
+  if(v.includes('/')){ const p=v.split('/'); if(p.length===3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`; }
+  return v.slice(0,10);
+}
+// Jarak kemiripan nama 0-100 (Levenshtein sederhana)
+function similarity(a,b){
+  a=normNama(a); b=normNama(b);
+  if(a===b) return 100; if(!a||!b) return 0;
+  const m=a.length, n=b.length;
+  const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=0;i<=m;i++) dp[i][0]=i; for(let j=0;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
+    const cost = a[i-1]===b[j-1]?0:1;
+    dp[i][j]=Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+  }
+  return Math.round((1 - dp[m][n]/Math.max(m,n))*100);
+}
 
 function switchTab(mode){
   document.getElementById('tabFile').classList.toggle('active', mode==='file');
@@ -112,190 +123,216 @@ function switchTab(mode){
   document.getElementById('boxFile').style.display = mode==='file' ? 'block' : 'none';
   document.getElementById('boxGithub').style.display = mode==='github' ? 'block' : 'none';
 }
-function log(msg){
-  const box = document.getElementById('logBox');
-  box.style.display='block';
-  box.textContent += msg + '\n';
-  box.scrollTop = box.scrollHeight;
-}
-function resetAll(){
-  csvRows=[]; csvHeaders=[];
-  document.getElementById('fileCSV').value='';
-  document.getElementById('githubUrl').value='';
-  document.getElementById('panelPreview').style.display='none';
-  document.getElementById('logBox').textContent='';
-  document.getElementById('logBox').style.display='none';
-  document.getElementById('progressWrap').style.display='none';
-}
+function log(msg){ const box=document.getElementById('logBox'); box.style.display='block'; box.textContent+=msg+'\n'; box.scrollTop=box.scrollHeight; }
+function resetAll(){ csvRows=[]; csvHeaders=[]; lastAnalisa=null; document.getElementById('fileCSV').value=''; document.getElementById('githubUrl').value=''; document.getElementById('panelPreview').style.display='none'; document.getElementById('logBox').textContent=''; document.getElementById('logBox').style.display='none'; document.getElementById('progressWrap').style.display='none'; }
 
-// --- Parser CSV yang benar (handle koma di dalam "...") ---
 function parseCSV(text){
   const rows=[]; let row=[], cur='', inQuote=false;
   for(let i=0;i<text.length;i++){
     const c=text[i], next=text[i+1];
-    if(c==='"'){
-      if(inQuote && next==='"'){ cur+='"'; i++; }
-      else inQuote=!inQuote;
-    } else if(c===',' && !inQuote){ row.push(cur); cur=''; }
-    else if((c==='\n' || c==='\r') && !inQuote){
-      if(c==='\r' && next==='\n') i++;
-      row.push(cur); rows.push(row); row=[]; cur='';
-    } else cur+=c;
+    if(c==='"'){ if(inQuote && next==='"'){ cur+='"'; i++; } else inQuote=!inQuote; }
+    else if(c===',' && !inQuote){ row.push(cur); cur=''; }
+    else if((c==='\n'||c==='\r') && !inQuote){ if(c==='\r'&&next==='\n') i++; row.push(cur); rows.push(row); row=[]; cur=''; }
+    else cur+=c;
   }
-  if(cur!=='' || row.length){ row.push(cur); rows.push(row); }
+  if(cur!==''||row.length){ row.push(cur); rows.push(row); }
   return rows.filter(r=>r.some(v=>String(v).trim()!==''));
 }
-
-function normalizeGithubUrl(url){
-  url=url.trim();
-  // github.com/user/repo/blob/main/file.csv -> raw.githubusercontent.com/user/repo/main/file.csv
-  if(url.includes('github.com') && url.includes('/blob/')){
-    url = url.replace('github.com','raw.githubusercontent.com').replace('/blob/','/');
-  }
-  return url;
-}
-
+function normalizeGithubUrl(url){ url=url.trim(); if(url.includes('github.com')&&url.includes('/blob/')) url=url.replace('github.com','raw.githubusercontent.com').replace('/blob/','/'); return url; }
 async function fetchFromGithub(){
-  let url = document.getElementById('githubUrl').value.trim();
+  let url=document.getElementById('githubUrl').value.trim();
   if(!url){ alert('Isi dulu link GitHub-nya'); return; }
-  url = normalizeGithubUrl(url);
-  document.getElementById('githubUrl').value = url;
-  try{
-    log('Mengambil dari GitHub: '+url);
-    const res = await fetch(url);
-    if(!res.ok) throw new Error('Gagal ambil file, HTTP '+res.status+' - pastikan repo Public dan link Raw benar');
-    const text = await res.text();
-    handleCSVText(text, 'GitHub');
-  }catch(e){ alert(e.message); log('ERROR: '+e.message); }
+  url=normalizeGithubUrl(url); document.getElementById('githubUrl').value=url;
+  try{ log('Mengambil dari GitHub: '+url); const res=await fetch(url); if(!res.ok) throw new Error('HTTP '+res.status+' - pastikan repo Public'); handleCSVText(await res.text(),'GitHub'); }
+  catch(e){ alert(e.message); log('ERROR: '+e.message); }
 }
-
 function previewCSV(){
-  const file = document.getElementById('fileCSV').files[0];
-  if(!file && !csvRows.length){
-    // Kalau sudah ada data dari GitHub, langsung preview saja
-    if(csvRows.length){ showPreview(); return; }
-    alert('Pilih dulu file CSV-nya, atau ambil dari GitHub'); return;
-  }
-  if(file){
-    const reader = new FileReader();
-    reader.onload = e => handleCSVText(e.target.result, file.name);
-    reader.readAsText(file);
-  } else {
-    showPreview();
-  }
+  const file=document.getElementById('fileCSV').files[0];
+  if(file){ const r=new FileReader(); r.onload=e=>handleCSVText(e.target.result,file.name); r.readAsText(file); }
+  else if(csvRows.length) showPreview();
+  else alert('Pilih dulu file CSV-nya, atau ambil dari GitHub');
 }
-
-function handleCSVText(text, source){
-  // Hapus BOM kalau ada
+function handleCSVText(text,source){
   if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
-  const all = parseCSV(text);
-  if(all.length < 2){ alert('CSV kosong / hanya header'); return; }
-  const useHeader = document.getElementById('skipHeader').checked;
-  if(useHeader){
-    csvHeaders = all[0].map(h=>String(h).trim());
-    csvRows = all.slice(1);
-  } else {
-    csvHeaders = all[0].map((_,i)=>'col'+(i+1));
-    csvRows = all;
-  }
+  const all=parseCSV(text); if(all.length<2){ alert('CSV kosong'); return; }
+  csvHeaders=all[0].map(h=>String(h).trim()); csvRows=all.slice(1);
   log(`Berhasil baca ${source}: ${csvRows.length} baris, ${csvHeaders.length} kolom`);
   showPreview();
 }
-
 function showPreview(){
   document.getElementById('panelPreview').style.display='block';
-  document.getElementById('previewCount').textContent = csvRows.length.toLocaleString('id-ID');
-  document.getElementById('previewInfo').innerHTML = 'Kolom terdeteksi: <b>'+csvHeaders.join(', ')+'</b><br>Menampilkan 10 baris pertama. Cek tanggal harus YYYY-MM-DD.';
-  const thead = document.querySelector('#previewTable thead');
-  const tbody = document.querySelector('#previewTable tbody');
-  thead.innerHTML = '<tr><th>No</th>' + csvHeaders.map(h=>`<th>${h}</th>`).join('') + '</tr>';
-  tbody.innerHTML = csvRows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td>`+csvHeaders.map((_,j)=>`<td>${(r[j]??'')}</td>`).join('')+'</tr>').join('');
+  document.getElementById('previewCount').textContent=csvRows.length.toLocaleString('id-ID');
+  document.getElementById('previewInfo').innerHTML='Kolom terdeteksi: <b>'+csvHeaders.join(', ')+'</b><br>Menampilkan 10 baris pertama.';
+  const thead=document.querySelector('#previewTable thead'); const tbody=document.querySelector('#previewTable tbody');
+  thead.innerHTML='<tr><th>No</th>'+csvHeaders.map(h=>`<th>${h}</th>`).join('')+'</tr>';
+  tbody.innerHTML=csvRows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td>`+csvHeaders.map((_,j)=>`<td>${(r[j]??'')}</td>`).join('')+'</tr>').join('');
   document.getElementById('panelPreview').scrollIntoView({behavior:'smooth'});
 }
-
-// Konversi header CSV ke nama kolom Supabase
 function mapRowToSupabase(row){
   const obj={};
   csvHeaders.forEach((h,i)=>{
-    let key = String(h).trim().toLowerCase().replace(/\s+/g,'_');
-    // Alias biar fleksibel
-    const alias = {
-      'tanggal_berobat':'tanggal_berobat','tgl_berobat':'tanggal_berobat',
-      'no_identitas':'no_identitas','nik':'no_identitas','no_ktp':'no_identitas',
-      'no_id':'no_id','noid':'no_id','no__id':'no_id',
-      'no_rm':'no_rm','no._rm':'no_rm','norm':'no_rm',
-      'nama_pasien':'nama_pasien','nama':'nama_pasien',
-      'no_register':'no_register','no_registrasi':'no_register','noreg':'no_register',
-      'tanggal_lahir':'tanggal_lahir','tgl_lahir':'tanggal_lahir','tgl_lahir_':'tanggal_lahir',
-      'jenis_kelamin':'jenis_kelamin','jk':'jenis_kelamin','gender':'jenis_kelamin',
-      'alamat':'alamat',
-      'kewarganegaraan':'kewarganegaraan','warga_negara':'kewarganegaraan',
-      'status_kunjungan':'status_kunjungan','kunjungan':'status_kunjungan',
-      'kontraktor':'kontraktor','perusahaan':'perusahaan',
-      'singkatan_perusahaan':'singkatan_perusahaan','singkatan':'singkatan_perusahaan',
-      'departemen':'departemen','pekerjaan':'pekerjaan',
-      'layanan':'asal_layanan','asal_layanan':'asal_layanan',
-      'dokter':'dokter','status_pemeriksaan':'status_pemeriksaan',
-      'icd_10':'icd10_dokter','icd10':'icd10_dokter','icd_10_dokter':'icd10_dokter',
-      'diagnosa_dokter':'diagnosa_dokter','diagnosa':'diagnosa_dokter'
-    };
-    key = alias[key] || key;
-    let v = (row[i]??'').toString().trim();
-    // Normalisasi tanggal DD/MM/YYYY -> YYYY-MM-DD
-    if((key==='tanggal_berobat' || key==='tanggal_lahir') && v.includes('/')){
-      const p=v.split('/');
-      if(p.length===3) v=`${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
-    }
-    if(v==='-' || v.toLowerCase()==='null') v='';
+    let key=String(h).trim().toLowerCase().replace(/\s+/g,'_');
+    const alias={'tanggal_berobat':'tanggal_berobat','tgl_berobat':'tanggal_berobat','no_identitas':'no_identitas','nik':'no_identitas','no_ktp':'no_identitas','no_id':'no_id','noid':'no_id','no__id':'no_id','no_rm':'no_rm','no._rm':'no_rm','norm':'no_rm','nama_pasien':'nama_pasien','nama':'nama_pasien','no_register':'no_register','no_registrasi':'no_register','noreg':'no_register','tanggal_lahir':'tanggal_lahir','tgl_lahir':'tanggal_lahir','jenis_kelamin':'jenis_kelamin','jk':'jenis_kelamin','gender':'jenis_kelamin','alamat':'alamat','kewarganegaraan':'kewarganegaraan','warga_negara':'kewarganegaraan','status_kunjungan':'status_kunjungan','kunjungan':'status_kunjungan','kontraktor':'kontraktor','perusahaan':'perusahaan','singkatan_perusahaan':'singkatan_perusahaan','singkatan':'singkatan_perusahaan','departemen':'departemen','pekerjaan':'pekerjaan','layanan':'asal_layanan','asal_layanan':'asal_layanan','dokter':'dokter','status_pemeriksaan':'status_pemeriksaan','icd_10':'icd10_dokter','icd10':'icd10_dokter','icd_10_dokter':'icd10_dokter','diagnosa_dokter':'diagnosa_dokter','diagnosa':'diagnosa_dokter'};
+    key=alias[key]||key; if(!ALLOWED_COLS.includes(key)) return;
+    let v=(row[i]??'').toString().trim();
+    if((key==='tanggal_berobat'||key==='tanggal_lahir')) v=normTgl(v);
+    if(v==='-'||v.toLowerCase()==='null') v='';
     if(v!=='') obj[key]=v;
   });
   return obj;
 }
 
+// ===== KUNCI DUPLIKAT PINTAR =====
+function makeKeys(o){
+  const tgl = normTgl(o.tanggal_berobat);
+  const reg = normNo(o.no_register);
+  const rm = normNo(o.no_rm);
+  const nama = normNama(o.nama_pasien);
+  const lahir = normTgl(o.tanggal_lahir);
+  return {
+    strong: reg ? `REG:${reg}|${tgl}` : null, // Lapis 1
+    medium: rm ? `RM:${rm}|${tgl}` : null,   // Lapis 2
+    weak: (nama && lahir) ? `NAMA:${nama}|${lahir}|${tgl}` : null, // Lapis 3
+    nama, tgl, rm, reg, lahir
+  };
+}
+
+async function fetchExisting(){
+  const list=[];
+  let from=0;
+  while(true){
+    const { data, error } = await window.supabaseClient.from('kunjungan_pasien').select('no_register,no_rm,nama_pasien,tanggal_berobat,tanggal_lahir').range(from, from+999);
+    if(error) throw error; if(!data||!data.length) break;
+    list.push(...data); if(data.length<1000) break; from+=1000;
+  }
+  return list;
+}
+
+async function analisaDuplikat(){
+  if(!csvRows.length){ alert('Tidak ada data'); return; }
+  document.getElementById('dupBox').style.display='block';
+  document.getElementById('dupBox').innerHTML='🔍 Menganalisa... tunggu...';
+  try{
+    const mapped = csvRows.map(mapRowToSupabase);
+    const cekFile = document.getElementById('cekDalamFile').checked;
+    const cekDB = document.getElementById('cekDatabase').checked;
+    const pakaiFuzzy = document.getElementById('fuzzyNama').checked;
+
+    let dbList = [];
+    if(cekDB){ log('Mengambil data lama dari Supabase...'); dbList = await fetchExisting(); log(`Data lama: ${dbList.length} baris`); }
+
+    // Index database biar cepat
+    const dbStrong = new Set(), dbMedium = new Set(), dbWeak = new Set();
+    const dbByMedium = {}; // untuk fuzzy: RM+TGL -> list nama
+    dbList.forEach(r=>{
+      const k = makeKeys(r);
+      if(k.strong) dbStrong.add(k.strong);
+      if(k.medium){ dbMedium.add(k.medium); (dbByMedium[k.medium] = dbByMedium[k.medium]||[]).push(k.nama); }
+      if(k.weak) dbWeak.add(k.weak);
+    });
+
+    const seenStrong=new Set(), seenMedium=new Set(), seenWeak=new Set();
+    let dupFile=0, dupDB=0, dupFuzzy=0, baru=0;
+    const contohDup=[];
+
+    mapped.forEach((o, idx)=>{
+      const k = makeKeys(o);
+      let isDup=false, alasan='';
+      // 1. Cek di dalam file sendiri
+      if(cekFile){
+        if(k.strong && seenStrong.has(k.strong)){ isDup=true; alasan='Double di dalam file (No Register sama)'; }
+        else if(k.medium && seenMedium.has(k.medium) && pakaiFuzzy){
+          // Nama mirip juga? cek fuzzy nanti, untuk sekarang anggap double kalau RM+TGL sama
+          // Tapi kita cek nama dulu biar tidak salah hapus pasien beda tapi RM sama (jarang)
+        }
+        if(k.strong) seenStrong.add(k.strong);
+        if(k.medium) seenMedium.add(k.medium);
+        if(k.weak) seenWeak.add(k.weak);
+        if(isDup){ dupFile++; if(contohDup.length<5) contohDup.push(`Baris ${idx+2}: ${o.nama_pasien} - ${alasan}`); return; }
+      }
+      // 2. Cek lawan database
+      if(cekDB){
+        if(k.strong && dbStrong.has(k.strong)){ isDup=true; alasan='Sudah ada di database (No Register sama)'; }
+        else if(k.weak && dbWeak.has(k.weak)){ isDup=true; alasan='Sudah ada (Nama + Tgl Lahir + Tgl Berobat sama)'; }
+        else if(k.medium && pakaiFuzzy && dbByMedium[k.medium]){
+          // Fuzzy: RM+TGL sama, nama mirip >=85%
+          const mirip = dbByMedium[k.medium].some(n=>similarity(n, o.nama_pasien)>=85);
+          if(mirip){ isDup=true; alasan='Sudah ada (No RM + Tanggal sama, nama mirip)'; dupFuzzy++; }
+        }
+        if(isDup){ dupDB++; if(contohDup.length<5) contohDup.push(`Baris ${idx+2}: ${o.nama_pasien} - ${alasan}`); return; }
+      }
+      baru++;
+    });
+
+    lastAnalisa = { mapped, baru, dupFile, dupDB, dupFuzzy };
+    document.getElementById('dupBox').innerHTML = `
+      <b>Hasil Analisa:</b><br>
+      Total di CSV: <b>${mapped.length.toLocaleString('id-ID')}</b><br>
+      ✅ Baru, akan diupload: <b>${baru.toLocaleString('id-ID')}</b><br>
+      ⚠️ Double di dalam file: <b>${dupFile.toLocaleString('id-ID')}</b><br>
+      ⚠️ Sudah ada di database: <b>${dupDB.toLocaleString('id-ID')}</b> (termasuk ${dupFuzzy} nama mirip)<br>
+      ${contohDup.length ? '<br><b>Contoh double:</b><br>'+contohDup.join('<br>') : ''}
+    `;
+    log(`Analisa selesai: Baru=${baru}, DoubleFile=${dupFile}, DoubleDB=${dupDB}`);
+  }catch(e){ document.getElementById('dupBox').innerHTML='Gagal analisa: '+e.message; log('ERROR: '+e.message); }
+}
+
 async function uploadToSupabase(){
   if(!csvRows.length){ alert('Tidak ada data'); return; }
-  const table = document.getElementById('targetTable').value;
-  if(!confirm(`Upload ${csvRows.length.toLocaleString('id-ID')} baris ke tabel ${table}?`)) return;
+  if(!lastAnalisa) await analisaDuplikat();
+  const mode = document.querySelector('input[name="modeDup"]:checked').value;
+  if(mode==='allow'){
+    // Upload semua tanpa filter
+    lastAnalisa = { mapped: csvRows.map(mapRowToSupabase), baru: csvRows.length };
+  }
+  const { mapped, baru } = lastAnalisa;
+  if(mode!=='allow' && baru===0){ alert('Semua data sudah ada, tidak ada yang diupload.'); return; }
+  if(!confirm(`Upload ${mode==='allow'?mapped.length:baru} baris ke Supabase?\nMode double: ${mode}`)) return;
 
-  const btn = document.getElementById('btnUpload');
-  btn.disabled = true;
-  document.getElementById('logBox').textContent='';
-  document.getElementById('progressWrap').style.display='block';
-  log('Mulai upload ke '+table+'...');
-
+  const btn=document.getElementById('btnUpload'); btn.disabled=true;
+  document.getElementById('logBox').textContent=''; document.getElementById('progressWrap').style.display='block';
   try{
-    if(document.getElementById('hapusDulu').checked){
-      if(!confirm('YAKIN hapus semua data lama di '+table+'? Ini tidak bisa dibatalkan!')){ btn.disabled=false; return; }
-      log('Menghapus data lama...');
-      const { error: delErr } = await window.supabaseClient.from(table).delete().neq('id', 0);
-      if(delErr) throw delErr;
-      log('Data lama terhapus.');
+    // Jika mode REPLACE, hapus dulu yang double-nya saja (bukan semua data)
+    let toUpload = mapped;
+    if(mode!=='allow'){
+      // Ulangi filter pintar untuk dapat list baru saja
+      const dbList = document.getElementById('cekDatabase').checked ? await fetchExisting() : [];
+      const dbStrong=new Set(dbList.map(r=>makeKeys(r).strong).filter(Boolean));
+      const dbWeak=new Set(dbList.map(r=>makeKeys(r).weak).filter(Boolean));
+      const seen=new Set();
+      toUpload=[];
+      for(const o of mapped){
+        const k=makeKeys(o);
+        const dupInFile = k.strong && seen.has(k.strong);
+        if(k.strong) seen.add(k.strong);
+        if(dupInFile) continue;
+        const dupDB = (k.strong && dbStrong.has(k.strong)) || (k.weak && dbWeak.has(k.weak));
+        if(dupDB){
+          if(mode==='replace'){
+            // Hapus yang lama, masukkan yang baru
+            await window.supabaseClient.from('kunjungan_pasien').delete().eq('no_register', o.no_register).eq('tanggal_berobat', o.tanggal_berobat);
+            toUpload.push(o);
+          } else {
+            continue; // skip
+          }
+        } else toUpload.push(o);
+      }
     }
 
-    const BATCH = 500;
-    let sukses = 0, gagal = 0;
-    for(let i=0; i<csvRows.length; i+=BATCH){
-      const batch = csvRows.slice(i, i+BATCH).map(mapRowToSupabase).filter(o=>Object.keys(o).length);
-      if(!batch.length) continue;
-      const { error } = await window.supabaseClient.from(table).insert(batch);
-      if(error){
-        gagal += batch.length;
-        log(`Batch ${i+1}-${i+batch.length} GAGAL: ${error.message}`);
-        console.error(error);
-      } else {
-        sukses += batch.length;
-        log(`Batch ${i+1}-${i+batch.length} OK (${sukses}/${csvRows.length})`);
-      }
-      const pct = Math.round(((i+batch.length)/csvRows.length)*100);
-      document.getElementById('progressBar').style.width = pct+'%';
-      document.getElementById('progressBar').textContent = pct+'%';
+    const BATCH=500; let sukses=0, gagal=0;
+    for(let i=0;i<toUpload.length;i+=BATCH){
+      const batch=toUpload.slice(i,i+BATCH);
+      const { error } = await window.supabaseClient.from('kunjungan_pasien').insert(batch);
+      if(error){ gagal+=batch.length; log(`Batch ${i+1} GAGAL: ${error.message}`); }
+      else { sukses+=batch.length; log(`Batch ${i+1}-${i+batch.length} OK (${sukses}/${toUpload.length})`); }
+      const pct=Math.round(((i+batch.length)/toUpload.length)*100);
+      document.getElementById('progressBar').style.width=pct+'%';
+      document.getElementById('progressBar').textContent=pct+'%';
     }
     log(`SELESAI. Sukses: ${sukses}, Gagal: ${gagal}`);
     alert(`Upload selesai!\nSukses: ${sukses}\nGagal: ${gagal}`);
-  }catch(e){
-    log('ERROR FATAL: '+e.message);
-    alert('Gagal upload: '+e.message);
-  }finally{ btn.disabled=false; }
+  }catch(e){ log('ERROR: '+e.message); alert('Gagal: '+e.message); }
+  finally{ btn.disabled=false; }
 }
 </script>
 </body>
