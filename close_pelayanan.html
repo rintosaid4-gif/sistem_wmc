@@ -55,7 +55,8 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 .btn-excel { background:#217346; }
 .btn-pdf { background:#b30b00; }
 .loading-spinner { text-align:center; padding:40px; color:#666; }
-.table-responsive { overflow-x:auto; }
+#tableContainer23 { overflow: visible; }
+.table-scroll { overflow-x:auto; }
 .data-table { width:100%; border-collapse:collapse; font-size:12px; min-width:2200px; }
 .data-table th, .data-table td { border:1px solid #ddd; padding:8px 10px; text-align:left; white-space:nowrap; max-width:250px; overflow:hidden; text-overflow:ellipsis; }
 .data-table th { background-color:#f8f9fa; font-weight:600; color:#333; }
@@ -63,7 +64,7 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5
 .data-table tr:hover { background-color:#f1f5f9; }
 .badge-close { background:#d1e7dd; color:#0f5132; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; white-space:nowrap; }
 .badge-open { background:#fff3cd; color:#664d03; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; white-space:nowrap; }
-.pagination { display:flex; justify-content:space-between; align-items:center; margin-top:15px; flex-wrap:wrap; gap:10px; }
+.pagination { display:flex; justify-content:flex-end; align-items:center; margin-top:15px; flex-wrap:wrap; gap:10px; }
 .table-top-bar { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-bottom:10px; }
 .table-top-bar label { font-size:12px; color:#555; font-weight:600; }
 @media(max-width:768px) {
@@ -177,17 +178,19 @@ function pilihLaporan(kode){
           <span id="exportInfo" style="color:#666;font-size:12px"></span>
         </div>
         <div id="loading23" class="loading-spinner" style="display:none"><p>Memuat data dari Supabase...</p></div>
-        <div id="tableContainer23" class="table-responsive" style="display:none">
+        <div id="tableContainer23" style="display:none">
           <div class="table-top-bar">
             <label>Data Per Halaman</label>
             <select id="perPage23" class="form-control" style="width:80px" onchange="changePerPage23()"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100" selected>100</option></select>
             <span id="infoPage23" style="color:#666"></span>
           </div>
-          <table class="data-table" id="tabelLaporan23">
-            <thead><tr><th>No.</th><th>Tanggal Berobat</th><th>No Identitas</th><th>NO ID</th><th>No RM</th><th>Nama Pasien</th><th>No Register</th><th>Tanggal Lahir</th><th>Jenis Kelamin</th><th>Alamat</th><th>Kewarganegaraan</th><th>Status Kunjungan</th><th>Kontraktor</th><th>Perusahaan</th><th>Singkatan Perusahaan</th><th>Departemen</th><th>Pekerjaan</th><th>Layanan</th><th>Dokter</th><th>Status Pemeriksaan</th><th>ICD 10</th><th>Diagnosa Dokter</th></tr></thead>
-            <tbody id="tbodyLaporan23"></tbody>
-          </table>
-          <div class="pagination" style="justify-content:flex-end;">
+          <div class="table-scroll">
+            <table class="data-table" id="tabelLaporan23">
+              <thead><tr><th>No.</th><th>Tanggal Berobat</th><th>No Identitas</th><th>NO ID</th><th>No RM</th><th>Nama Pasien</th><th>No Register</th><th>Tanggal Lahir</th><th>Jenis Kelamin</th><th>Alamat</th><th>Kewarganegaraan</th><th>Status Kunjungan</th><th>Kontraktor</th><th>Perusahaan</th><th>Singkatan Perusahaan</th><th>Departemen</th><th>Pekerjaan</th><th>Layanan</th><th>Dokter</th><th>Status Pemeriksaan</th><th>ICD 10</th><th>Diagnosa Dokter</th></tr></thead>
+              <tbody id="tbodyLaporan23"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
             <div style="display:flex;gap:6px;align-items:center">
               <button class="btn-reset" onclick="gotoPage23(1)">⏮ Awal</button>
               <button class="btn-reset" id="btnPrev23" onclick="gotoPage23(currentPage23-1)">◀ Prev</button>
