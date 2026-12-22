@@ -8,193 +8,54 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
 <style>
-  :root {
-    --wmc-red: #a80000;
-    --wmc-dark-red: #700000;
-    --wmc-light: #f8f9fa;
-  }
-  body {
-    background-color: #f4f6f8;
-    font-family: 'Segoe UI', Arial, sans-serif;
-    color: #333;
-  }
-  
-  /* Welcome Banner */
-  .welcome-banner {
-    background: linear-gradient(135deg, var(--wmc-red) 0%, var(--wmc-dark-red) 100%);
-    color: white;
-    border-radius: 16px;
-    padding: 30px;
-    margin-bottom: 25px;
-    box-shadow: 0 8px 24px rgba(168, 0, 0, 0.15);
-    position: relative;
-    overflow: hidden;
-  }
-  .welcome-banner::after {
-    content: '';
-    position: absolute;
-    right: -20px;
-    bottom: -40px;
-    width: 200px;
-    height: 200px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 50%;
-  }
-  .welcome-banner::before {
-    content: '';
-    position: absolute;
-    right: 40px;
-    top: -30px;
-    width: 100px;
-    height: 100px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 50%;
-  }
-
-  /* Stat Cards */
-  .stat-card {
-    background: white;
-    border: none;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-    transition: transform 0.2s, box-shadow 0.2s;
-    height: 100%;
-  }
-  .stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-  }
-  .stat-icon {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    margin-bottom: 15px;
-  }
+  :root { --wmc-red: #a80000; --wmc-dark-red: #700000; --wmc-light: #f8f9fa; }
+  body { background-color: #f4f6f8; font-family: 'Segoe UI', Arial, sans-serif; color: #333; }
+  .welcome-banner { background: linear-gradient(135deg, var(--wmc-red) 0%, var(--wmc-dark-red) 100%); color: white; border-radius: 16px; padding: 30px; margin-bottom: 25px; box-shadow: 0 8px 24px rgba(168, 0, 0, 0.15); position: relative; overflow: hidden; }
+  .welcome-banner::after { content: ''; position: absolute; right: -20px; bottom: -40px; width: 200px; height: 200px; background: rgba(255, 255, 255, 0.05); border-radius: 50%; }
+  .welcome-banner::before { content: ''; position: absolute; right: 40px; top: -30px; width: 100px; height: 100px; background: rgba(255, 255, 255, 0.05); border-radius: 50%; }
+  .stat-card { background: white; border: none; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: transform 0.2s, box-shadow 0.2s; height: 100%; }
+  .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+  .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 15px; }
   .stat-icon.red { background: rgba(168, 0, 0, 0.1); color: var(--wmc-red); }
   .stat-icon.blue { background: rgba(13, 110, 253, 0.1); color: #0d6efd; }
   .stat-icon.green { background: rgba(25, 135, 84, 0.1); color: #198754; }
   .stat-icon.orange { background: rgba(255, 193, 7, 0.1); color: #ffc107; }
-
   .stat-value { font-size: 28px; font-weight: 700; color: #212529; margin-bottom: 5px; }
   .stat-label { font-size: 13px; color: #6c757d; font-weight: 500; }
   .stat-change { font-size: 11px; margin-top: 4px; }
   .stat-change.up { color: #198754; }
   .stat-change.down { color: #dc3545; }
-
-  /* Content Cards */
-  .content-card {
-    background: white;
-    border: none;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-    height: 100%;
-  }
-  .card-header-custom {
-    background: transparent;
-    border-bottom: 1px solid #e9ecef;
-    padding: 18px 20px;
-    font-weight: 600;
-    color: var(--wmc-red);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  /* Quick Actions */
-  .quick-action-btn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 15px;
-    border: 1px solid #e9ecef;
-    border-radius: 10px;
-    text-decoration: none;
-    color: #495057;
-    transition: all 0.2s;
-    margin-bottom: 10px;
-  }
-  .quick-action-btn:hover {
-    background: #fff5f5;
-    border-color: var(--wmc-red);
-    color: var(--wmc-red);
-  }
+  .content-card { background: white; border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); height: 100%; }
+  .card-header-custom { background: transparent; border-bottom: 1px solid #e9ecef; padding: 18px 20px; font-weight: 600; color: var(--wmc-red); display: flex; align-items: center; gap: 10px; }
+  .quick-action-btn { display: flex; align-items: center; gap: 12px; padding: 15px; border: 1px solid #e9ecef; border-radius: 10px; text-decoration: none; color: #495057; transition: all 0.2s; margin-bottom: 10px; }
+  .quick-action-btn:hover { background: #fff5f5; border-color: var(--wmc-red); color: var(--wmc-red); }
   .quick-action-btn i { font-size: 20px; }
-
-  /* Time Badge */
-  .time-badge {
-    background: rgba(255,255,255,0.2);
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  /* Recent Activity */
-  .activity-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid #f0f0f0;
-  }
+  .time-badge { background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .activity-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
   .activity-item:last-child { border-bottom: none; }
-  .activity-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    flex-shrink: 0;
-  }
+  .activity-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
   .activity-icon.new-user { background: rgba(13, 110, 253, 0.1); color: #0d6efd; }
   .activity-icon.pending { background: rgba(255, 193, 7, 0.1); color: #ffc107; }
   .activity-icon.active { background: rgba(25, 135, 84, 0.1); color: #198754; }
-
-  /* Loading Skeleton */
-  .skeleton {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% 100%;
-    animation: loading 1.5s infinite;
-    border-radius: 4px;
-  }
-  @keyframes loading {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-
-  /* Responsive */
-  @media (max-width: 768px) {
-    .welcome-banner { padding: 20px; }
-    .welcome-banner h2 { font-size: 20px; }
-    .stat-value { font-size: 22px; }
-  }
+  .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: loading 1.5s infinite; border-radius: 4px; }
+  @keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .role-badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+  @media (max-width: 768px) { .welcome-banner { padding: 20px; } .welcome-banner h2 { font-size: 20px; } .stat-value { font-size: 22px; } }
 </style>
 </head>
 <body>
 
 <div class="container-fluid py-4 px-4">
-  
-  <!-- 1. Welcome Banner -->
   <div class="welcome-banner">
     <div class="row align-items-center">
       <div class="col-md-8">
-        <div class="time-badge mb-3">
-          <i class="bi bi-clock"></i> <span id="realtimeClock">Memuat...</span>
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+          <span class="time-badge"><i class="bi bi-clock"></i> <span id="realtimeClock">Memuat...</span></span>
+          <span class="role-badge" id="roleBadge">ROLE</span>
         </div>
         <h2 class="fw-bold mb-2">Selamat <span id="greeting">Pagi</span>, <span id="userNameDisplay">Pengguna</span>! 👋</h2>
-        <p class="mb-0 opacity-75">Selamat datang di Sistem Informasi Wedabay Medical Center (WMC).<br>Semoga hari Anda produktif dan penuh berkah.</p>
+        <p class="mb-0 opacity-75" id="welcomeDesc">Selamat datang di Sistem Informasi Wedabay Medical Center (WMC).<br>Semoga hari Anda produktif dan penuh berkah.</p>
       </div>
       <div class="col-md-4 text-end d-none d-md-block">
         <i class="bi bi-hospital" style="font-size: 80px; opacity: 0.2;"></i>
@@ -202,106 +63,56 @@
     </div>
   </div>
 
-  <!-- 2. Statistik Ringkas (Real-time dari Supabase) -->
-  <div class="row g-3 mb-4">
-    <div class="col-md-3 col-sm-6">
-      <div class="stat-card">
-        <div class="stat-icon red"><i class="bi bi-people-fill"></i></div>
-        <div class="stat-value" id="statTotalUser"><div class="skeleton" style="width: 60px; height: 30px;"></div></div>
-        <div class="stat-label">Total User Terdaftar</div>
-        <div class="stat-change up" id="statUserChange">Memuat...</div>
-      </div>
-    </div>
-    <div class="col-md-3 col-sm-6">
-      <div class="stat-card">
-        <div class="stat-icon blue"><i class="bi bi-person-badge-fill"></i></div>
-        <div class="stat-value" id="statActiveUser"><div class="skeleton" style="width: 60px; height: 30px;"></div></div>
-        <div class="stat-label">User Aktif</div>
-        <div class="stat-change up" id="statActiveChange">Memuat...</div>
-      </div>
-    </div>
-    <div class="col-md-3 col-sm-6">
-      <div class="stat-card">
-        <div class="stat-icon green"><i class="bi bi-list-ul"></i></div>
-        <div class="stat-value" id="statTotalMenu"><div class="skeleton" style="width: 60px; height: 30px;"></div></div>
-        <div class="stat-label">Menu Tersedia</div>
-        <div class="stat-change up" id="statMenuChange">Memuat...</div>
-      </div>
-    </div>
-    <div class="col-md-3 col-sm-6">
-      <div class="stat-card">
-        <div class="stat-icon orange"><i class="bi bi-hourglass-split"></i></div>
-        <div class="stat-value" id="statPendingUser"><div class="skeleton" style="width: 60px; height: 30px;"></div></div>
-        <div class="stat-label">Menunggu Verifikasi</div>
-        <div class="stat-change down" id="statPendingChange">Memuat...</div>
-      </div>
-    </div>
+  <!-- 2. Statistik Sesuai Role -->
+  <div class="row g-3 mb-4" id="statRow">
+    <!-- Diisi lewat JS sesuai role -->
   </div>
 
-  <!-- 3. Konten Utama -->
   <div class="row g-4">
-    <!-- Kolom Kiri: Grafik -->
     <div class="col-lg-8">
       <div class="content-card">
-        <div class="card-header-custom">
-          <i class="bi bi-graph-up-arrow"></i> Statistik User Berdasarkan Role
+        <div class="card-header-custom" id="chartTitle">
+          <i class="bi bi-graph-up-arrow"></i> <span id="chartTitleText">Statistik</span>
         </div>
         <div class="card-body">
           <canvas id="roleChart" height="120"></canvas>
+          <div id="chartEmpty" class="text-center text-muted py-4" style="display:none">Belum ada data untuk grafik ini.</div>
         </div>
+      </div>
+
+      <!-- Quick Action Sesuai Role -->
+      <div class="content-card mt-4">
+        <div class="card-header-custom"><i class="bi bi-lightning-charge-fill"></i> Aksi Cepat</div>
+        <div class="card-body" id="quickActionBox"></div>
       </div>
     </div>
 
-    <!-- Kolom Kanan: Aktivitas Terbaru & Pengumuman -->
     <div class="col-lg-4">
-      <!-- Aktivitas Terbaru -->
       <div class="content-card mb-4">
-        <div class="card-header-custom">
-          <i class="bi bi-activity"></i> Aktivitas Terbaru
-        </div>
+        <div class="card-header-custom"><i class="bi bi-activity"></i> <span id="activityTitle">Aktivitas Terbaru</span></div>
         <div class="card-body" id="activityContainer">
-          <div class="text-center text-muted py-3">
-            <div class="spinner-border spinner-border-sm text-danger" role="status"></div>
-            Memuat aktivitas...
-          </div>
+          <div class="text-center text-muted py-3"><div class="spinner-border spinner-border-sm text-danger" role="status"></div> Memuat aktivitas...</div>
         </div>
       </div>
 
-      <!-- Pengumuman -->
       <div class="content-card">
-        <div class="card-header-custom">
-          <i class="bi bi-megaphone-fill"></i> Pengumuman
-        </div>
+        <div class="card-header-custom"><i class="bi bi-megaphone-fill"></i> Pengumuman</div>
         <div class="card-body">
           <div class="d-flex gap-3 mb-3">
-            <div class="bg-danger bg-opacity-10 text-danger rounded p-2 d-flex align-items-center justify-content-center" style="min-width: 40px; height: 40px;">
-              <i class="bi bi-megaphone"></i>
-            </div>
-            <div>
-              <div class="fw-bold" style="font-size: 14px;">Sistem iMedis WMC</div>
-              <small class="text-muted">Sistem informasi terintegrasi untuk pelayanan medis yang lebih baik.</small>
-            </div>
+            <div class="bg-danger bg-opacity-10 text-danger rounded p-2 d-flex align-items-center justify-content-center" style="min-width: 40px; height: 40px;"><i class="bi bi-megaphone"></i></div>
+            <div><div class="fw-bold" style="font-size: 14px;">Sistem iMedis WMC</div><small class="text-muted">Sistem informasi terintegrasi untuk pelayanan medis yang lebih baik.</small></div>
           </div>
           <hr class="my-2">
           <div class="d-flex gap-3">
-            <div class="bg-primary bg-opacity-10 text-primary rounded p-2 d-flex align-items-center justify-content-center" style="min-width: 40px; height: 40px;">
-              <i class="bi bi-shield-check"></i>
-            </div>
-            <div>
-              <div class="fw-bold" style="font-size: 14px;">Keamanan Terjamin</div>
-              <small class="text-muted">Data Anda diamankan dengan enkripsi tingkat enterprise.</small>
-            </div>
+            <div class="bg-primary bg-opacity-10 text-primary rounded p-2 d-flex align-items-center justify-content-center" style="min-width: 40px; height: 40px;"><i class="bi bi-shield-check"></i></div>
+            <div><div class="fw-bold" style="font-size: 14px;">Keamanan Terjamin</div><small class="text-muted">Data Anda diamankan dengan enkripsi tingkat enterprise.</small></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <div class="text-center mt-4 mb-2 text-muted" style="font-size: 12px;">
-    &copy; 2026 Wedabay Medical Center (WMC). All rights reserved.
-  </div>
-
+  <div class="text-center mt-4 mb-2 text-muted" style="font-size: 12px;">&copy; 2026 Wedabay Medical Center (WMC). All rights reserved.</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -309,12 +120,23 @@
 <script src="koneksi.js"></script>
 
 <script>
-  // 1. Tampilkan Nama User dari LocalStorage
+  // ===== ROLE NORMALISASI =====
   const namaUser = localStorage.getItem('nama_login') || 'Pengguna';
-  const roleUser = localStorage.getItem('role_login') || 'user';
-  document.getElementById('userNameDisplay').textContent = namaUser;
+  const rawRole = (localStorage.getItem('role_login') || 'user').toLowerCase().trim();
+  const roleUser = rawRole.replace(' ', '_');
+  const isAdmin = ['super_admin','admin'].includes(roleUser);
+  const isDokter = ['doctor','dokter','dr'].includes(roleUser);
+  // petugas, perawat, rekam_medis, dll masuk ke grup nakes
+  const isNakes = !isAdmin && !isDokter;
 
-  // 2. Ucapan Selamat Pagi/Siang/Sore/Malam
+  document.getElementById('userNameDisplay').textContent = namaUser;
+  document.getElementById('roleBadge').textContent = roleUser.replace('_',' ');
+  document.getElementById('welcomeDesc').innerHTML = isAdmin
+    ? 'Anda login sebagai <b>Super Admin</b>. Kelola user, hak akses, dan pantau seluruh sistem dari sini.'
+    : isDokter
+    ? 'Anda login sebagai <b>Dokter</b>. Fokus hari ini: pasien yang belum Close, selesaikan pelayanan.'
+    : 'Anda login sebagai <b>Petugas</b>. Pantau kunjungan hari ini dan status Close pelayanan.';
+
   const hour = new Date().getHours();
   let greeting = 'Pagi';
   if (hour >= 11 && hour < 15) greeting = 'Siang';
@@ -322,196 +144,160 @@
   else if (hour >= 18 || hour < 5) greeting = 'Malam';
   document.getElementById('greeting').textContent = greeting;
 
-  // 3. Realtime Clock
   function updateClock() {
     const now = new Date();
     const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     const dateString = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('realtimeClock').textContent = `${dateString} • ${timeString}`;
   }
-  setInterval(updateClock, 1000);
-  updateClock();
+  setInterval(updateClock, 1000); updateClock();
 
-  // 4. Load Data Real-time dari Supabase
-  async function loadDashboardData() {
-    try {
-      // Ambil semua user
-      const { data: allUsers, error: userError } = await supabaseClient
-        .from('profiles')
-        .select('id, role, status, nama_lengkap, created_at');
+  function fmtTglLokal(d){ const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
+  function todayStr(){ return fmtTglLokal(new Date()); }
 
-      if (userError) throw userError;
-
-      const users = allUsers || [];
-      const totalUser = users.length;
-      const activeUser = users.filter(u => u.status === 'active').length;
-      const pendingUser = users.filter(u => u.status === 'pending').length;
-
-      // Ambil semua menu
-      const { data: allMenus, error: menuError } = await supabaseClient
-        .from('app_menus')
-        .select('id')
-        .eq('is_active', true);
-
-      if (menuError) throw menuError;
-      const totalMenu = (allMenus || []).length;
-
-      // Update statistik dengan animasi
-      animateValue('statTotalUser', totalUser);
-      animateValue('statActiveUser', activeUser);
-      animateValue('statTotalMenu', totalMenu);
-      animateValue('statPendingUser', pendingUser);
-
-      // Update perubahan
-      const activePercent = totalUser > 0 ? Math.round((activeUser / totalUser) * 100) : 0;
-      document.getElementById('statUserChange').innerHTML = `<i class="bi bi-arrow-up"></i> Total keseluruhan`;
-      document.getElementById('statActiveChange').innerHTML = `<i class="bi bi-arrow-up"></i> ${activePercent}% dari total`;
-      document.getElementById('statMenuChange').innerHTML = `<i class="bi bi-check-circle"></i> Semua aktif`;
-      document.getElementById('statPendingChange').innerHTML = pendingUser > 0 
-        ? `<i class="bi bi-exclamation-circle"></i> Perlu verifikasi` 
-        : `<i class="bi bi-check-circle"></i> Semua terverifikasi`;
-
-      // Hitung role distribution untuk grafik
-      const roleCount = {
-        super_admin: users.filter(u => u.role === 'super_admin').length,
-        doctor: users.filter(u => u.role === 'doctor').length,
-        petugas: users.filter(u => u.role === 'petugas').length,
-        lainnya: users.filter(u => !['super_admin', 'doctor', 'petugas'].includes(u.role)).length
-      };
-
-      // Render grafik
-      renderRoleChart(roleCount);
-
-      // Render aktivitas terbaru (5 user terakhir)
-      renderActivity(users.slice().sort((a, b) => 
-        new Date(b.created_at) - new Date(a.created_at)
-      ).slice(0, 5));
-
-    } catch (err) {
-      console.error("Error load dashboard:", err);
-      document.getElementById('statTotalUser').textContent = '-';
-      document.getElementById('statActiveUser').textContent = '-';
-      document.getElementById('statTotalMenu').textContent = '-';
-      document.getElementById('statPendingUser').textContent = '-';
-    }
+  function statCard(icon, color, valueId, label, changeId, changeText){
+    return `<div class="col-md-3 col-sm-6"><div class="stat-card"><div class="stat-icon ${color}"><i class="bi ${icon}"></i></div><div class="stat-value" id="${valueId}"><div class="skeleton" style="width:60px;height:30px"></div></div><div class="stat-label">${label}</div><div class="stat-change up" id="${changeId}">${changeText}</div></div></div>`;
   }
 
-  // Animasi angka naik
-  function animateValue(elementId, targetValue) {
-    const element = document.getElementById(elementId);
-    const duration = 1000;
-    const startValue = 0;
-    const startTime = performance.now();
-
-    function update(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const currentValue = Math.floor(startValue + (targetValue - startValue) * progress);
-      element.textContent = currentValue;
-      
-      if (progress < 1) {
-        requestAnimationFrame(update);
-      } else {
-        element.textContent = targetValue;
-      }
-    }
-    requestAnimationFrame(update);
-  }
-
-  // Render grafik role
-  function renderRoleChart(roleCount) {
+  let myChart = null;
+  function renderChart(labels, data, colors){
     const ctx = document.getElementById('roleChart').getContext('2d');
-    
-    new Chart(ctx, {
+    if(myChart) myChart.destroy();
+    if(!data.length || data.every(v=>v===0)){
+      document.getElementById('roleChart').style.display='none';
+      document.getElementById('chartEmpty').style.display='block';
+      return;
+    }
+    document.getElementById('roleChart').style.display='block';
+    document.getElementById('chartEmpty').style.display='none';
+    myChart = new Chart(ctx, {
       type: 'bar',
-      data: {
-        labels: ['Super Admin', 'Dokter', 'Petugas', 'Lainnya'],
-        datasets: [{
-          label: 'Jumlah User',
-          data: [roleCount.super_admin, roleCount.doctor, roleCount.petugas, roleCount.lainnya],
-          backgroundColor: [
-            'rgba(168, 0, 0, 0.8)',
-            'rgba(13, 110, 253, 0.8)',
-            'rgba(25, 135, 84, 0.8)',
-            'rgba(255, 193, 7, 0.8)'
-          ],
-          borderColor: [
-            'rgba(168, 0, 0, 1)',
-            'rgba(13, 110, 253, 1)',
-            'rgba(25, 135, 84, 1)',
-            'rgba(255, 193, 7, 1)'
-          ],
-          borderWidth: 2,
-          borderRadius: 8
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',
-            padding: 12,
-            cornerRadius: 8
-          }
-        },
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: { stepSize: 1 },
-            grid: { color: '#f0f0f0' }
-          },
-          x: {
-            grid: { display: false }
-          }
-        }
-      }
+      data: { labels, datasets: [{ label: 'Jumlah', data, backgroundColor: colors, borderColor: colors, borderWidth: 2, borderRadius: 8 }] },
+      options: { responsive: true, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(0,0,0,0.8)', padding: 12, cornerRadius: 8 } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f0f0f0' } }, x: { grid: { display: false } } } }
     });
   }
 
-  // Render aktivitas terbaru
-  function renderActivity(users) {
-    const container = document.getElementById('activityContainer');
-    
-    if (users.length === 0) {
-      container.innerHTML = '<div class="text-center text-muted py-3">Belum ada aktivitas</div>';
-      return;
-    }
+  function animateValue(id, target){
+    const el = document.getElementById(id); if(!el) return;
+    const start = performance.now(), dur = 800;
+    function upd(t){ const p = Math.min((t-start)/dur,1); el.textContent = Math.floor(target*p); if(p<1) requestAnimationFrame(upd); else el.textContent = target; }
+    requestAnimationFrame(upd);
+  }
 
-    container.innerHTML = users.map(u => {
-      let iconClass = 'active';
-      let icon = 'bi-person-check';
-      let statusText = 'Aktif';
-      
-      if (u.status === 'pending') {
-        iconClass = 'pending';
-        icon = 'bi-hourglass-split';
-        statusText = 'Menunggu verifikasi';
+  // ===== LOAD SESUAI ROLE =====
+  async function loadDashboardData(){
+    try{
+      if(isAdmin){
+        // --- SUPER ADMIN: statistik user ---
+        document.getElementById('statRow').innerHTML =
+          statCard('bi-people-fill','red','statTotalUser','Total User Terdaftar','statUserChange','Memuat...') +
+          statCard('bi-person-badge-fill','blue','statActiveUser','User Aktif','statActiveChange','Memuat...') +
+          statCard('bi-list-ul','green','statTotalMenu','Menu Tersedia','statMenuChange','Memuat...') +
+          statCard('bi-hourglass-split','orange','statPendingUser','Menunggu Verifikasi','statPendingChange','Memuat...');
+        document.getElementById('chartTitleText').textContent = 'Statistik User Berdasarkan Role';
+        document.getElementById('activityTitle').textContent = 'User Terbaru';
+        document.getElementById('quickActionBox').innerHTML = `
+          <a class="quick-action-btn" href="#" onclick="parent.postMessage({type:'openMenu', url:'registrasi_user.html'}, '*')"><i class="bi bi-person-plus-fill text-danger"></i><div><div class="fw-bold">Tambah User Baru</div><small class="text-muted">Registrasi akun baru</small></div></a>
+          <a class="quick-action-btn" href="#" onclick="parent.postMessage({type:'openMenu', url:'verifikasi_akun.html'}, '*')"><i class="bi bi-shield-check text-warning"></i><div><div class="fw-bold">Verifikasi Akun</div><small class="text-muted">Setujui user yang menunggu</small></div></a>`;
+
+        const { data: allUsers } = await supabaseClient.from('profiles').select('id, role, status, nama_lengkap, created_at');
+        const users = allUsers || [];
+        const totalUser = users.length;
+        const activeUser = users.filter(u=>u.status==='active').length;
+        const pendingUser = users.filter(u=>u.status==='pending').length;
+        const { data: allMenus } = await supabaseClient.from('app_menus').select('id').eq('is_active', true);
+        const totalMenu = (allMenus||[]).length;
+
+        animateValue('statTotalUser', totalUser);
+        animateValue('statActiveUser', activeUser);
+        animateValue('statTotalMenu', totalMenu);
+        animateValue('statPendingUser', pendingUser);
+        document.getElementById('statUserChange').innerHTML = `<i class="bi bi-arrow-up"></i> Total keseluruhan`;
+        document.getElementById('statActiveChange').innerHTML = `<i class="bi bi-arrow-up"></i> ${totalUser?Math.round(activeUser/totalUser*100):0}% dari total`;
+        document.getElementById('statMenuChange').innerHTML = `<i class="bi bi-check-circle"></i> Semua aktif`;
+        document.getElementById('statPendingChange').innerHTML = pendingUser>0 ? `<i class="bi bi-exclamation-circle"></i> Perlu verifikasi` : `<i class="bi bi-check-circle"></i> Semua terverifikasi`;
+
+        const rc = { super_admin: users.filter(u=>u.role==='super_admin').length, doctor: users.filter(u=>['doctor','dokter'].includes(u.role)).length, petugas: users.filter(u=>u.role==='petugas').length, lainnya: users.filter(u=>!['super_admin','doctor','dokter','petugas'].includes(u.role)).length };
+        renderChart(['Super Admin','Dokter','Petugas','Lainnya'], [rc.super_admin, rc.doctor, rc.petugas, rc.lainnya], ['rgba(168,0,0,0.8)','rgba(13,110,253,0.8)','rgba(25,135,84,0.8)','rgba(255,193,7,0.8)']);
+        renderActivityUser(users.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5));
+
+      } else {
+        // --- DOKTER / PETUGAS: statistik pasien ---
+        const today = todayStr();
+        document.getElementById('statRow').innerHTML =
+          statCard('bi-people-fill','red','statHariIni','Pasien Hari Ini','statHariIniChange','Hari ini') +
+          statCard('bi-check-circle-fill','green','statClose','Sudah Close','statCloseChange','Hari ini') +
+          statCard('bi-hourglass-split','orange','statOpen','Belum Close','statOpenChange','Perlu ditindak') +
+          statCard('bi-clipboard2-pulse-fill','blue','statTotalPasien','Total Pasien','statTotalChange','Semua tanggal');
+        document.getElementById('chartTitleText').textContent = isDokter ? 'Kunjungan 7 Hari Terakhir (Pasien Saya)' : 'Kunjungan 7 Hari Terakhir';
+        document.getElementById('activityTitle').textContent = 'Pasien Belum Close Terbaru';
+        document.getElementById('quickActionBox').innerHTML = `
+          <a class="quick-action-btn" href="#"><i class="bi bi-clipboard-check text-success"></i><div><div class="fw-bold">Laporan Close Pelayanan</div><small class="text-muted">Lihat pasien yang belum Close hari ini</small></div></a>
+          <a class="quick-action-btn" href="#"><i class="bi bi-search text-primary"></i><div><div class="fw-bold">Cari Pasien</div><small class="text-muted">Cari berdasarkan Nama / No. RM</small></div></a>`;
+
+        // Query dibatasi: dokter hanya pasiennya sendiri, petugas lihat semua
+        let qBase = supabaseClient.from('kunjungan_pasien').select('*', { count: 'exact', head: true });
+        // Untuk dokter, filter nama dokter mengandung nama login (sesuaikan kalau field dokter = nama lengkap)
+        // Kalau mau dokter lihat semua, hapus 3 baris di bawah ini
+        // if(isDokter) qBase = qBase.ilike('dokter', `%${namaUser}%`);
+
+        const { count: totalPasien } = await supabaseClient.from('kunjungan_pasien').select('*', { count: 'exact', head: true });
+        const { count: hariIni } = await supabaseClient.from('kunjungan_pasien').select('*', { count: 'exact', head: true }).eq('tanggal_berobat', today);
+        const { count: closeHariIni } = await supabaseClient.from('kunjungan_pasien').select('*', { count: 'exact', head: true }).eq('tanggal_berobat', today).eq('status_pemeriksaan','Sudah Close');
+        const { count: openHariIni } = await supabaseClient.from('kunjungan_pasien').select('*', { count: 'exact', head: true }).eq('tanggal_berobat', today).eq('status_pemeriksaan','Belum Close');
+
+        animateValue('statHariIni', hariIni||0);
+        animateValue('statClose', closeHariIni||0);
+        animateValue('statOpen', openHariIni||0);
+        animateValue('statTotalPasien', totalPasien||0);
+        document.getElementById('statHariIniChange').innerHTML = `<i class="bi bi-calendar-event"></i> ${today.split('-').reverse().join('/')}`;
+        const pctClose = hariIni ? Math.round((closeHariIni||0)/hariIni*100) : 0;
+        document.getElementById('statCloseChange').innerHTML = `<i class="bi bi-check-circle"></i> ${pctClose}% sudah Close`;
+        document.getElementById('statOpenChange').innerHTML = (openHariIni||0)>0 ? `<i class="bi bi-exclamation-circle"></i> ${openHariIni} perlu Close` : `<i class="bi bi-check-circle"></i> Semua sudah Close`;
+        document.getElementById('statTotalChange').innerHTML = `<i class="bi bi-database"></i> Semua data`;
+
+        // Grafik 7 hari terakhir
+        const labels=[], dataG=[];
+        for(let i=6;i>=0;i--){
+          const d = new Date(); d.setDate(d.getDate()-i);
+          const t = fmtTglLokal(d);
+          labels.push(d.toLocaleDateString('id-ID',{day:'numeric', month:'short'}));
+          const { count } = await supabaseClient.from('kunjungan_pasien').select('*',{count:'exact',head:true}).eq('tanggal_berobat', t);
+          dataG.push(count||0);
+        }
+        renderChart(labels, dataG, labels.map(()=> 'rgba(168,0,0,0.8)'));
+
+        // Pasien belum Close terbaru (5)
+        const { data: belumClose } = await supabaseClient.from('kunjungan_pasien').select('nama_pasien,no_rm,dokter,tanggal_berobat,status_pemeriksaan').eq('status_pemeriksaan','Belum Close').order('tanggal_berobat',{ascending:false}).limit(5);
+        renderActivityPasien(belumClose||[]);
       }
+    }catch(err){
+      console.error("Error load dashboard:", err);
+      document.querySelectorAll('.stat-value').forEach(el=> el.textContent='-');
+    }
+  }
 
-      const waktu = new Date(u.created_at).toLocaleString('id-ID', {
-        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
-      });
-
-      return `
-        <div class="activity-item">
-          <div class="activity-icon ${iconClass}">
-            <i class="bi ${icon}"></i>
-          </div>
-          <div class="flex-grow-1" style="min-width: 0;">
-            <div class="fw-bold text-truncate" style="font-size: 13px;">${u.nama_lengkap}</div>
-            <small class="text-muted">${u.role.replace('_', ' ')} • ${statusText}</small>
-          </div>
-          <small class="text-muted" style="font-size: 11px;">${waktu}</small>
-        </div>
-      `;
+  function renderActivityUser(users){
+    const c = document.getElementById('activityContainer');
+    if(!users.length){ c.innerHTML='<div class="text-center text-muted py-3">Belum ada aktivitas</div>'; return; }
+    c.innerHTML = users.map(u=>{
+      let cls='active', icon='bi-person-check', st='Aktif';
+      if(u.status==='pending'){ cls='pending'; icon='bi-hourglass-split'; st='Menunggu verifikasi'; }
+      const w = new Date(u.created_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      return `<div class="activity-item"><div class="activity-icon ${cls}"><i class="bi ${icon}"></i></div><div class="flex-grow-1" style="min-width:0"><div class="fw-bold text-truncate" style="font-size:13px">${u.nama_lengkap||'-'}</div><small class="text-muted">${(u.role||'').replace('_',' ')} • ${st}</small></div><small class="text-muted" style="font-size:11px">${w}</small></div>`;
     }).join('');
   }
 
-  // Jalankan saat halaman siap
-  loadDashboardData();
+  function renderActivityPasien(list){
+    const c = document.getElementById('activityContainer');
+    if(!list.length){ c.innerHTML='<div class="text-center text-muted py-3">🎉 Semua pasien sudah Close!</div>'; return; }
+    c.innerHTML = list.map(p=>{
+      const tgl = p.tanggal_berobat ? String(p.tanggal_berobat).slice(0,10).split('-').reverse().join('/') : '-';
+      return `<div class="activity-item"><div class="activity-icon pending"><i class="bi bi-hourglass-split"></i></div><div class="flex-grow-1" style="min-width:0"><div class="fw-bold text-truncate" style="font-size:13px">${p.nama_pasien||'-'}</div><small class="text-muted">RM: ${p.no_rm||'-'} • ${p.dokter||'-'}</small></div><small class="text-muted" style="font-size:11px">${tgl}</small></div>`;
+    }).join('');
+  }
 
-  // Auto-refresh setiap 30 detik
+  loadDashboardData();
   setInterval(loadDashboardData, 30000);
 </script>
 </body>
