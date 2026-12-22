@@ -16,9 +16,7 @@
       title: 'Akses Ditolak',
       text: 'Halaman ini hanya dapat diakses oleh Super Admin.',
       confirmButtonColor: '#a80000'
-    }).then(() => {
-      window.location.href = 'index.html';
-    });
+    }).then(() => { window.location.href = 'index.html'; });
   }
 </script>
 
@@ -46,51 +44,53 @@
     transition: all 0.2s; 
     background: white;
   }
-  .user-card:hover { 
-    border-color: #a80000; 
-    background: #fff5f5; 
-  }
+  .user-card:hover { border-color: #a80000; background: #fff5f5; }
   .user-card.selected { 
     border-color: #a80000; 
     background: #ffe8e8; 
     box-shadow: 0 2px 8px rgba(168,0,0,0.15);
   }
+  
+  /* STYLE BARU UNTUK KELOMPOK MENU */
+  .category-header {
+    background: #f8f9fa;
+    border-left: 4px solid #a80000;
+    padding: 10px 15px;
+    margin-top: 15px;
+    margin-bottom: 10px;
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .category-title {
+    font-weight: 700;
+    color: #a80000;
+    font-size: 14px;
+    margin: 0;
+  }
   .menu-checkbox { 
-    padding: 12px; 
+    padding: 10px 15px; 
     border: 1px solid #e5e9ec; 
     border-radius: 8px; 
-    margin-bottom: 8px; 
+    margin-bottom: 6px; 
     transition: all 0.2s; 
     background: white;
   }
-  .menu-checkbox:hover { 
-    background: #f8f9fa; 
-    border-color: #a80000;
-  }
-  .menu-checkbox.checked { 
-    background: #e8f5e9; 
-    border-color: #198754; 
-  }
+  .menu-checkbox:hover { background: #f8f9fa; border-color: #a80000; }
+  .menu-checkbox.checked { background: #e8f5e9; border-color: #198754; }
+  
   .avatar-circle { 
-    width: 42px; 
-    height: 42px; 
-    border-radius: 50%; 
-    background: #a80000; 
-    color: white; 
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    font-weight: bold; 
-    font-size: 14px;
+    width: 42px; height: 42px; border-radius: 50%; 
+    background: #a80000; color: white; 
+    display: flex; align-items: center; justify-content: center; 
+    font-weight: bold; font-size: 14px;
   }
   .role-badge { font-size: 10px; padding: 3px 8px; }
   .bulk-mode { background: #fff3cd; border: 2px dashed #ffc107; padding: 15px; border-radius: 8px; }
   .stat-box { 
     background: linear-gradient(135deg, #a80000, #700000); 
-    color: white; 
-    padding: 15px; 
-    border-radius: 8px; 
-    text-align: center;
+    color: white; padding: 15px; border-radius: 8px; text-align: center;
   }
   .stat-number { font-size: 28px; font-weight: bold; }
   .stat-label { font-size: 11px; opacity: 0.9; }
@@ -132,7 +132,7 @@
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
           <h5 class="mb-1"><i class="bi bi-shield-lock me-2"></i>Kelola Akses Menu per User</h5>
-          <small class="opacity-75">Pilih user, lalu centang menu yang boleh diakses</small>
+          <small class="opacity-75">Pilih user, lalu centang menu berdasarkan kelompoknya</small>
         </div>
         <div class="d-flex gap-2">
           <button class="btn btn-light btn-sm fw-bold" onclick="toggleBulkMode()" id="btnBulkMode">
@@ -154,13 +154,13 @@
             <i class="bi bi-x-lg"></i> Keluar Mode Massal
           </button>
         </div>
-        <p class="mb-2 small">Centang beberapa user di bawah, lalu pilih menu yang akan diberikan ke semua user yang dipilih.</p>
+        <p class="mb-2 small">Centang beberapa user di kiri, lalu pilih menu yang akan diberikan ke semua user terpilih.</p>
         <div class="d-flex gap-2">
           <button class="btn btn-sm btn-success" onclick="bulkAssign()">
-            <i class="bi bi-check-all me-1"></i> Terapkan Menu ke User Terpilih
+            <i class="bi bi-check-all me-1"></i> Terapkan Menu
           </button>
           <button class="btn btn-sm btn-danger" onclick="bulkClear()">
-            <i class="bi bi-trash me-1"></i> Hapus Semua Akses User Terpilih
+            <i class="bi bi-trash me-1"></i> Hapus Akses User Terpilih
           </button>
         </div>
       </div>
@@ -184,22 +184,18 @@
           </div>
           <div class="border rounded p-2 bg-white" style="max-height: 600px; overflow-y: auto;" id="userList">
             <div class="text-center text-muted py-4">
-              <div class="spinner-border spinner-border-sm text-danger" role="status"></div>
-              Memuat user...
+              <div class="spinner-border spinner-border-sm text-danger" role="status"></div> Memuat user...
             </div>
           </div>
-          <div class="mt-2 small text-muted">
-            <span id="userCount">0</span> user ditampilkan
-          </div>
+          <div class="mt-2 small text-muted"><span id="userCount">0</span> user ditampilkan</div>
         </div>
 
-        <!-- KOLOM KANAN: Daftar Menu -->
+        <!-- KOLOM KANAN: Daftar Menu (Dikelompokkan) -->
         <div class="col-md-7">
           <div id="menuPanel">
             <div class="text-center text-muted py-5">
               <i class="bi bi-arrow-left" style="font-size: 50px; opacity: 0.3;"></i>
               <p class="mt-3">Pilih user di sebelah kiri untuk mengatur akses menu</p>
-              <small class="text-muted">Atau aktifkan "Mode Massal" untuk mengatur banyak user sekaligus</small>
             </div>
           </div>
         </div>
@@ -217,18 +213,13 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <p class="small text-muted">Pilih role, lalu sistem akan memberikan akses menu default ke semua user dengan role tersebut yang belum memiliki akses.</p>
+        <p class="small text-muted">Sistem akan memberikan akses menu default ke semua user dengan role tersebut yang belum memiliki akses.</p>
         <div class="mb-3">
           <label class="form-label fw-bold">Pilih Role</label>
           <select class="form-select" id="templateRole">
             <option value="doctor">Dokter</option>
             <option value="petugas">Petugas</option>
           </select>
-        </div>
-        <div class="alert alert-info small">
-          <i class="bi bi-info-circle me-1"></i>
-          <strong>Template Dokter:</strong> Dashboard, Jadwal Dokter<br>
-          <strong>Template Petugas:</strong> Dashboard, Jadwal Dokter
         </div>
       </div>
       <div class="modal-footer">
@@ -258,44 +249,36 @@ const menuPanelEl = document.getElementById('menuPanel');
 const searchUser = document.getElementById('searchUser');
 const filterRole = document.getElementById('filterRole');
 
-// Load semua data awal
 async function init() {
   try {
-    // Load users
     const { data: users, error: userError } = await supabaseClient
       .from('profiles')
       .select('id, nama_lengkap, id_internal, email, role, status')
       .eq('status', 'active')
       .order('nama_lengkap');
-
     if (userError) throw userError;
     allUsers = users || [];
 
-    // Load menus
+    // Ambil kolom 'kategori' juga
     const { data: menus, error: menuError } = await supabaseClient
       .from('app_menus')
-      .select('*')
+      .select('id, nama_menu, icon, url, kategori')
       .eq('is_active', true)
       .order('urutan');
-
     if (menuError) throw menuError;
     allMenus = menus || [];
 
-    // Load semua akses user
     const { data: accesses, error: accessError } = await supabaseClient
       .from('user_menu_access')
       .select('user_id, menu_id');
-
     if (accessError) throw accessError;
 
-    // Group by user_id
     userAccessMap = {};
     (accesses || []).forEach(a => {
       if (!userAccessMap[a.user_id]) userAccessMap[a.user_id] = [];
       userAccessMap[a.user_id].push(a.menu_id);
     });
 
-    // Update statistik
     document.getElementById('statTotalUser').textContent = allUsers.length;
     document.getElementById('statTotalMenu').textContent = allMenus.length;
     document.getElementById('statTotalAkses').textContent = (accesses || []).length;
@@ -315,10 +298,8 @@ function renderUsers(filter = '', roleFilter = '') {
     const matchSearch = 
       u.nama_lengkap.toLowerCase().includes(filter.toLowerCase()) ||
       u.id_internal.toLowerCase().includes(filter.toLowerCase()) ||
-      u.email.toLowerCase().includes(filter.toLowerCase());
-    
+      (u.email && u.email.toLowerCase().includes(filter.toLowerCase()));
     const matchRole = !roleFilter || u.role === roleFilter;
-    
     return matchSearch && matchRole;
   });
 
@@ -338,7 +319,7 @@ function renderUsers(filter = '', roleFilter = '') {
     return `
       <div class="user-card d-flex align-items-center gap-2 p-2 rounded mb-2 ${isSelected ? 'selected' : ''} ${isBulkSelected ? 'selected' : ''}" 
            onclick="${bulkMode ? `toggleBulkUser('${u.id}')` : `selectUser('${u.id}')`}">
-        ${bulkMode ? `<input type="checkbox" class="form-check-input" ${isBulkSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleBulkUser('${u.id}')">` : ''}
+        ${bulkMode ? `<input type="checkbox" class="form-check-input mt-0" ${isBulkSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleBulkUser('${u.id}')">` : ''}
         <div class="avatar-circle">${inisial}</div>
         <div class="flex-grow-1" style="min-width: 0;">
           <div class="fw-bold text-truncate" style="font-size: 13px;">${u.nama_lengkap}</div>
@@ -349,7 +330,7 @@ function renderUsers(filter = '', roleFilter = '') {
         </div>
         <div class="text-end">
           <div class="badge ${accessCount > 0 ? 'bg-success' : 'bg-warning text-dark'}">
-            ${accessCount > 0 ? accessCount + ' menu' : 'Belum ada akses'}
+            ${accessCount > 0 ? accessCount + ' menu' : 'Belum ada'}
           </div>
         </div>
       </div>
@@ -357,13 +338,8 @@ function renderUsers(filter = '', roleFilter = '') {
   }).join('');
 }
 
-searchUser.addEventListener('input', function() {
-  renderUsers(this.value, filterRole.value);
-});
-
-filterRole.addEventListener('change', function() {
-  renderUsers(searchUser.value, this.value);
-});
+searchUser.addEventListener('input', function() { renderUsers(this.value, filterRole.value); });
+filterRole.addEventListener('change', function() { renderUsers(searchUser.value, this.value); });
 
 function toggleBulkMode() {
   bulkMode = !bulkMode;
@@ -375,32 +351,60 @@ function toggleBulkMode() {
   
   if (!bulkMode) {
     selectedUserId = null;
-    menuPanelEl.innerHTML = `
-      <div class="text-center text-muted py-5">
-        <i class="bi bi-arrow-left" style="font-size: 50px; opacity: 0.3;"></i>
-        <p class="mt-3">Pilih user di sebelah kiri untuk mengatur akses menu</p>
-      </div>
-    `;
+    menuPanelEl.innerHTML = `<div class="text-center text-muted py-5"><i class="bi bi-arrow-left" style="font-size: 50px; opacity: 0.3;"></i><p class="mt-3">Pilih user di sebelah kiri</p></div>`;
   }
-  
   renderUsers(searchUser.value, filterRole.value);
 }
 
 function toggleBulkUser(userId) {
-  if (selectedUsersForBulk.has(userId)) {
-    selectedUsersForBulk.delete(userId);
-  } else {
-    selectedUsersForBulk.add(userId);
-  }
+  if (selectedUsersForBulk.has(userId)) selectedUsersForBulk.delete(userId);
+  else selectedUsersForBulk.add(userId);
   renderUsers(searchUser.value, filterRole.value);
 }
 
+// ===== FUNGSI BARU: RENDER MENU BERKELOMPOK =====
 async function selectUser(userId) {
   selectedUserId = userId;
   renderUsers(searchUser.value, filterRole.value);
   
   const user = allUsers.find(u => u.id === userId);
   const userMenus = userAccessMap[userId] || [];
+
+  // Kelompokkan menu berdasarkan kategori
+  const groupedMenus = {};
+  allMenus.forEach(m => {
+    const kat = m.kategori || 'Lainnya';
+    if (!groupedMenus[kat]) groupedMenus[kat] = [];
+    groupedMenus[kat].push(m);
+  });
+
+  let menuHtml = '';
+  for (const [kat, menus] of Object.entries(groupedMenus)) {
+    menuHtml += `
+      <div class="category-header">
+        <span class="category-title"><i class="bi bi-folder2-open me-1"></i> ${kat}</span>
+        <div>
+          <button class="btn btn-sm btn-outline-success py-0" onclick="checkCategory('${kat}', true)">Centang Semua</button>
+          <button class="btn btn-sm btn-outline-secondary py-0" onclick="checkCategory('${kat}', false)">Kosongkan</button>
+        </div>
+      </div>
+      ${menus.map(m => {
+        const isChecked = userMenus.includes(m.id);
+        return `
+          <div class="menu-checkbox d-flex align-items-center gap-2 ${isChecked ? 'checked' : ''}" data-kategori="${kat}" data-menu-id="${m.id}">
+            <input type="checkbox" class="form-check-input menu-cb" id="cb_${m.id}" ${isChecked ? 'checked' : ''} onchange="toggleCheck(this)">
+            <label class="form-check-label d-flex align-items-center gap-2 flex-grow-1 mb-0" for="cb_${m.id}" style="cursor: pointer;">
+              <i class="bi ${m.icon}" style="font-size: 18px; color: #a80000; width: 24px; text-align: center;"></i>
+              <div>
+                <div class="fw-bold" style="font-size: 13px;">${m.nama_menu}</div>
+                <code class="text-muted" style="font-size: 10px;">${m.url}</code>
+              </div>
+            </label>
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
 
   menuPanelEl.innerHTML = `
     <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
@@ -412,65 +416,43 @@ async function selectUser(userId) {
         </small>
       </div>
       <div class="d-flex gap-2">
-        <button class="btn btn-sm btn-outline-success" onclick="checkAll(true)">
-          <i class="bi bi-check-all"></i> Semua
-        </button>
-        <button class="btn btn-sm btn-outline-secondary" onclick="checkAll(false)">
-          <i class="bi bi-x-lg"></i> Kosongkan
-        </button>
-        <button class="btn btn-sm btn-danger" onclick="clearUserAccess()">
-          <i class="bi bi-trash"></i> Reset
-        </button>
-        <button class="btn btn-sm btn-primary-custom" onclick="saveAccess()">
-          <i class="bi bi-save me-1"></i> Simpan
-        </button>
+        <button class="btn btn-sm btn-outline-success" onclick="checkAll(true)"><i class="bi bi-check-all"></i> Semua</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="checkAll(false)"><i class="bi bi-x-lg"></i> Kosongkan</button>
+        <button class="btn btn-sm btn-danger" onclick="clearUserAccess()"><i class="bi bi-trash"></i> Reset</button>
+        <button class="btn btn-sm btn-primary-custom" onclick="saveAccess()"><i class="bi bi-save me-1"></i> Simpan</button>
       </div>
     </div>
-    <div id="menuList">
-      ${allMenus.length === 0 ? '<div class="text-center text-muted py-4">Belum ada menu aktif. Tambahkan menu di "Kelola Menu".</div>' : ''}
-      ${allMenus.map(m => {
-        const isChecked = userMenus.includes(m.id);
-        return `
-          <div class="menu-checkbox d-flex align-items-center gap-2 ${isChecked ? 'checked' : ''}" data-menu-id="${m.id}">
-            <input type="checkbox" class="form-check-input menu-cb" id="cb_${m.id}" ${isChecked ? 'checked' : ''} 
-                   onchange="toggleCheck(this, '${m.id}')">
-            <label class="form-check-label d-flex align-items-center gap-2 flex-grow-1 mb-0" for="cb_${m.id}" style="cursor: pointer;">
-              <i class="bi ${m.icon}" style="font-size: 20px; color: #a80000;"></i>
-              <div>
-                <div class="fw-bold">${m.nama_menu}</div>
-                <code class="text-muted small">${m.url}</code>
-              </div>
-            </label>
-          </div>
-        `;
-      }).join('')}
+    <div id="menuList" style="max-height: 500px; overflow-y: auto; padding-right: 5px;">
+      ${allMenus.length === 0 ? '<div class="text-center text-muted py-4">Belum ada menu aktif.</div>' : menuHtml}
     </div>
   `;
 }
 
-function toggleCheck(cb, menuId) {
+function toggleCheck(cb) {
   const parent = cb.closest('.menu-checkbox');
-  if (cb.checked) {
-    parent.classList.add('checked');
-  } else {
-    parent.classList.remove('checked');
-  }
+  parent.classList.toggle('checked', cb.checked);
 }
 
+// Centang/Kosongkan Global
 function checkAll(state) {
   document.querySelectorAll('.menu-cb').forEach(cb => {
     cb.checked = state;
-    toggleCheck(cb, cb.id.replace('cb_', ''));
+    toggleCheck(cb);
+  });
+}
+
+// Centang/Kosongkan per Kategori
+function checkCategory(kategori, state) {
+  document.querySelectorAll(`.menu-checkbox[data-kategori="${kategori}"] .menu-cb`).forEach(cb => {
+    cb.checked = state;
+    toggleCheck(cb);
   });
 }
 
 async function saveAccess() {
   if (!selectedUserId) return;
-
   const selectedMenus = [];
-  document.querySelectorAll('.menu-cb:checked').forEach(cb => {
-    selectedMenus.push(cb.id.replace('cb_', ''));
-  });
+  document.querySelectorAll('.menu-cb:checked').forEach(cb => selectedMenus.push(cb.closest('.menu-checkbox').dataset.menuId));
 
   const btn = event.target.closest('button');
   const originalHtml = btn.innerHTML;
@@ -478,46 +460,18 @@ async function saveAccess() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
 
   try {
-    // Hapus semua akses lama untuk user ini
-    const { error: delError } = await supabaseClient
-      .from('user_menu_access')
-      .delete()
-      .eq('user_id', selectedUserId);
-
-    if (delError) throw delError;
-
-    // Insert akses baru
+    await supabaseClient.from('user_menu_access').delete().eq('user_id', selectedUserId);
     if (selectedMenus.length > 0) {
-      const newAccess = selectedMenus.map(menuId => ({
-        user_id: selectedUserId,
-        menu_id: menuId
-      }));
-
-      const { error: insError } = await supabaseClient
-        .from('user_menu_access')
-        .insert(newAccess);
-
+      const newAccess = selectedMenus.map(menuId => ({ user_id: selectedUserId, menu_id: menuId }));
+      const { error: insError } = await supabaseClient.from('user_menu_access').insert(newAccess);
       if (insError) throw insError;
     }
 
-    // Update map lokal
     userAccessMap[selectedUserId] = selectedMenus;
-
-    Swal.fire({
-      icon: 'success',
-      title: 'Berhasil!',
-      text: `Akses menu berhasil disimpan. (${selectedMenus.length} menu)`,
-      timer: 2000,
-      showConfirmButton: false
-    });
-
-    // Update statistik
-    const userTanpaAkses = allUsers.filter(u => !userAccessMap[u.id] || userAccessMap[u.id].length === 0).length;
-    document.getElementById('statUserTanpaAkses').textContent = userTanpaAkses;
+    Swal.fire({ icon: 'success', title: 'Berhasil!', text: `Akses menu berhasil disimpan. (${selectedMenus.length} menu)`, timer: 1500, showConfirmButton: false });
     
-    const totalAkses = Object.values(userAccessMap).reduce((sum, arr) => sum + arr.length, 0);
-    document.getElementById('statTotalAkses').textContent = totalAkses;
-
+    document.getElementById('statTotalAkses').textContent = Object.values(userAccessMap).reduce((sum, arr) => sum + arr.length, 0);
+    document.getElementById('statUserTanpaAkses').textContent = allUsers.filter(u => !userAccessMap[u.id] || userAccessMap[u.id].length === 0).length;
     renderUsers(searchUser.value, filterRole.value);
   } catch (err) {
     Swal.fire('Error', 'Gagal menyimpan: ' + err.message, 'error');
@@ -529,32 +483,16 @@ async function saveAccess() {
 
 async function clearUserAccess() {
   if (!selectedUserId) return;
-
   const result = await Swal.fire({
-    title: 'Reset Akses?',
-    text: 'Semua akses menu untuk user ini akan dihapus.',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#a80000',
-    cancelButtonColor: '#6c757d',
-    confirmButtonText: 'Ya, Reset',
-    cancelButtonText: 'Batal'
+    title: 'Reset Akses?', text: 'Semua akses menu untuk user ini akan dihapus.', icon: 'warning', showCancelButton: true,
+    confirmButtonColor: '#a80000', cancelButtonColor: '#6c757d', confirmButtonText: 'Ya, Reset'
   });
-
   if (!result.isConfirmed) return;
 
   try {
-    const { error } = await supabaseClient
-      .from('user_menu_access')
-      .delete()
-      .eq('user_id', selectedUserId);
-
-    if (error) throw error;
-
+    await supabaseClient.from('user_menu_access').delete().eq('user_id', selectedUserId);
     userAccessMap[selectedUserId] = [];
-    
     Swal.fire('Berhasil!', 'Akses user berhasil direset.', 'success');
-    
     selectUser(selectedUserId);
     renderUsers(searchUser.value, filterRole.value);
   } catch (err) {
@@ -568,36 +506,43 @@ async function bulkAssign() {
     return;
   }
 
-  // Tampilkan modal untuk pilih menu
-  const { value: menuIds } = await Swal.fire({
+  // Buat HTML grouped untuk modal bulk
+  const groupedMenus = {};
+  allMenus.forEach(m => {
+    const kat = m.kategori || 'Lainnya';
+    if (!groupedMenus[kat]) groupedMenus[kat] = [];
+    groupedMenus[kat].push(m);
+  });
+
+  let modalHtml = '<div style="max-height: 300px; overflow-y: auto; text-align: left;">';
+  for (const [kat, menus] of Object.entries(groupedMenus)) {
+    modalHtml += `<div class="fw-bold text-danger mt-2 mb-1"><small>${kat}</small></div>`;
+    menus.forEach(m => {
+      modalHtml += `
+        <div class="form-check">
+          <input class="form-check-input bulk-menu-cb" type="checkbox" value="${m.id}" id="bulk_${m.id}">
+          <label class="form-check-label" for="bulk_${m.id}" style="font-size: 13px;">${m.nama_menu}</label>
+        </div>`;
+    });
+  }
+  modalHtml += '</div>';
+
+  const { value: confirmed } = await Swal.fire({
     title: 'Pilih Menu untuk Diberikan',
-    html: allMenus.map(m => `
-      <div class="form-check text-start mb-2">
-        <input class="form-check-input" type="checkbox" value="${m.id}" id="bulk_menu_${m.id}">
-        <label class="form-check-label" for="bulk_menu_${m.id}">
-          <i class="bi ${m.icon} me-1"></i> ${m.nama_menu}
-        </label>
-      </div>
-    `).join(''),
+    html: modalHtml,
     showCancelButton: true,
     confirmButtonText: 'Terapkan',
     cancelButtonText: 'Batal',
     confirmButtonColor: '#a80000',
     didOpen: () => {
-      document.getElementById('bulk_menu_all').addEventListener('change', function() {
-        document.querySelectorAll('[id^="bulk_menu_"]').forEach(cb => {
-          if (cb.id !== 'bulk_menu_all') cb.checked = this.checked;
-        });
-      });
+      // Opsional: Tambah logic "Select All" di modal jika perlu
     }
   });
 
-  if (!menuIds) return;
+  if (!confirmed) return;
 
   const selectedMenus = [];
-  document.querySelectorAll('[id^="bulk_menu_"]:checked').forEach(cb => {
-    if (cb.id !== 'bulk_menu_all') selectedMenus.push(cb.value);
-  });
+  document.querySelectorAll('.bulk-menu-cb:checked').forEach(cb => selectedMenus.push(cb.value));
 
   if (selectedMenus.length === 0) {
     Swal.fire('Perhatian', 'Pilih minimal 1 menu.', 'warning');
@@ -611,26 +556,17 @@ async function bulkAssign() {
 
   try {
     for (const userId of selectedUsersForBulk) {
-      // Hapus akses lama
       await supabaseClient.from('user_menu_access').delete().eq('user_id', userId);
-      
-      // Insert akses baru
       if (selectedMenus.length > 0) {
-        const newAccess = selectedMenus.map(menuId => ({
-          user_id: userId,
-          menu_id: menuId
-        }));
+        const newAccess = selectedMenus.map(menuId => ({ user_id: userId, menu_id: menuId }));
         await supabaseClient.from('user_menu_access').insert(newAccess);
       }
-      
       userAccessMap[userId] = selectedMenus;
     }
-
-    Swal.fire('Berhasil!', `Akses berhasil diterapkan ke ${selectedUsersForBulk.size} user.`, 'success');
-    
+    Swal.fire('Berhasil!', `Akses diterapkan ke ${selectedUsersForBulk.size} user.`, 'success');
     selectedUsersForBulk.clear();
     toggleBulkMode();
-    init(); // Reload statistik
+    init();
   } catch (err) {
     Swal.fire('Error', 'Gagal menerapkan: ' + err.message, 'error');
   } finally {
@@ -644,18 +580,10 @@ async function bulkClear() {
     Swal.fire('Perhatian', 'Pilih minimal 1 user terlebih dahulu.', 'warning');
     return;
   }
-
   const result = await Swal.fire({
-    title: 'Hapus Semua Akses?',
-    text: `Semua akses menu untuk ${selectedUsersForBulk.size} user yang dipilih akan dihapus.`,
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#a80000',
-    cancelButtonColor: '#6c757d',
-    confirmButtonText: 'Ya, Hapus',
-    cancelButtonText: 'Batal'
+    title: 'Hapus Semua Akses?', text: `Semua akses untuk ${selectedUsersForBulk.size} user akan dihapus.`, icon: 'warning', showCancelButton: true,
+    confirmButtonColor: '#a80000', cancelButtonColor: '#6c757d', confirmButtonText: 'Ya, Hapus'
   });
-
   if (!result.isConfirmed) return;
 
   try {
@@ -663,9 +591,7 @@ async function bulkClear() {
       await supabaseClient.from('user_menu_access').delete().eq('user_id', userId);
       userAccessMap[userId] = [];
     }
-
     Swal.fire('Berhasil!', 'Akses semua user terpilih berhasil dihapus.', 'success');
-    
     selectedUsersForBulk.clear();
     toggleBulkMode();
     init();
@@ -675,21 +601,18 @@ async function bulkClear() {
 }
 
 function showTemplateModal() {
-  const modal = new bootstrap.Modal(document.getElementById('templateModal'));
-  modal.show();
+  new bootstrap.Modal(document.getElementById('templateModal')).show();
 }
 
 async function applyTemplate() {
   const role = document.getElementById('templateRole').value;
-  
-  // Template menu berdasarkan role
+  // Sesuaikan nama menu di sini dengan menu yang Anda miliki
   const templateMenus = {
-    doctor: allMenus.filter(m => ['Dashboard', 'Jadwal Dokter'].includes(m.nama_menu)).map(m => m.id),
-    petugas: allMenus.filter(m => ['Dashboard', 'Jadwal Dokter'].includes(m.nama_menu)).map(m => m.id)
+    doctor: allMenus.filter(m => ['Dashboard', 'Jadwal Dokter', 'Rekam Medis'].some(kw => m.nama_menu.includes(kw))).map(m => m.id),
+    petugas: allMenus.filter(m => ['Dashboard', 'Jadwal Dokter'].some(kw => m.nama_menu.includes(kw))).map(m => m.id)
   };
 
   const menuIds = templateMenus[role] || [];
-
   if (menuIds.length === 0) {
     Swal.fire('Perhatian', 'Tidak ada menu yang cocok untuk template ini.', 'warning');
     return;
@@ -698,18 +621,12 @@ async function applyTemplate() {
   const result = await Swal.fire({
     title: 'Terapkan Template?',
     html: `Akan memberikan <strong>${menuIds.length} menu</strong> ke semua user dengan role <strong>${role}</strong> yang belum memiliki akses.`,
-    icon: 'question',
-    showCancelButton: true,
-    confirmButtonColor: '#a80000',
-    cancelButtonColor: '#6c757d',
-    confirmButtonText: 'Ya, Terapkan',
-    cancelButtonText: 'Batal'
+    icon: 'question', showCancelButton: true, confirmButtonColor: '#a80000', confirmButtonText: 'Ya, Terapkan'
   });
 
   if (!result.isConfirmed) return;
 
   const usersToApply = allUsers.filter(u => u.role === role && (!userAccessMap[u.id] || userAccessMap[u.id].length === 0));
-
   if (usersToApply.length === 0) {
     Swal.fire('Info', 'Tidak ada user dengan role tersebut yang belum memiliki akses.', 'info');
     return;
@@ -717,16 +634,11 @@ async function applyTemplate() {
 
   try {
     for (const user of usersToApply) {
-      const newAccess = menuIds.map(menuId => ({
-        user_id: user.id,
-        menu_id: menuId
-      }));
+      const newAccess = menuIds.map(menuId => ({ user_id: user.id, menu_id: menuId }));
       await supabaseClient.from('user_menu_access').insert(newAccess);
       userAccessMap[user.id] = menuIds;
     }
-
     Swal.fire('Berhasil!', `Template diterapkan ke ${usersToApply.length} user.`, 'success');
-    
     bootstrap.Modal.getInstance(document.getElementById('templateModal')).hide();
     init();
   } catch (err) {
@@ -734,7 +646,6 @@ async function applyTemplate() {
   }
 }
 
-// Init saat halaman dibuka
 init();
 </script>
 </body>
