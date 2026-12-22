@@ -64,7 +64,7 @@
   .card-body { padding: 16px; }
   .card-custom { width: 100%; min-height: calc(100vh - 32px); }
   .table-responsive { width: 100%; }
-  .table { min-width: 900px; } /* Diperlebar sedikit untuk kolom Kategori */
+  .table { min-width: 900px; }
   .btn-primary-custom {
     background: var(--wmc-green);
     border: 1px solid var(--wmc-green);
@@ -170,18 +170,17 @@
                   <label class="form-label fw-semibold">Nama Menu <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="nama_menu" placeholder="Contoh: Rekam Medis" required>
                 </div>
+                
+                <!-- PERUBAHAN: Menggunakan INPUT + DATALIST agar bisa mengetik kategori baru -->
                 <div class="col-md-4">
                   <label class="form-label fw-semibold">Kategori / Kelompok <span class="text-danger">*</span></label>
-                  <select class="form-select" id="kategori" required>
-                    <option value="Umum">Umum</option>
-                    <option value="Rekam Medis">Rekam Medis</option>
-                    <option value="Laporan">Laporan</option>
-                    <option value="Administrasi">Administrasi</option>
-                    <option value="Sistem">Sistem</option>
-                    <option value="Lainnya">Lainnya</option>
-                  </select>
-                  <small class="text-muted">Kelompok menu di sidebar</small>
+                  <input type="text" class="form-control" id="kategori" list="kategoriList" placeholder="Pilih atau ketik baru..." required>
+                  <datalist id="kategoriList">
+                    <!-- Opsi akan diisi otomatis oleh JavaScript dari database -->
+                  </datalist>
+                  <small class="text-muted">Pilih dari daftar atau ketik nama kategori baru</small>
                 </div>
+
                 <div class="col-md-3">
                   <label class="form-label fw-semibold">Icon (Bootstrap)</label>
                   <input type="text" class="form-control mb-1" id="icon" placeholder="bi-circle" value="bi-circle">
@@ -226,7 +225,7 @@
               <th width="50">No</th>
               <th width="60">Icon</th>
               <th>Nama Menu</th>
-              <th width="120">Kategori</th> <!-- KOLOM BARU -->
+              <th width="130">Kategori</th>
               <th>URL File</th>
               <th width="70" class="text-center">Urutan</th>
               <th width="90" class="text-center">Status</th>
@@ -252,6 +251,7 @@ const tableBody = document.getElementById('tableBody');
 const previewIcon = document.getElementById('previewIcon');
 const iconInput = document.getElementById('icon');
 const btnSimpan = document.getElementById('btnSimpan');
+const kategoriList = document.getElementById('kategoriList');
 
 // Preview icon secara realtime saat diketik
 iconInput.addEventListener('input', function() {
@@ -273,8 +273,18 @@ async function loadMenus() {
 
   if (!data || data.length === 0) {
     tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada menu. Klik "Tambah Menu" untuk memulai.</td></tr>';
+    // Isi datalist dengan default jika kosong
+    isiDatalistKategori(['Umum', 'Rekam Medis', 'Laporan', 'Administrasi', 'Sistem', 'Lainnya']);
     return;
   }
+
+  // PERUBAHAN: Ambil semua kategori unik dari database untuk datalist
+  const uniqueKategori = [...new Set(data.map(m => m.kategori).filter(Boolean))];
+  // Tambahkan default jika belum ada
+  const defaultKategori = ['Umum', 'Rekam Medis', 'Laporan', 'Administrasi', 'Sistem', 'Lainnya'];
+  const finalKategori = [...new Set([...uniqueKategori, ...defaultKategori])].sort();
+  
+  isiDatalistKategori(finalKategori);
 
   tableBody.innerHTML = data.map((m, i) => `
     <tr>
@@ -301,6 +311,11 @@ async function loadMenus() {
   `).join('');
 }
 
+// Fungsi helper untuk mengisi datalist
+function isiDatalistKategori(arr) {
+  kategoriList.innerHTML = arr.map(k => `<option value="${k}">`).join('');
+}
+
 function showForm() {
   document.getElementById('formContainer').style.display = 'block';
   document.getElementById('formTitle').textContent = 'Tambah Menu Baru';
@@ -308,7 +323,7 @@ function showForm() {
   document.getElementById('menuId').value = '';
   document.getElementById('is_active').checked = true;
   document.getElementById('icon').value = 'bi-circle';
-  document.getElementById('kategori').value = 'Umum'; // Reset ke default
+  document.getElementById('kategori').value = 'Umum'; // Default suggestion
   previewIcon.className = 'bi bi-circle preview-icon';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -333,7 +348,7 @@ async function editMenu(id) {
   document.getElementById('formTitle').textContent = 'Edit Menu';
   document.getElementById('menuId').value = data.id;
   document.getElementById('nama_menu').value = data.nama_menu;
-  document.getElementById('kategori').value = data.kategori || 'Umum'; // Load kategori
+  document.getElementById('kategori').value = data.kategori || 'Umum'; // Load kategori yang ada
   document.getElementById('icon').value = data.icon;
   document.getElementById('url').value = data.url;
   document.getElementById('urutan').value = data.urutan;
@@ -349,7 +364,7 @@ formMenu.addEventListener('submit', async function(e) {
   const id = document.getElementById('menuId').value;
   const menuData = {
     nama_menu: document.getElementById('nama_menu').value.trim(),
-    kategori: document.getElementById('kategori').value.trim(), // TAMBAHAN: Simpan kategori
+    kategori: document.getElementById('kategori').value.trim(), // Akan menangkap teks yang diketik/dipilih
     icon: document.getElementById('icon').value.trim() || 'bi-circle',
     url: document.getElementById('url').value.trim(),
     urutan: parseInt(document.getElementById('urutan').value) || 0,
@@ -370,7 +385,7 @@ formMenu.addEventListener('submit', async function(e) {
       Swal.fire('Berhasil!', 'Menu baru berhasil ditambahkan.', 'success');
     }
     hideForm();
-    loadMenus();
+    loadMenus(); // Reload untuk update datalist dengan kategori baru jika ada
   } catch (err) {
     Swal.fire('Error', 'Gagal menyimpan: ' + err.message, 'error');
   } finally {
