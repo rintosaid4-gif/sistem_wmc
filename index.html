@@ -33,11 +33,103 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
 .sidebar-menu{flex:1;overflow-y:auto;padding:8px 7px 20px}
 .sidebar-menu::-webkit-scrollbar {width: 4px;}
 .sidebar-menu::-webkit-scrollbar-thumb {background: rgba(255,255,255,0.2); border-radius: 4px;}
-.menu-section-title{padding:10px 10px 5px;font-size:9px;font-weight:800;text-transform:uppercase;opacity:.55;letter-spacing:.6px}
-.menu-link,.menu-parent{width:100%;min-height:38px;display:flex;align-items:center;gap:9px;padding:8px 10px;margin-bottom:2px;border-radius:7px;color:rgba(255,255,255,.92);text-decoration:none;font-size:12px;cursor:pointer;background:transparent;border:0;transition: all 0.2s;}
-.menu-link:hover,.menu-parent:hover{color:#fff;background:rgba(255,255,255,.10)}
-.menu-link.active{background:rgba(255,255,255,.15);font-weight:700;border-left:3px solid rgba(255,255,255,.72);padding-left:7px}
-.menu-icon{width:19px;min-width:19px;text-align:center;font-size:15px}
+
+/* ===== STYLE BARU: MENU KELOMPOK (ACCORDION) ===== */
+.menu-group { margin-bottom: 6px; }
+.menu-group-title {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: rgba(255,255,255,0.85);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  background: rgba(255,255,255,0.05);
+  border: 0;
+  transition: all 0.2s;
+}
+.menu-group-title:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.12);
+}
+.menu-group-title .chevron {
+  font-size: 10px;
+  transition: transform 0.3s ease;
+}
+.menu-group-title.expanded .chevron {
+  transform: rotate(180deg);
+}
+.menu-group-items {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  opacity: 0;
+}
+.menu-group-items.expanded {
+  max-height: 600px; /* Cukup besar untuk menampung banyak item */
+  opacity: 1;
+}
+.menu-group-items .menu-link {
+  font-size: 12px;
+  padding-left: 38px; /* Indentasi untuk child item */
+  position: relative;
+  min-height: 34px;
+}
+/* Titik indikator untuk child items */
+.menu-group-items .menu-link::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 5px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.menu-group-items .menu-link.active {
+  background: rgba(255,255,255,0.15);
+  font-weight: 700;
+  border-left: 3px solid rgba(255,255,255,0.8);
+  padding-left: 35px; /* Disesuaikan karena ada border kiri */
+  color: #fff;
+}
+.menu-group-items .menu-link.active::before {
+  background: #fff;
+  width: 6px;
+  height: 6px;
+}
+
+/* Style lama yang dipertahankan */
+.menu-link {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  margin-bottom: 2px;
+  border-radius: 7px;
+  color: rgba(255,255,255,.92);
+  text-decoration: none;
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  transition: all 0.2s;
+}
+.menu-link:hover { color: #fff; background: rgba(255,255,255,.10) }
+.menu-link.active { background: rgba(255,255,255,.15); font-weight: 700; border-left: 3px solid rgba(255,255,255,.72); padding-left: 7px }
+.menu-icon { width: 19px; min-width: 19px; text-align: center; font-size: 15px }
+
 .sidebar-footer{padding:9px 10px;background:rgba(0,0,0,.18);border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.70);font-size:9px;text-align:center}
 .main{flex:1;min-width:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .topbar{height:62px;min-height:62px;background:linear-gradient(90deg,#a80000,#700000);color:#fff;display:flex;align-items:center;padding:0 18px;box-shadow:0 2px 9px rgba(0,0,0,.25);z-index:100}
@@ -69,6 +161,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
 .loading-overlay{position:absolute;inset:0;background:rgba(255,255,255,.9);display:none;align-items:center;justify-content:center;z-index:20;flex-direction: column; gap: 10px;}
 .loading-overlay.show{display:flex}
 .loading-box{text-align:center;color:#555;font-size:13px; font-weight: 600;}
+
 @media(max-width:900px){.sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);z-index:1100}.sidebar.mobile-open{transform:translateX(0)}.mobile-toggle{display:flex}.main{width:100%}}
 @media(max-width:560px){.topbar{padding:0 10px}.profile-name{display:none}}
 </style>
@@ -89,8 +182,6 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
     </div>
 
     <div class="sidebar-menu" id="sidebarMenu">
-      <div class="menu-section-title">Menu Utama</div>
-      
       <div id="dynamicMenuContainer">
         <div class="text-center text-white-50 py-3" style="font-size: 11px;">
           <div class="spinner-border spinner-border-sm text-white" role="status"></div>
@@ -98,7 +189,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
         </div>
       </div>
 
-      <div class="menu-section-title">Sistem</div>
+      <div class="menu-section-title" style="margin-top: 15px;">Sistem</div>
       <a href="#" class="menu-link" onclick="logout()">
         <span class="menu-icon"><i class="bi bi-box-arrow-right"></i></span><span>Logout</span>
       </a>
@@ -115,7 +206,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
         <div class="topbar-breadcrumb" id="breadcrumbTitle">Dashboard</div>
       </div>
 
-      <!-- DROPDOWN PROFIL (DITAMBAHKAN MENU PENGATURAN) -->
+      <!-- DROPDOWN PROFIL -->
       <div class="dropdown profile-dropdown">
         <button class="btn profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
           <span class="profile-avatar" id="avatarTop">A</span>
@@ -131,14 +222,11 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
             </div>
           </li>
           <li><hr class="dropdown-divider"></li>
-          
-          <!-- MENU BARU: PENGATURAN AKUN -->
           <li>
             <a class="dropdown-item iframe-link" href="#" data-title="Pengaturan Akun" data-url="setting.html">
               <i class="bi bi-gear-fill"></i><span>Pengaturan Akun</span>
             </a>
           </li>
-          
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item" href="#" onclick="logout()"><i class="bi bi-box-arrow-right"></i><span>Keluar dari Sistem</span></a></li>
         </ul>
@@ -163,7 +251,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;overflow:hidden}
 
 <script>
 // ==========================================
-// 1. INISIALISASI DATA USER DARI LOCALSTORAGE
+// 1. INISIALISASI DATA USER
 // ==========================================
 const namaUser = localStorage.getItem('nama_login') || 'Pengguna';
 const roleUser = localStorage.getItem('role_login') || 'user';
@@ -180,7 +268,7 @@ document.getElementById('avatarTop').textContent = inisialNama;
 document.getElementById('avatarDrop').textContent = inisialNama;
 
 // ==========================================
-// 1.5. LOAD FOTO PROFIL DINAMIS (JIKA ADA)
+// 1.5. LOAD FOTO PROFIL DINAMIS
 // ==========================================
 async function updateProfileAvatar() {
   try {
@@ -201,7 +289,7 @@ async function updateProfileAvatar() {
 }
 
 // ==========================================
-// 2. LOAD MENU DINAMIS DARI DATABASE
+// 2. LOAD MENU DINAMIS BERKELOMPOK
 // ==========================================
 async function loadDynamicMenu() {
   const container = document.getElementById('dynamicMenuContainer');
@@ -212,7 +300,7 @@ async function loadDynamicMenu() {
     if (roleUser === 'super_admin') {
       const { data, error } = await supabaseClient
         .from('app_menus')
-        .select('*')
+        .select('id, nama_menu, icon, url, kategori, urutan')
         .eq('is_active', true)
         .order('urutan', { ascending: true });
       if (error) throw error;
@@ -233,7 +321,7 @@ async function loadDynamicMenu() {
 
       const { data, error } = await supabaseClient
         .from('app_menus')
-        .select('*')
+        .select('id, nama_menu, icon, url, kategori, urutan')
         .in('id', allowedMenuIds)
         .eq('is_active', true)
         .order('urutan', { ascending: true });
@@ -247,18 +335,66 @@ async function loadDynamicMenu() {
       return;
     }
 
-    container.innerHTML = menus.map((m, i) => `
-      <a href="#" class="menu-link iframe-link ${i === 0 ? 'active' : ''}" 
-         data-title="${m.nama_menu}" data-url="${m.url}">
-        <span class="menu-icon"><i class="bi ${m.icon}"></i></span>
-        <span>${m.nama_menu}</span>
-      </a>
-    `).join('');
+    // Kelompokkan menu berdasarkan kategori
+    const groupedMenus = {};
+    menus.forEach(m => {
+      const kat = m.kategori || 'Lainnya';
+      if (!groupedMenus[kat]) groupedMenus[kat] = [];
+      groupedMenus[kat].push(m);
+    });
 
-    const firstMenu = menus[0];
-    document.getElementById('pageTitle').textContent = firstMenu.nama_menu;
-    document.getElementById('breadcrumbTitle').textContent = firstMenu.nama_menu;
-    document.getElementById('contentFrame').src = firstMenu.url;
+    let html = '';
+    let firstMenuUrl = '';
+    let firstMenuTitle = '';
+    let isFirst = true;
+
+    // Render HTML berdasar kelompok
+    for (const [kat, items] of Object.entries(groupedMenus)) {
+      html += `
+        <div class="menu-group">
+          <button class="menu-group-title" onclick="toggleMenuGroup(this)">
+            <span style="display:flex; align-items:center; gap:9px;">
+              <span class="menu-icon"><i class="bi bi-folder2-open"></i></span>
+              <span>${kat}</span>
+            </span>
+            <i class="bi bi-chevron-down chevron"></i>
+          </button>
+          <div class="menu-group-items">
+            ${items.map(m => {
+              const activeClass = isFirst ? 'active' : '';
+              if (isFirst) {
+                firstMenuUrl = m.url;
+                firstMenuTitle = m.nama_menu;
+                isFirst = false;
+              }
+              return `
+                <a href="#" class="menu-link iframe-link ${activeClass}" data-title="${m.nama_menu}" data-url="${m.url}">
+                  <span>${m.nama_menu}</span>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
+
+    // Set menu pertama sebagai default dan buka kelompoknya
+    if (firstMenuUrl) {
+      document.getElementById('pageTitle').textContent = firstMenuTitle;
+      document.getElementById('breadcrumbTitle').textContent = firstMenuTitle;
+      document.getElementById('contentFrame').src = firstMenuUrl;
+      
+      const firstLink = container.querySelector('.iframe-link.active');
+      if (firstLink) {
+        const parentGroup = firstLink.closest('.menu-group');
+        if (parentGroup) {
+          parentGroup.querySelector('.menu-group-title').classList.add('expanded');
+          parentGroup.querySelector('.menu-group-items').classList.add('expanded');
+        }
+      }
+    }
 
     attachMenuListeners();
 
@@ -266,6 +402,13 @@ async function loadDynamicMenu() {
     console.error("Error load menu:", err);
     container.innerHTML = '<div class="text-danger text-center py-3" style="font-size: 11px;">Gagal memuat menu.</div>';
   }
+}
+
+// Fungsi untuk membuka/menutup kelompok menu
+function toggleMenuGroup(btn) {
+  btn.classList.toggle('expanded');
+  const items = btn.nextElementSibling;
+  items.classList.toggle('expanded');
 }
 
 // ==========================================
@@ -340,7 +483,7 @@ function logout() {
 // 6. START APLIKASI
 // ==========================================
 loadDynamicMenu();
-updateProfileAvatar(); // Panggil fungsi untuk memuat foto profil
+updateProfileAvatar();
 </script>
 </body>
 </html>
